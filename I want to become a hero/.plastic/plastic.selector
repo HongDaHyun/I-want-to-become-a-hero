@@ -1,0 +1,4 @@
+repository "I want to become a hero/I want to become a hero@14568984816964@cloud"
+  path "/"
+    br "/main"
+    co "/main"
