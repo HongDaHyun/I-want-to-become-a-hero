@@ -8,12 +8,16 @@
 # 규칙: 에셋스토어에서 받은 유료 에셋은 전부 Assets/_Paid/ 안으로 옮겨서 관리
 #       (Unity 에디터의 Project 창에서 드래그해서 옮길 것 - 탐색기에서 옮기면 .meta가 어긋남)
 # =====================================================
-**/[Aa]ssets/_Paid/
-**/[Aa]ssets/_Paid.meta
+**/[Aa]ssets/_Ignore/
+**/[Aa]ssets/_Ignore.meta
 
 # 유료 에셋이 자기 이름의 폴더로 설치되어 아직 못 옮겼다면 아래 형식으로 추가
-# **/Assets/에셋폴더이름/
-# **/Assets/에셋폴더이름.meta
+**/Assets/Plugins/Demigiant/
+**/Assets/Plugins/Demigiant.meta
+**/Assets/Plugins/Sirenix/
+**/Assets/Plugins/Sirenix.meta
+**/Assets/Gizmos/ProCamera2D/
+**/Assets/Gizmos/ProCamera2D.meta
 
 # =====================================================
 # [추가] 서명 키 / 비밀 정보 (플레이스토어 배포용 키 유출 방지)
