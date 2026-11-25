@@ -1,0 +1,71 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5253c8784c60d0d4482f44b4c1d5420c, type: 3}
+  m_Name: CardDB
+  m_EditorClassIdentifier: Assembly-CSharp::CardDatabase
+  spriteFolder: Assets/Sprites
+  players:
+    csv: {fileID: 4900000, guid: 64e299504ffb6e247a8655b9f7952c74, type: 3}
+    rows:
+    - job: "\uC778\uD134"
+      hp: 6
+      dmg: 0
+      minLv: 0
+      sprite: {fileID: 21300000, guid: 89e2fc6cdebaab94aaa79da3d4e9bf43, type: 3}
+  monsters:
+    csv: {fileID: 4900000, guid: 4831f77b42fef6341b659a00d9ad0bd7, type: 3}
+    rows:
+    - name: "\uACE0\uBE14\uB9B0"
+      hp: 4
+      dmg: 3
+      minLv: 0
+      maxLv: 5
+      sprite: {fileID: 21300000, guid: ff89d06096fc5e448a31fa32214a1036, type: 3}
+    - name: "\uD480\uC2AC\uB77C\uC784"
+      hp: 5
+      dmg: 2
+      minLv: 0
+      maxLv: 5
+      sprite: {fileID: 21300000, guid: c845b0a31c5fd5c4eacd77ff3a0cb099, type: 3}
+    - name: "\uBC84\uC12F"
+      hp: 8
+      dmg: 1
+      minLv: 0
+      maxLv: 7
+      sprite: {fileID: 21300000, guid: deec9065ca793f44385c220e245549f0, type: 3}
+    - name: "\uC591"
+      hp: 3
+      dmg: 2
+      minLv: 0
+      maxLv: 4
+      sprite: {fileID: 21300000, guid: f1dc1df6ff41e964fb1cf98bf686b2d9, type: 3}
+  traps:
+    csv: {fileID: 4900000, guid: 066805b48134dc145b4dfcbab1e82d10, type: 3}
+    rows:
+    - name: "\uAC00\uC2DC\uD568\uC815"
+      dmg: 2
+      sprite: {fileID: 0}
+    - name: "\uB3C5\uAC00\uC2A4"
+      dmg: 3
+      sprite: {fileID: 0}
+  items:
+    csv: {fileID: 4900000, guid: 196f11a5230259a41a1736853f06c40e, type: 3}
+    rows:
+    - name: "\uD68C\uBCF5 \uD3EC\uC158"
+      value: 3
+      sprite: {fileID: 0}
+    - name: "\uD070 \uD68C\uBCF5 \uD3EC\uC158"
+      value: 5
+      sprite: {fileID: 0}
+    - name: "\uB3C5 \uD3EC\uC158"
+      value: 2
+      sprite: {fileID: 0}

@@ -201,7 +201,7 @@ Camera:
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
-  m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
+  m_BackGroundColor: {r: 0.8490566, g: 0.8490566, b: 0.8490566, a: 1}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
@@ -334,10 +334,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Pools::Redcode.Pools.PoolManager
   _pools:
-  - _name: "\uCE74\uB4DC"
-    _component: {fileID: 7883306174166026982, guid: fc0cc080a1c89fb4b903c42d6adbd441, type: 3}
+  - _name: Player
+    _component: {fileID: 1341151048509341248, guid: fc0cc080a1c89fb4b903c42d6adbd441, type: 3}
     _count: 0
     _container: {fileID: 1434800244}
+    _nonLazy: 0
+  - _name: Monster
+    _component: {fileID: 3784184091985149483, guid: 622c81af53005644394b8a49da54cf06, type: 3}
+    _count: 0
+    _container: {fileID: 1434800244}
+    _nonLazy: 0
+  - _name: Effect_Pop
+    _component: {fileID: 7553150067054097072, guid: 4f86a63d1fe0021449fe0975d95ae8d5, type: 3}
+    _count: 0
+    _container: {fileID: 0}
     _nonLazy: 0
 --- !u!1 &1212192217
 GameObject:
@@ -408,7 +418,7 @@ Canvas:
   m_Enabled: 1
   serializedVersion: 3
   m_RenderMode: 1
-  m_Camera: {fileID: 0}
+  m_Camera: {fileID: 519420031}
   m_PlaneDistance: 100
   m_PixelPerfect: 1
   m_ReceivesEvents: 1
@@ -442,6 +452,60 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!1 &1291622105
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1291622106}
+  - component: {fileID: 1291622107}
+  m_Layer: 0
+  m_Name: CardManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1291622106
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1291622105}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1291622107
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1291622105}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d630354c9af9b1b41bde53f22d187f10, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CardManager
+  boardArea: {fileID: 1434800244}
+  width: 3
+  height: 3
+  cardRefSize: {x: 768, y: 1024}
+  space: {x: 20, y: 20}
+  moveDuration: 0.2
+  spawnDelay: 0.3
+  spawnTable: {fileID: 11400000, guid: 989d35b2d4a28584aaa40be47ca95857, type: 2}
+  cardDB: {fileID: 11400000, guid: 0b887f351f32c7c49a228b5d691129ea, type: 2}
+  cards: []
 --- !u!1 &1373491495
 GameObject:
   m_ObjectHideFlags: 0
@@ -530,7 +594,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1434800244}
-  - component: {fileID: 1434800245}
   m_Layer: 5
   m_Name: Board
   m_TagString: Untagged
@@ -557,23 +620,58 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 200}
   m_SizeDelta: {x: -100, y: -600}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &1434800245
+--- !u!1 &1459401487
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1459401488}
+  - component: {fileID: 1459401489}
+  m_Layer: 0
+  m_Name: GameManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1459401488
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1459401487}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1459401489
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1434800243}
+  m_GameObject: {fileID: 1459401487}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c508a3146b3a1b940811f8ee3198dd42, type: 3}
+  m_Script: {fileID: 11500000, guid: 09d394f1dc7c43147814ef7dfb99703c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BoardView
+  m_EditorClassIdentifier: Assembly-CSharp::GameManager
+  lv: 1
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
   - {fileID: 519420032}
+  - {fileID: 1459401488}
   - {fileID: 837686342}
+  - {fileID: 1291622106}
   - {fileID: 1212192221}
   - {fileID: 1373491498}

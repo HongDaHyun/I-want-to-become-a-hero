@@ -1,0 +1,306 @@
+using DG.Tweening;
+using Redcode.Pools;
+using Sirenix.OdinInspector;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.LowLevel;
+
+public class CardManager : Singleton<CardManager>
+{
+    [Title("레이아웃")]
+    [SerializeField, Required] RectTransform boardArea;
+    [SerializeField] int width = 3;
+    [SerializeField] int height = 3;
+    [SerializeField] Vector2 cardRefSize = new Vector2(768f, 1024f);
+    [SerializeField] Vector2 space = new Vector2(20f, 20f);
+    float cardAspect => cardRefSize.x / cardRefSize.y;
+
+    [Title("카드 연출")]
+    [SerializeField] float moveDuration = 0.2f;
+    [SerializeField] float spawnDelay = 0.3f;
+
+    [Title("카드 생성")]
+    [SerializeField] CardSpawnTable spawnTable;
+
+    [Title("카드 DB")]
+    [SerializeField, Required] CardDatabase cardDB;
+
+    [Title("카드 위치 확인용 변수")]
+    // 필드 카드 덱
+    [SerializeField] Card[] cards;
+    Vector2[] slotPos;
+    Vector2 cardSize;
+    // 플레이어 카드
+    Card_Player player;
+    int playerIdx;
+    // 해상도 및 입력 제한 관련 작업용 버퍼
+    BoardAreaNotifier areaNotifier;
+    bool inputLocked;
+    bool pendingLayout;
+    bool built;
+    readonly List<int> line = new List<int>();
+    readonly int[] typeCounts = new int[System.Enum.GetValues(typeof(CardType)).Length];   // 종류별 장수 계산용 (재사용)
+
+    private void Start()
+    {
+        BuildBoard();
+    }
+
+    protected override void OnDestroy()
+    {
+        base.OnDestroy();   // 싱글톤의 Instance 정리
+
+        if (areaNotifier != null) areaNotifier.SizeChanged -= OnBoardAreaChanged;
+
+        if (cards == null) return;
+        foreach (Card card in cards)
+            if (card != null) card.Clicked -= OnCardClicked;
+    }
+
+    void BuildBoard()
+    {
+        int count = width * height;
+        slotPos = new Vector2[count];
+        cards = new Card[count];
+
+        if (!boardArea.TryGetComponent(out areaNotifier))
+            areaNotifier = boardArea.gameObject.AddComponent<BoardAreaNotifier>();
+        areaNotifier.SizeChanged += OnBoardAreaChanged;
+
+        // 플레이어는 가운데 칸에서 시작
+        playerIdx = (height / 2) * width + width / 2;
+
+        for (int i = 0; i < count; i++)
+            cards[i] = (i == playerIdx) ? SpawnPlayer(i) : SpawnRandom(i);
+
+        player = (Card_Player)cards[playerIdx];
+
+        built = true;
+        Layout();
+    }
+
+    // ───────── 카드 생성 ─────────
+
+    // 필드 구성 비율을 보정해서 다음 카드 종류를 정하고 idx번 칸에 생성한다
+    Card SpawnRandom(int idx)
+    {
+        CardType type = spawnTable != null ? PickType(idx) : CardType.Monster;
+
+        switch (type)
+        {
+            case CardType.Monster:
+                return SpawnMonster(idx);
+
+            // TODO: 새 카드 타입을 만들면 여기에 case를 추가
+            //   case CardType.Trap: return SpawnTrap(idx);
+
+            default:
+                Debug.LogError($"{type} 카드는 아직 생성 방법이 없습니다. 스폰 테이블에서 목표 장수를 0으로 두세요.");
+                return SpawnMonster(idx);
+        }
+    }
+
+    // 현재 필드의 종류별 장수를 세어 스폰 테이블에서 종류를 뽑는다
+    CardType PickType(int emptyIdx)
+    {
+        System.Array.Clear(typeCounts, 0, typeCounts.Length);
+        for (int i = 0; i < cards.Length; i++)
+        {
+            // 새 카드가 들어갈 칸은 제외 (아직 비어 있거나, 이동한 카드의 참조가 남아 있어 중복으로 세어질 수 있음)
+            if (i == emptyIdx || cards[i] == null) continue;
+            typeCounts[(int)cards[i].Type]++;
+        }
+        return spawnTable.Pick(typeCounts);
+    }
+
+    Card_Player SpawnPlayer(int idx)
+    {
+        int level = GameManager.Instance.lv;
+
+        if (!cardDB.players.TryFindMax(p => p.minLv <= level, p => p.minLv, out PlayerData data))
+        {
+            Debug.LogError($"[CardManager] 레벨 {level}에 맞는 플레이어 데이터가 없습니다.");
+            data = new PlayerData { job = "???", hp = 10, dmg = 2 };
+        }
+
+        Card_Player card = Spawn<Card_Player>("Player", idx);
+        card.Setup(idx, data.job, data.hp, data.dmg, data.sprite);
+        return card;
+    }
+
+    Card_Monster SpawnMonster(int idx)
+    {
+        int level = GameManager.Instance.lv;
+
+        // 플레이어 레벨이 minLv 이상, maxLv 이하인 몬스터만 후보
+        if (!cardDB.monsters.TryPickRandom(m => level >= m.minLv && level <= m.maxLv, out MonsterData data))
+        {
+            Debug.LogWarning($"[CardManager] 레벨 {level}에 맞는 몬스터가 없습니다. 제한 없이 뽑습니다.");
+
+            if (!cardDB.monsters.TryPickRandom(out data))
+            {
+                Debug.LogError("[CardManager] 몬스터 데이터가 비어 있습니다.");
+                data = new MonsterData { name = "???", hp = 1, dmg = 1 };
+            }
+        }
+
+        Card_Monster card = Spawn<Card_Monster>("Monster", idx);
+        card.Setup(idx, data.name, data.hp, data.dmg, data.sprite);
+        return card;
+    }
+
+    // 풀에서 카드를 꺼내 idx번 칸에 놓는다
+    T Spawn<T>(string poolName, int idx) where T : Card
+    {
+        T card = PoolManager.Instance.GetFromPool<T>(poolName);
+
+        RectTransform rt = (RectTransform)card.transform;
+        rt.SetParent(boardArea, false);
+        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.sizeDelta = cardSize;
+
+        card.SnapTo(slotPos[idx]);
+        card.Clicked += OnCardClicked;
+        return card;
+    }
+
+    void PlayPop(int idx)
+    {
+        PoolManager poolM = PoolManager.Instance;
+
+        Effect fx = poolM.GetFromPool<Effect>("Effect_Pop");
+        fx.transform.SetParent(boardArea, false);
+        fx.Play(slotPos[idx], cardSize.x);
+    }
+
+    // ───────── 레이아웃 ─────────
+
+    // 보드 영역의 크기가 바뀌면(해상도, 화면 회전) BoardAreaNotifier가 알려 준다
+    void OnBoardAreaChanged()
+    {
+        if (!built) return;
+
+        if (inputLocked)
+        {
+            pendingLayout = true;   // 연출이 끝난 뒤 적용
+            return;
+        }
+        Layout();
+    }
+
+    void Layout()
+    {
+        Rect area = boardArea.rect;
+
+        if (area.width <= 0f || area.height <= 0f) return;
+
+        float maxW = (area.width - space.x * (width - 1)) / width;
+        float maxH = (area.height - space.y * (height - 1)) / height;
+
+        // 카드 비율을 고정한 채 영역에 들어가는 최대 크기로 맞춘다
+        float cardW = Mathf.Min(maxW, maxH * cardAspect);
+        float cardH = cardW / cardAspect;
+        cardSize = new Vector2(cardW, cardH);
+
+        float totalW = width * cardW + (width - 1) * space.x;
+        float totalH = height * cardH + (height - 1) * space.y;
+
+        for (int i = 0; i < cards.Length; i++)
+        {
+            int x = i % width;
+            int y = i / width;   // 0이 맨 윗줄
+
+            float px = -totalW / 2f + cardW / 2f + x * (cardW + space.x);
+            float py = totalH / 2f - cardH / 2f - y * (cardH + space.y);
+            slotPos[i] = new Vector2(px, py);
+
+            ((RectTransform)cards[i].transform).sizeDelta = cardSize;
+            cards[i].SnapTo(slotPos[i]);
+        }
+    }
+
+    // ───────── 입력 / 이동 ─────────
+
+    bool IsAdjacent(int a, int b)
+    {
+        int ax = a % width, ay = a / width;
+        int bx = b % width, by = b / width;
+        return Mathf.Abs(ax - bx) + Mathf.Abs(ay - by) == 1;
+    }
+
+    void OnCardClicked(Card clicked)
+    {
+        if (inputLocked) return;
+        if (clicked.Type == CardType.Player) return;   // 플레이어 자신은 터치해도 반응 없음
+
+        int target = clicked.Index;
+        if (!IsAdjacent(playerIdx, target)) return;
+
+        // TODO: 제거하기 전에 target 카드와의 상호작용(전투 등)을 처리할 자리
+        //       예) MonsterCard면 player.Attack으로 공격, 죽지 않았으면 반격하고 return
+        StartCoroutine(AdvanceRoutine(target));
+    }
+
+    // 터치한 카드를 제거하고, 플레이어와 그 뒤의 카드들이 한 칸씩 밀려 내려오고, 빈 끝 칸에 새 카드를 생성한다
+    IEnumerator AdvanceRoutine(int target)
+    {
+        inputLocked = true;
+
+        // 이동 방향
+        int dx = target % width - playerIdx % width;
+        int dy = target / width - playerIdx / width;
+
+        // target에서 시작해 이동 방향의 반대쪽으로 보드 끝까지의 칸들
+        // 예) 플레이어 5, 대상 8 (아래로): line = [8, 5, 2]
+        line.Clear();
+        int x = target % width, y = target / width;
+        while (x >= 0 && x < width && y >= 0 && y < height)
+        {
+            line.Add(y * width + x);
+            x -= dx;
+            y -= dy;
+        }
+
+        // 1. 데이터를 먼저 갱신
+        Card removed = cards[line[0]];
+        player.transform.SetAsLastSibling();   // 이동 중 플레이어 카드가 위에 보이게
+
+        Sequence seq = DOTween.Sequence().SetLink(gameObject);
+        seq.Join(removed.Vanish(moveDuration));
+
+        for (int k = 0; k < line.Count - 1; k++)
+        {
+            Card c = cards[line[k + 1]];   // 한 칸 뒤의 카드가
+            cards[line[k]] = c;            // 앞 칸으로 이동
+            c.SetIndex(line[k]);
+            seq.Join(c.MoveTo(slotPos[line[k]], moveDuration));
+        }
+
+        int emptyIdx = line[line.Count - 1];   // 마지막으로 비게 된 칸
+        cards[emptyIdx] = null;                // 생성 전까지 빈 칸 (위에서 이미 null 처리했다면 생략 가능)
+
+        seq.InsertCallback(moveDuration * 0.5f, () => PlayPop(emptyIdx));   // 팝 이펙트 먼저 재생
+        seq.InsertCallback(moveDuration * 0.5f + spawnDelay, () =>
+        {
+            cards[emptyIdx] = SpawnRandom(emptyIdx);   // 딜레이 후 카드 생성 + 배열 등록
+        });
+
+        playerIdx = target;
+
+        // 2. 연출이 끝나길 기다린다
+        yield return seq.WaitForCompletion();
+
+        // 3. 제거된 카드를 풀에 반납
+        removed.Clicked -= OnCardClicked;
+        PoolManager.Instance.TakeToPool<Card>(removed.name, removed); // TODO: 카드 종류 많아지면 고치기
+
+        inputLocked = false;
+
+        if (pendingLayout)
+        {
+            pendingLayout = false;
+            Layout();
+        }
+    }
+}

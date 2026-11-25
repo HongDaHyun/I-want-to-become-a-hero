@@ -1,0 +1,47 @@
+using System.Reflection;
+using UnityEngine;
+using Sirenix.OdinInspector;
+
+// 카드 데이터 에셋. Project 창 우클릭 > Create > Cards > Card Database
+//
+// 새 카드 타입을 추가하는 방법 (총 3단계)
+//   1) CardData.cs 에 struct 추가         예) public struct EquipmentData { ... }
+//   2) 아래에 CsvSet 필드 한 줄 추가       예) public CsvSet<EquipmentData> equipments = new CsvSet<EquipmentData>();
+//   3) 인스펙터에서 CSV 파일 연결
+// 불러오기 코드는 따로 고칠 필요 없다. (CsvSet 필드를 자동으로 찾아서 전부 불러온다)
+[CreateAssetMenu(menuName = "Cards/Card Database")]
+public class CardDatabase : ScriptableObject
+{
+    [Title("스프라이트를 찾을 폴더 (CSV의 sprite 열에 적은 이름으로 검색)")]
+    [SerializeField] string spriteFolder = "Assets/Sprites";   // 예: Assets/Sprites/Cards  (좁을수록 빠르고 이름 충돌이 적음)
+
+    [Title("카드 타입별 CSV")]
+    public CsvSet<PlayerData> players = new CsvSet<PlayerData>();
+    public CsvSet<MonsterData> monsters = new CsvSet<MonsterData>();
+    public CsvSet<TrapData> traps = new CsvSet<TrapData>();
+    public CsvSet<ItemData> items = new CsvSet<ItemData>();
+
+    // CSV 파일을 저장하면 에디터가 자동으로 호출한다(CardDatabaseAutoImport). 수동으로 눌러도 된다.
+    [Button("CSV 모두 불러오기")]
+    public void ImportAll()
+    {
+        CsvTable.PrepareImport(spriteFolder);   // 스프라이트 검색 폴더 지정 + 캐시 초기화
+
+        int count = 0;
+        const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
+
+        foreach (FieldInfo field in GetType().GetFields(flags))
+        {
+            if (field.GetValue(this) is ICsvSet set)
+            {
+                set.Import();
+                count++;
+            }
+        }
+
+#if UNITY_EDITOR
+        UnityEditor.EditorUtility.SetDirty(this);   // 불러온 결과(스프라이트 연결 포함)를 에셋에 저장
+#endif
+        Debug.Log($"[CardDatabase] {name}: CSV {count}개를 불러왔습니다.");
+    }
+}

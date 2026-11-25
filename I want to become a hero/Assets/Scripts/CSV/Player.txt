@@ -1,0 +1,2 @@
+job,hp,dmg,minLv,sprite
+인턴,6,0,0,intern

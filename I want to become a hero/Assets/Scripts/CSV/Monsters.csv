@@ -1,0 +1,5 @@
+name,hp,dmg,minLv,maxLv,sprite
+고블린,4,3,0,5,goblin
+풀슬라임,5,2,0,5,grassSlime
+버섯,8,1,0,7,mushroom
+양,3,2,0,4,sheep
