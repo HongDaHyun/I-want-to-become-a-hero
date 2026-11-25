@@ -6,11 +6,10 @@
 
 ## 📅 개발 일지
 
-### Day 1
+<details>
+<summary><b>Day 1</b></summary>
 
-<p align="center">
-  <img src="I%20want%20to%20become%20a%20hero/Assets/Show/Day1.gif" alt="Day 1 트레일러" width="320">
-</p>
+<img src="I%20want%20to%20become%20a%20hero/Assets/Show/Day1.gif" alt="Day 1 트레일러" width="320">
 
 #### 🎨 비주얼 업데이트
 
@@ -35,5 +34,7 @@
 #### 📦 프리팹
 
 - 몬스터 카드, 플레이어 카드 프리팹 추가 (기존 카드 프리팹 수정)
+
+</details>
 
 ---
