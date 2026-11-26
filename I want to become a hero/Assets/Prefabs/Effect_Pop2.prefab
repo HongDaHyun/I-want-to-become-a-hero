@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: 3881548424094036644}
   - component: {fileID: 7553150067054097072}
   m_Layer: 5
-  m_Name: Effect_Pop
+  m_Name: Effect_Pop2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -67,7 +67,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 84dace0df62ae264e97a6683706ce950, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 2ead661f404cced4ab07176d11eedc39, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -87,7 +87,7 @@ Animator:
   m_GameObject: {fileID: 7737801306082498696}
   m_Enabled: 1
   m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: 6078a1bb3e636494181252370231b4bf, type: 2}
+  m_Controller: {fileID: 9100000, guid: 5c2b23ea1049e024ab3f7579259060ec, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
@@ -111,4 +111,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 91155f46eabed564a88d247a6e45a952, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Effect
-  spriteRefSize: {x: 768, y: 1024}
+  spriteRefSize: {x: 512, y: 512}

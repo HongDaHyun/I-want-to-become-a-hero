@@ -21,7 +21,7 @@ AnimatorState:
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
-  m_Motion: {fileID: 7400000, guid: 99542039b6bd4fc4288c8f189e7545bc, type: 2}
+  m_Motion: {fileID: 7400000, guid: 7522b50ef9b9ffd4792eeb03f47bbf59, type: 2}
   m_Tag: 
   m_SpeedParameter: 
   m_MirrorParameter: 
@@ -55,7 +55,7 @@ AnimatorController:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Pop_Animator
+  m_Name: Pop2_Animator
   serializedVersion: 6
   m_AnimatorParameters: []
   m_AnimatorLayers:

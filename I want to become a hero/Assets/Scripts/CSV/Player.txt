@@ -1,2 +1,2 @@
-job,hp,dmg,minLv,sprite
-인턴,6,0,0,intern
+job,hp,dmg,minLv,sprite,hurtSprite
+인턴,6,0,0,intern,intern_hurt

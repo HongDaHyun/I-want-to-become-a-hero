@@ -593,10 +593,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b23163a406f85e641bcea65f43db9789, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Card_Player
-  mainImg: {fileID: 8351576897915793117}
+  portrait: {fileID: 8351576897915793117}
   nameTxt: {fileID: 2489846744868601538}
   hpTxt: {fileID: 5358293712960950225}
   dmgTxt: {fileID: 825350708722426296}
+  hpIcon: {fileID: 2451276080686088177}
+  hitColor: {r: 1, g: 0.45, b: 0.45, a: 1}
 --- !u!1 &7030063200873733837
 GameObject:
   m_ObjectHideFlags: 0

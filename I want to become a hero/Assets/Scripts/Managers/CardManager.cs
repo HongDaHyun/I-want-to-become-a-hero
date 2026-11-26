@@ -18,7 +18,9 @@ public class CardManager : Singleton<CardManager>
 
     [Title("카드 연출")]
     [SerializeField] float moveDuration = 0.2f;
+    [SerializeField] float vanishDuration = 0.18f;
     [SerializeField] float spawnDelay = 0.3f;
+    [SerializeField] Color damageColor = new Color(0.92f, 0.16f, 0.16f);
 
     [Title("카드 생성")]
     [SerializeField] CardSpawnTable spawnTable;
@@ -125,7 +127,7 @@ public class CardManager : Singleton<CardManager>
         }
 
         Card_Player card = Spawn<Card_Player>("Player", idx);
-        card.Setup(idx, data.job, data.hp, data.dmg, data.sprite);
+        card.Setup(idx, data.job, data.hp, data.dmg, data.sprite, data.hurtSprite);
         return card;
     }
 
@@ -141,12 +143,12 @@ public class CardManager : Singleton<CardManager>
             if (!cardDB.monsters.TryPickRandom(out data))
             {
                 Debug.LogError("[CardManager] 몬스터 데이터가 비어 있습니다.");
-                data = new MonsterData { name = "???", hp = 1, dmg = 1 };
+                data = new MonsterData { name = "???", hp = 1 };
             }
         }
 
         Card_Monster card = Spawn<Card_Monster>("Monster", idx);
-        card.Setup(idx, data.name, data.hp, data.dmg, data.sprite);
+        card.Setup(idx, data.name, data.hp, 0, data.sprite, data.hurtSprite);
         return card;
     }
 
@@ -165,13 +167,20 @@ public class CardManager : Singleton<CardManager>
         return card;
     }
 
-    void PlayPop(int idx)
+    void PlayPop(int popID, int idx, float widthRatio = 1f, Vector2 offset = default)
     {
-        PoolManager poolM = PoolManager.Instance;
-
-        Effect fx = poolM.GetFromPool<Effect>("Effect_Pop");
+        Effect fx = PoolManager.Instance.GetFromPool<Effect>($"Effect_Pop{popID}");
         fx.transform.SetParent(boardArea, false);
-        fx.Play(slotPos[idx], cardSize.x);
+        fx.Play(slotPos[idx] + offset, cardSize.x * widthRatio);
+    }
+
+    // 글자 팝업을 idx번 카드의 머리 오른쪽 위에 띄운다
+    void ShowPopup(string text, Color color, int idx)
+    {
+        PopUp_Text p = PoolManager.Instance.GetFromPool<PopUp_Text>("PopUp_Text");
+        p.transform.SetParent(boardArea, false);
+        Vector2 pos = slotPos[idx] + new Vector2(cardSize.x * 0.22f, cardSize.y * 0.18f);
+        p.Play(text, color, pos, cardSize.y);
     }
 
     // ───────── 레이아웃 ─────────
@@ -237,9 +246,73 @@ public class CardManager : Singleton<CardManager>
         int target = clicked.Index;
         if (!IsAdjacent(playerIdx, target)) return;
 
-        // TODO: 제거하기 전에 target 카드와의 상호작용(전투 등)을 처리할 자리
-        //       예) MonsterCard면 player.Attack으로 공격, 죽지 않았으면 반격하고 return
-        StartCoroutine(AdvanceRoutine(target));
+        StartCoroutine(InteractRoutine(clicked));
+    }
+
+    // 터치한 카드와의 상호작용을 처리한 뒤, 이동이 필요하면 AdvanceRoutine으로 넘어간다
+    IEnumerator InteractRoutine(Card target)
+    {
+        inputLocked = true;
+
+        // 플레이어와 대상이 동시에 서로를 바라본다 (좌우에 있을 때만, 위아래는 방향 유지)
+        int dx = target.Index % width - playerIdx % width;   // 플레이어 → 대상
+        if (dx != 0)
+        {
+            bool playerRight = dx > 0;    // 대상이 오른쪽에 있으면 플레이어는 오른쪽을 본다
+            bool targetRight = !playerRight;   // 대상은 그 반대쪽(플레이어 쪽)을 본다
+
+            Sequence face = DOTween.Sequence().SetLink(gameObject);
+            if (playerRight != player.FaceRight) face.Join(player.Face(playerRight));
+            if (targetRight != target.FaceRight) face.Join(target.Face(targetRight));
+
+            if (face.Duration() > 0f)
+                yield return face.WaitForCompletion();
+            else
+                face.Kill();
+        }
+
+        switch (target.Type)
+        {
+            case CardType.Monster:
+                if (!player.HasWeapon)
+                {
+                    // 무기가 없으면: 몬스터의 현재 체력만큼 플레이어가 피해를 입는다
+                    //   몬스터 체력 < 플레이어 체력 → 피해를 입고 몬스터를 잡는다
+                    //   몬스터 체력 ≥ 플레이어 체력 → 체력이 0이 되어 게임 오버
+                    int dmg = target.Hp;
+
+                    Sequence atk = DOTween.Sequence().SetLink(gameObject);
+                    atk.Append(target.PlayAttack());
+                    atk.InsertCallback(0.15f, () =>   // 돌진이 닿는 순간
+                    {
+                        player.TakeDmg(dmg);
+                        PlayPop(2, playerIdx, 0.7f, new Vector2(0f, cardSize.y * 0.08f));
+                        ShowPopup($"-{dmg}", damageColor, playerIdx);
+                    });
+                    atk.Insert(0.15f, player.PlayHit());
+                    yield return atk.WaitForCompletion();
+
+                    if (player.IsDead)
+                    {
+                        OnPlayerDead();
+                        yield break;   // inputLocked 유지 (게임 오버 상태)
+                    }
+                    // 살아남았으면 몬스터를 잡은 것 → 아래 AdvanceRoutine에서 사라지고 그 자리로 이동
+                }
+                // TODO: 무기가 있을 때의 전투
+                break;
+
+                // TODO: 새 카드 타입의 상호작용은 여기에 case 추가
+                //   case CardType.Item: ...
+        }
+
+        yield return AdvanceRoutine(target.Index);
+    }
+
+    void OnPlayerDead()
+    {
+        // TODO: 게임 오버 처리 (결과 화면, 재시작 등)
+        Debug.Log("Player Dead");
     }
 
     // 터치한 카드를 제거하고, 플레이어와 그 뒤의 카드들이 한 칸씩 밀려 내려오고, 빈 끝 칸에 새 카드를 생성한다
@@ -264,24 +337,31 @@ public class CardManager : Singleton<CardManager>
 
         // 1. 데이터를 먼저 갱신
         Card removed = cards[line[0]];
-        player.transform.SetAsLastSibling();   // 이동 중 플레이어 카드가 위에 보이게
 
         Sequence seq = DOTween.Sequence().SetLink(gameObject);
-        seq.Join(removed.Vanish(moveDuration));
+
+        // 1) 대상 카드가 먼저 사라진다 (맨 위에 보이게)
+        removed.transform.SetAsLastSibling();
+        seq.Append(removed.Vanish(vanishDuration));
+
+        // 2) 거의 다 사라질 즈음부터 플레이어와 뒤 카드들이 밀려온다
+        float moveStart = vanishDuration * 0.7f;
+        seq.InsertCallback(moveStart, () => player.transform.SetAsLastSibling());   // 이동 중엔 플레이어가 위에
 
         for (int k = 0; k < line.Count - 1; k++)
         {
             Card c = cards[line[k + 1]];   // 한 칸 뒤의 카드가
             cards[line[k]] = c;            // 앞 칸으로 이동
             c.SetIndex(line[k]);
-            seq.Join(c.MoveTo(slotPos[line[k]], moveDuration));
+            seq.Insert(moveStart, c.MoveTo(slotPos[line[k]], moveDuration));
         }
 
         int emptyIdx = line[line.Count - 1];   // 마지막으로 비게 된 칸
-        cards[emptyIdx] = null;                // 생성 전까지 빈 칸 (위에서 이미 null 처리했다면 생략 가능)
+        cards[emptyIdx] = null;
 
-        seq.InsertCallback(moveDuration * 0.5f, () => PlayPop(emptyIdx));   // 팝 이펙트 먼저 재생
-        seq.InsertCallback(moveDuration * 0.5f + spawnDelay, () =>
+        float popTime = moveStart + moveDuration * 0.5f;
+        seq.InsertCallback(popTime, () => PlayPop(1, emptyIdx));   // 팝 이펙트 먼저 재생
+        seq.InsertCallback(popTime + spawnDelay, () =>
         {
             cards[emptyIdx] = SpawnRandom(emptyIdx);   // 딜레이 후 카드 생성 + 배열 등록
         });

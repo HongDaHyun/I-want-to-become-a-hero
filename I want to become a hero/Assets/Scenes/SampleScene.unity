@@ -344,8 +344,18 @@ MonoBehaviour:
     _count: 0
     _container: {fileID: 1434800244}
     _nonLazy: 0
-  - _name: Effect_Pop
+  - _name: Effect_Pop1
     _component: {fileID: 7553150067054097072, guid: 4f86a63d1fe0021449fe0975d95ae8d5, type: 3}
+    _count: 0
+    _container: {fileID: 0}
+    _nonLazy: 0
+  - _name: Effect_Pop2
+    _component: {fileID: 7553150067054097072, guid: 951a1d37f8e4dc445b512430ceba294b, type: 3}
+    _count: 0
+    _container: {fileID: 0}
+    _nonLazy: 0
+  - _name: PopUp_Text
+    _component: {fileID: 10823820176006753, guid: e7727a55d2d576f4aa146a9bcc0bf6db, type: 3}
     _count: 0
     _container: {fileID: 0}
     _nonLazy: 0
@@ -498,12 +508,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CardManager
   boardArea: {fileID: 1434800244}
   width: 3
-  height: 3
+  height: 4
   cardRefSize: {x: 768, y: 1024}
   space: {x: 20, y: 20}
   moveDuration: 0.2
+  vanishDuration: 0.18
   spawnDelay: 0.3
-  spawnTable: {fileID: 11400000, guid: 989d35b2d4a28584aaa40be47ca95857, type: 2}
+  damageColor: {r: 0.92, g: 0.16, b: 0.16, a: 1}
+  spawnTable: {fileID: 11400000, guid: a41967d0d93a40a4ca925740ef056975, type: 2}
   cardDB: {fileID: 11400000, guid: 0b887f351f32c7c49a228b5d691129ea, type: 2}
   cards: []
 --- !u!1 &1373491495

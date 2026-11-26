@@ -7,15 +7,19 @@ using DG.Tweening;
 using Sirenix.OdinInspector;
 using Redcode.Pools;
 using UnityEngine.UI;
+using Random = UnityEngine.Random;
 
 public enum CardType { Player, Monster, Trap, Npc, Item, Equipment }
 
 public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
 {
     [Title("UI")]
-    [SerializeField, Required] Image mainImg;
+    [SerializeField, Required] Image portrait;
+    Sprite normalSprite, hurtSprite;
     [SerializeField, Required] protected TMP_Text nameTxt;
     [SerializeField] protected TMP_Text hpTxt, dmgTxt;
+    public bool FaceRight { get; private set; } = true;   // 그림은 기본적으로 오른쪽을 본다
+    float FacingSign => FaceRight ? 1f : -1f;
 
     [Title("변수")]
     public abstract CardType Type { get; }
@@ -27,6 +31,16 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
 
     public event Action<Card> Clicked;
 
+    [Title("피격 연출")]
+    [SerializeField] RectTransform hpIcon;       // 하트 아이콘 (비워두면 hpTxt 사용)
+    [SerializeField] Color hitColor = new Color(1f, 0.45f, 0.45f);
+
+    RectTransform portraitRect;
+    Vector2 portraitPos;
+    Color portraitColor;
+    Sequence hitSeq;
+
+
     [Title("컴포넌트")]
     RectTransform rect;
 
@@ -36,6 +50,16 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
     {
         name = name.Replace("(Clone)", "");
         rect = (RectTransform)transform;
+
+        portraitRect = portrait.rectTransform;
+        // 피벗을 발밑(0.5, 0)으로: 늘어나는 앵커라서 offset을 보존하면 위치가 안 바뀐다
+        Vector2 oMin = portraitRect.offsetMin, oMax = portraitRect.offsetMax;
+        portraitRect.pivot = new Vector2(0.5f, 0f);
+        portraitRect.offsetMin = oMin;
+        portraitRect.offsetMax = oMax;
+
+        portraitPos = portraitRect.anchoredPosition;
+        portraitColor = portrait.color;
     }
 
     public void OnGettingFromPool()
@@ -43,6 +67,9 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
         Clicked = null;
         rect.DOKill();
         rect.localScale = Vector3.one;
+        hitSeq?.Kill();
+        FaceRight = true;
+        ResetHitVisual();
         OnReset();
     }
 
@@ -55,7 +82,7 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
 
     // ----------------- 설정 / 스탯 -----------------
 
-    public void Setup(int index, string name, int hp, int dmg, Sprite sprite)
+    public void Setup(int index, string name, int hp, int dmg, Sprite sprite, Sprite hurtSprite)
     {
         // 변수 설정
         Index = index;
@@ -65,7 +92,7 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
 
         // UI 설정
         SetName(name);
-        SetPortrait(sprite);
+        SetPortrait(sprite, hurtSprite);
         RefreshStatsUI();
     }
 
@@ -79,9 +106,11 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
         nameTxt.text = name;
     }
 
-    private void SetPortrait(Sprite sprite)
+    private void SetPortrait(Sprite sprite, Sprite hurt)
     {
-        mainImg.sprite = sprite;
+        normalSprite = sprite;
+        hurtSprite = hurt;
+        portrait.sprite = sprite;
     }
 
     private void RefreshStatsUI()
@@ -119,19 +148,99 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
             .SetLink(gameObject);
     }
 
+    // 바라보는 방향 전환 (짧게 뒤집히는 연출)
+    public Tween Face(bool right, float duration = 0.1f)
+    {
+        FaceRight = right;
+        return portraitRect.DOScaleX(FacingSign, duration)
+            .SetEase(Ease.OutQuad)
+            .SetLink(gameObject);
+    }
+
     // 사라지는 연출 (크기 1 -> 0)
     public Tween Vanish(float duration)
     {
         return rect.DOScale(0f, duration)
-            .SetEase(Ease.InQuad)
+            .SetEase(Ease.InBack)
             .SetLink(gameObject);
     }
 
+    // 생성 연출 (크기 0 -> 1)
     public Tween PopIn(float duration)
     {
         rect.localScale = Vector3.zero;
         return rect.DOScale(1f, duration)
             .SetEase(Ease.OutBack)
+            .SetLink(gameObject);
+    }
+
+    // 피격
+    public Tween PlayHit()
+    {
+        ResetHitVisual();
+
+        RectTransform heart = hpIcon != null ? hpIcon : (hpTxt != null ? hpTxt.rectTransform : null);
+        float w = rect.rect.width;
+        float f = FacingSign;                                  // 반전 상태 유지용
+        float back = -f;                                       // 뒤쪽 방향
+        Vector2 knock = new Vector2(back * w * 0.04f, 0f);
+        float lean = -9f * back;
+
+        hitSeq = DOTween.Sequence().SetLink(gameObject);
+
+        // ── 1. 메인 동작 (Append: 0초부터 순서대로) ──
+        hitSeq.Append(portraitRect.DOScale(new Vector3(1.14f * f, 0.86f, 1f), 0.05f));
+        hitSeq.Join(portrait.DOColor(hitColor, 0.05f));
+
+        hitSeq.Append(portraitRect.DOScale(new Vector3(0.94f * f, 1.07f, 1f), 0.07f));
+        hitSeq.Join(portraitRect.DOLocalRotate(new Vector3(0f, 0f, lean), 0.07f));
+        hitSeq.Join(portraitRect.DOAnchorPos(portraitPos + knock, 0.07f));
+
+        hitSeq.Append(portraitRect.DOScale(new Vector3(f, 1f, 1f), 0.22f).SetEase(Ease.OutBack));
+        hitSeq.Join(portraitRect.DOLocalRotate(Vector3.zero, 0.22f).SetEase(Ease.OutBack));
+        hitSeq.Join(portraitRect.DOAnchorPos(portraitPos, 0.22f).SetEase(Ease.OutBack));
+        hitSeq.Join(portrait.DOColor(portraitColor, 0.18f));
+
+        // ── 2. 곁들이는 동작 (Insert: 메인 동작과 동시에 시작) ──
+        hitSeq.InsertCallback(0f, () => { if (hurtSprite != null) portrait.sprite = hurtSprite; });   // 맞는 순간 >< 표정
+        hitSeq.Insert(0f, rect.DOPunchRotation(new Vector3(0f, 0f, 4f), 0.3f, 10, 1f));
+        if (heart != null)
+            hitSeq.Insert(0f, heart.DOPunchScale(Vector3.one * 0.3f, 0.3f, 6, 0.5f));
+
+        // ── 3. 모든 동작이 끝난 뒤 (AppendCallback: 맨 끝) ──
+        hitSeq.AppendInterval(0.1f);                                   // 아픈 표정을 잠깐 더 보여주기
+        hitSeq.AppendCallback(() => portrait.sprite = normalSprite);   // 원래 표정으로
+
+        return hitSeq;
+    }
+
+
+    void ResetHitVisual()
+    {
+        portraitRect.localScale = new Vector3(FacingSign, 1f, 1f);
+        portraitRect.localRotation = Quaternion.identity;
+        portraitRect.anchoredPosition = portraitPos;
+        portrait.color = portraitColor;
+        if (normalSprite != null) portrait.sprite = normalSprite;
+
+        rect.localRotation = Quaternion.identity;
+        if (hpIcon != null) hpIcon.localScale = Vector3.one;
+        else if (hpTxt != null) hpTxt.rectTransform.localScale = Vector3.one;
+    }
+
+    // 공격: 바라보는 방향으로 툭 튀어나갔다가 돌아옴 (위치는 원래대로 복귀)
+    public Tween PlayAttack()
+    {
+        rect.SetAsLastSibling();                 // 다른 카드 위로 보이게
+
+        float w = rect.rect.width;
+        Vector2 forward = new Vector2(FacingSign, 0f);
+        Vector2 start = rect.anchoredPosition;
+
+        return DOTween.Sequence()
+            .Append(rect.DOAnchorPos(start - forward * w * 0.05f, 0.08f).SetEase(Ease.OutQuad))  // 뒤로 기 모으기
+            .Append(rect.DOAnchorPos(start + forward * w * 0.2f, 0.07f).SetEase(Ease.InQuad))    // 앞으로 돌진
+            .Append(rect.DOAnchorPos(start, 0.15f).SetEase(Ease.OutQuad))                         // 복귀
             .SetLink(gameObject);
     }
 

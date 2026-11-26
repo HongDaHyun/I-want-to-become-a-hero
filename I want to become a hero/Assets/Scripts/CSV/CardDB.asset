@@ -21,33 +21,38 @@ MonoBehaviour:
       dmg: 0
       minLv: 0
       sprite: {fileID: 21300000, guid: 89e2fc6cdebaab94aaa79da3d4e9bf43, type: 3}
+      hurtSprite: {fileID: 21300000, guid: ab4a3e2e97db66846a05d388b02fc035, type: 3}
   monsters:
     csv: {fileID: 4900000, guid: 4831f77b42fef6341b659a00d9ad0bd7, type: 3}
     rows:
     - name: "\uACE0\uBE14\uB9B0"
       hp: 4
-      dmg: 3
+      dmg: 0
       minLv: 0
       maxLv: 5
       sprite: {fileID: 21300000, guid: ff89d06096fc5e448a31fa32214a1036, type: 3}
+      hurtSprite: {fileID: 0}
     - name: "\uD480\uC2AC\uB77C\uC784"
       hp: 5
-      dmg: 2
+      dmg: 0
       minLv: 0
       maxLv: 5
       sprite: {fileID: 21300000, guid: c845b0a31c5fd5c4eacd77ff3a0cb099, type: 3}
+      hurtSprite: {fileID: 0}
     - name: "\uBC84\uC12F"
       hp: 8
-      dmg: 1
+      dmg: 0
       minLv: 0
       maxLv: 7
       sprite: {fileID: 21300000, guid: deec9065ca793f44385c220e245549f0, type: 3}
+      hurtSprite: {fileID: 0}
     - name: "\uC591"
       hp: 3
-      dmg: 2
+      dmg: 0
       minLv: 0
       maxLv: 4
       sprite: {fileID: 21300000, guid: f1dc1df6ff41e964fb1cf98bf686b2d9, type: 3}
+      hurtSprite: {fileID: 0}
   traps:
     csv: {fileID: 4900000, guid: 066805b48134dc145b4dfcbab1e82d10, type: 3}
     rows:

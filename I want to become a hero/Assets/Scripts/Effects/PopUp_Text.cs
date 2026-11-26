@@ -1,0 +1,67 @@
+using DG.Tweening;
+using Redcode.Pools;
+using Sirenix.OdinInspector;
+using TMPro;
+using UnityEngine;
+
+// 데미지, 회복 등 숫자/글자가 톡 튀어나와 떠오르며 사라지는 팝업 (풀링)
+[RequireComponent(typeof(TMP_Text))]
+public class PopUp_Text : MonoBehaviour, IPoolObject
+{
+    [Title("연출")]
+    [SerializeField] float fontRatio = 0.13f;   // 카드 높이 대비 글자 크기
+    [SerializeField] float riseRatio = 0.22f;   // 카드 높이 대비 떠오르는 거리
+    [SerializeField] float duration = 0.6f;
+
+    RectTransform rect;
+    TMP_Text txt;
+    Sequence seq;
+
+    public void OnCreatedInPool()
+    {
+        name = name.Replace("(Clone)", "");
+
+        rect = (RectTransform)transform;
+        txt = GetComponent<TMP_Text>();
+
+        txt.raycastTarget = false;
+        txt.alignment = TextAlignmentOptions.Center;
+        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
+    }
+
+    public void OnGettingFromPool()
+    {
+        seq?.Kill();
+    }
+
+    void OnDisable()
+    {
+        seq?.Kill();
+    }
+
+    public void Play(string text, Color color, Vector2 pos, float cardHeight)
+    {
+        txt.text = text;
+        txt.color = color;
+        txt.alpha = 1f;
+        txt.fontSize = cardHeight * fontRatio;
+
+        rect.sizeDelta = new Vector2(cardHeight, cardHeight * fontRatio * 1.5f);
+        rect.anchoredPosition = pos;
+        rect.localScale = Vector3.zero;
+        rect.SetAsLastSibling();
+
+        seq = DOTween.Sequence().SetLink(gameObject);
+
+        // 톡 튀어나오기 (0 → 1.25 → 1)
+        seq.Append(rect.DOScale(1.25f, 0.1f).SetEase(Ease.OutQuad));
+        seq.Append(rect.DOScale(1f, 0.08f));
+
+        // 떠오르면서 뒤쪽 절반 동안 사라지기
+        seq.Insert(0f, rect.DOAnchorPosY(pos.y + cardHeight * riseRatio, duration).SetEase(Ease.OutCubic));
+        // TMP DOFade는 DOTween Pro 전용이라 DOTween.To로 처리
+        seq.Insert(duration * 0.55f, DOTween.To(() => txt.alpha, a => txt.alpha = a, 0f, duration * 0.45f));
+
+        seq.OnComplete(() => PoolManager.Instance.TakeToPool<PopUp_Text>(name, this));
+    }
+}

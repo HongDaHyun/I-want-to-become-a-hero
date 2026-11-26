@@ -13,6 +13,7 @@ public struct PlayerData
     public int dmg;
     public int minLv;
     public Sprite sprite;
+    public Sprite hurtSprite;
 }
 
 [Serializable]
@@ -20,10 +21,10 @@ public struct MonsterData
 {
     public string name;
     public int hp;
-    public int dmg;
     public int minLv;
     public int maxLv;
     public Sprite sprite;
+    public Sprite hurtSprite;
 }
 
 [Serializable]
