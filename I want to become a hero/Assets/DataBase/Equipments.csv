@@ -1,0 +1,4 @@
+id,name,type,dmg,durability,price,sprite
+woodenSword,나무 검,Weapon,2,4,0,woodenSword
+rustySword,녹슨 검,Weapon,4,2,10,rustySword
+longSword,롱소드,Weapon,5,3,50,woodenSword

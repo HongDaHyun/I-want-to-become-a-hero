@@ -8,6 +8,9 @@ using UnityEngine.LowLevel;
 
 public class CardManager : Singleton<CardManager>
 {
+    [Title("UI")]
+    [SerializeField] HandUI handUI;
+
     [Title("레이아웃")]
     [SerializeField, Required] RectTransform boardArea;
     [SerializeField] int width = 3;
@@ -20,7 +23,7 @@ public class CardManager : Singleton<CardManager>
     [SerializeField] float moveDuration = 0.2f;
     [SerializeField] float vanishDuration = 0.18f;
     [SerializeField] float spawnDelay = 0.3f;
-    [SerializeField] Color damageColor = new Color(0.92f, 0.16f, 0.16f);
+    [SerializeField] Color damageColor = new Color(0.910f, 0.231f, 0.231f);   // Res64 #E83B3B
 
     [Title("카드 생성")]
     [SerializeField] CardSpawnTable spawnTable;
@@ -77,6 +80,7 @@ public class CardManager : Singleton<CardManager>
             cards[i] = (i == playerIdx) ? SpawnPlayer(i) : SpawnRandom(i);
 
         player = (Card_Player)cards[playerIdx];
+        if (handUI != null) handUI.Bind(player);
 
         built = true;
         Layout();
@@ -93,6 +97,9 @@ public class CardManager : Singleton<CardManager>
         {
             case CardType.Monster:
                 return SpawnMonster(idx);
+
+            case CardType.Equipment:
+                return (Card)SpawnEquipment(idx) ?? SpawnMonster(idx); // null값이면 몬스터 대신 생성
 
             // TODO: 새 카드 타입을 만들면 여기에 case를 추가
             //   case CardType.Trap: return SpawnTrap(idx);
@@ -127,7 +134,7 @@ public class CardManager : Singleton<CardManager>
         }
 
         Card_Player card = Spawn<Card_Player>("Player", idx);
-        card.Setup(idx, data.job, data.hp, data.dmg, data.sprite, data.hurtSprite);
+        card.Setup(idx, data);
         return card;
     }
 
@@ -148,7 +155,21 @@ public class CardManager : Singleton<CardManager>
         }
 
         Card_Monster card = Spawn<Card_Monster>("Monster", idx);
-        card.Setup(idx, data.name, data.hp, 0, data.sprite, data.hurtSprite);
+        card.Setup(idx, data);
+        return card;
+    }
+
+    Card_Equipment SpawnEquipment(int idx)
+    {
+        // TODO: 메인화면에서 해금한 장비만 후보
+        if (!cardDB.equipments.TryPickRandom(out EquipmentData data))
+        {
+            Debug.LogWarning("[CardManager] 해금된 장비가 없어서 몬스터를 생성합니다.");
+            return null;
+        }
+
+        Card_Equipment card = Spawn<Card_Equipment>("Equipment", idx);
+        card.Setup(idx, data);
         return card;
     }
 
@@ -181,6 +202,13 @@ public class CardManager : Singleton<CardManager>
         p.transform.SetParent(boardArea, false);
         Vector2 pos = slotPos[idx] + new Vector2(cardSize.x * 0.22f, cardSize.y * 0.18f);
         p.Play(text, color, pos, cardSize.y);
+    }
+
+    // 피격 이펙트 + 데미지 숫자 (카드 쪽에서 호출)
+    public void PlayHitFx(Card target, int dmg)
+    {
+        PlayPop(2, target.Index, 0.7f, new Vector2(0f, cardSize.y * 0.08f));   // 얼굴 쪽
+        ShowPopup($"-{dmg}", damageColor, target.Index);
     }
 
     // ───────── 레이아웃 ─────────
@@ -254,16 +282,17 @@ public class CardManager : Singleton<CardManager>
     {
         inputLocked = true;
 
-        // 플레이어와 대상이 동시에 서로를 바라본다 (좌우에 있을 때만, 위아래는 방향 유지)
+        /// 플레이어는 항상 가려는 방향을 보고, 대상은 FacesPlayer가 true값이면 플레이어를 마주본다 (좌우에 있을 때만)
         int dx = target.Index % width - playerIdx % width;   // 플레이어 → 대상
         if (dx != 0)
         {
-            bool playerRight = dx > 0;    // 대상이 오른쪽에 있으면 플레이어는 오른쪽을 본다
-            bool targetRight = !playerRight;   // 대상은 그 반대쪽(플레이어 쪽)을 본다
+            bool playerRight = dx > 0;
 
             Sequence face = DOTween.Sequence().SetLink(gameObject);
-            if (playerRight != player.FaceRight) face.Join(player.Face(playerRight));
-            if (targetRight != target.FaceRight) face.Join(target.Face(targetRight));
+            if (playerRight != player.FaceRight)
+                face.Join(player.Face(playerRight));
+            if (target.FacesPlayer && !playerRight != target.FaceRight)
+                face.Join(target.Face(!playerRight));
 
             if (face.Duration() > 0f)
                 yield return face.WaitForCompletion();
@@ -271,39 +300,19 @@ public class CardManager : Singleton<CardManager>
                 face.Kill();
         }
 
-        switch (target.Type)
+        // 카드 종류별 상호작용은 각 카드가 처리한다
+        yield return target.OnInteract(player, this);
+
+        if (player.IsDead)
         {
-            case CardType.Monster:
-                if (!player.HasWeapon)
-                {
-                    // 무기가 없으면: 몬스터의 현재 체력만큼 플레이어가 피해를 입는다
-                    //   몬스터 체력 < 플레이어 체력 → 피해를 입고 몬스터를 잡는다
-                    //   몬스터 체력 ≥ 플레이어 체력 → 체력이 0이 되어 게임 오버
-                    int dmg = target.Hp;
+            OnPlayerDead();
+            yield break;   // inputLocked 유지 (게임 오버 상태)
+        }
 
-                    Sequence atk = DOTween.Sequence().SetLink(gameObject);
-                    atk.Append(target.PlayAttack());
-                    atk.InsertCallback(0.15f, () =>   // 돌진이 닿는 순간
-                    {
-                        player.TakeDmg(dmg);
-                        PlayPop(2, playerIdx, 0.7f, new Vector2(0f, cardSize.y * 0.08f));
-                        ShowPopup($"-{dmg}", damageColor, playerIdx);
-                    });
-                    atk.Insert(0.15f, player.PlayHit());
-                    yield return atk.WaitForCompletion();
-
-                    if (player.IsDead)
-                    {
-                        OnPlayerDead();
-                        yield break;   // inputLocked 유지 (게임 오버 상태)
-                    }
-                    // 살아남았으면 몬스터를 잡은 것 → 아래 AdvanceRoutine에서 사라지고 그 자리로 이동
-                }
-                // TODO: 무기가 있을 때의 전투
-                break;
-
-                // TODO: 새 카드 타입의 상호작용은 여기에 case 추가
-                //   case CardType.Item: ...
+        if (!target.AdvanceAfterInteract)
+        {
+            inputLocked = false;   // 이동하지 않는 카드: 바로 다음 입력을 받는다
+            yield break;
         }
 
         yield return AdvanceRoutine(target.Index);

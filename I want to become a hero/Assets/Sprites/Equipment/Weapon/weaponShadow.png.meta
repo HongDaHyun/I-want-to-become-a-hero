@@ -1,13 +1,10 @@
 fileFormatVersion: 2
-guid: 47e103efb014a2d4e9907f172f700ccb
+guid: 74b89b98f18c85947953eeda304d6a7b
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -2484823929576810466
-    second: Sword_Rusty_0
-  - first:
-      213: 1327804531144300668
-    second: Sword_Rusty_1
+      213: -6735273270148159286
+    second: weaponShadow_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -49,9 +46,9 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 2
+  spriteMode: 1
   spriteExtrude: 1
-  spriteMeshType: 1
+  spriteMeshType: 0
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
   spritePixelsToUnits: 100
@@ -77,7 +74,7 @@ TextureImporter:
   platformSettings:
   - serializedVersion: 4
     buildTarget: DefaultTexturePlatform
-    maxTextureSize: 2048
+    maxTextureSize: 512
     resizeAlgorithm: 0
     textureFormat: -1
     textureCompression: 1
@@ -131,29 +128,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Sword_Rusty_0
-      rect:
-        serializedVersion: 2
-        x: 163
-        y: 155
-        width: 719
-        height: 712
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: e181f2c1dc1248dd0800000000000000
-      internalID: -2484823929576810466
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Sword_Rusty_1
+      name: weaponShadow_0
       rect:
         serializedVersion: 2
         x: 353
@@ -168,8 +143,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: c789202af2f4d6210800000000000000
-      internalID: 1327804531144300668
+      spriteID: ac8a2a355a08782a0800000000000000
+      internalID: -6735273270148159286
       vertices: []
       indices: 
       edges: []
@@ -178,7 +153,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 5e97eb03825dee720800000000000000
     internalID: 0
     vertices: []
     indices: 
@@ -188,8 +163,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Sword_Rusty_0: -2484823929576810466
-      Sword_Rusty_1: 1327804531144300668
+      weaponShadow_0: -6735273270148159286
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

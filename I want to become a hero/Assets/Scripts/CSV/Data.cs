@@ -43,6 +43,20 @@ public struct ItemData
     public Sprite sprite;
 }
 
+[Serializable]
+public struct EquipmentData
+{
+    public string id;
+    public string name;
+    public EquipmentType type;
+    public int dmg;
+    public int durability;
+    public int price;
+    public Sprite sprite;
+}
+
+public enum EquipmentType { Weapon, Shield }
+
 // 새 타입 예시 (필요할 때 추가)
 // [Serializable]
 // public struct EquipmentData

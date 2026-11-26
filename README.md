@@ -1,6 +1,6 @@
 # I Want to Become a Hero
 
-카드를 눌러 이동하고, 몬스터를 처치하며 영웅으로 성장하는 **3x3 카드 택틱스** 게임입니다.
+카드를 눌러 이동하고, 몬스터를 처치하며 영웅으로 성장하는 **3x4 카드 택틱스** 게임입니다.
 
 ---
 
@@ -9,7 +9,7 @@
 <details>
 <summary><b>Day 1</b></summary>
 
-<img src="I%20want%20to%20become%20a%20hero/Assets/Show/Day1.gif" alt="Day 1 트레일러" width="320">
+<img src="I%20want%20to%20become%20a%20hero/Trailer/Day1.gif" alt="Day 1 트레일러" width="320">
 
 #### 🎨 비주얼 업데이트
 

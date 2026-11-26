@@ -1,6 +1,74 @@
+using System.Collections;
+using DG.Tweening;
 using UnityEngine;
 
 public class Card_Monster : Card
 {
     public override CardType Type => CardType.Monster;
+    public override bool FacesPlayer => true;
+
+    // 이번 상호작용으로 몬스터가 처치됐는지 → 처치됐을 때만 플레이어가 이 칸으로 이동한다
+    bool defeated;
+    public override bool AdvanceAfterInteract => defeated;
+
+    public void Setup(int index, MonsterData data)
+        => Init(index, data.name, data.sprite, data.hurtSprite, hp: data.hp);   // 몬스터는 공격력 없음
+
+    protected override void OnReset()
+    {
+        defeated = false;
+    }
+
+    // 플레이어가 이 몬스터와 부딪혔을 때
+    public override IEnumerator OnInteract(Card_Player player, CardManager board)
+    {
+        defeated = false;
+
+        if (player.HasWeapon)
+            yield return FightWithWeapon(player, board);
+        else
+            yield return FightBareHanded(player, board);
+    }
+
+    // 무기가 있을 때: 플레이어가 공격해서 몬스터 체력을 깎고, 무기 내구도가 1 줄어든다
+    //   몬스터 체력 ≤ 공격력 → 처치 (플레이어가 이 칸으로 이동)
+    //   몬스터 체력 > 공격력 → 체력만 깎이고 그 자리에 남는다 (플레이어는 이동하지 않음)
+    //   내구도가 0이 되면 무기가 사라진다
+    IEnumerator FightWithWeapon(Card_Player player, CardManager board)
+    {
+        int dmg = player.Dmg;
+
+        Sequence atk = DOTween.Sequence().SetLink(gameObject);
+        atk.Append(player.PlayAttack());
+        atk.InsertCallback(0.15f, () =>   // 플레이어의 돌진이 닿는 순간
+        {
+            TakeDmg(dmg);
+            board.PlayHitFx(this, dmg);
+            player.UseWeapon();            // 내구도 -1 (0이 되면 무기 해제)
+        });
+        atk.Insert(0.15f, PlayHit());
+        yield return atk.WaitForCompletion();
+
+        defeated = IsDead;
+    }
+
+    // 무기가 없을 때: 몬스터의 현재 체력만큼 플레이어가 피해를 입는다
+    //   몬스터 체력 < 플레이어 체력 → 피해를 입고 몬스터를 잡는다
+    //   몬스터 체력 ≥ 플레이어 체력 → 체력이 0이 되어 게임 오버 (판정은 CardManager가 함)
+    IEnumerator FightBareHanded(Card_Player player, CardManager board)
+    {
+        int dmg = Hp;
+
+        Sequence atk = DOTween.Sequence().SetLink(gameObject);
+        atk.Append(PlayAttack());
+        atk.InsertCallback(0.15f, () =>   // 몬스터의 돌진이 닿는 순간
+        {
+            player.TakeDmg(dmg);
+            board.PlayHitFx(player, dmg);
+        });
+        atk.Insert(0.15f, player.PlayHit());
+        yield return atk.WaitForCompletion();
+
+        defeated = !player.IsDead;
+    }
 }

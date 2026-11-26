@@ -27,28 +27,24 @@ MonoBehaviour:
     rows:
     - name: "\uACE0\uBE14\uB9B0"
       hp: 4
-      dmg: 0
       minLv: 0
       maxLv: 5
       sprite: {fileID: 21300000, guid: ff89d06096fc5e448a31fa32214a1036, type: 3}
       hurtSprite: {fileID: 0}
     - name: "\uD480\uC2AC\uB77C\uC784"
       hp: 5
-      dmg: 0
       minLv: 0
       maxLv: 5
       sprite: {fileID: 21300000, guid: c845b0a31c5fd5c4eacd77ff3a0cb099, type: 3}
       hurtSprite: {fileID: 0}
     - name: "\uBC84\uC12F"
       hp: 8
-      dmg: 0
       minLv: 0
       maxLv: 7
       sprite: {fileID: 21300000, guid: deec9065ca793f44385c220e245549f0, type: 3}
       hurtSprite: {fileID: 0}
     - name: "\uC591"
       hp: 3
-      dmg: 0
       minLv: 0
       maxLv: 4
       sprite: {fileID: 21300000, guid: f1dc1df6ff41e964fb1cf98bf686b2d9, type: 3}
@@ -74,3 +70,27 @@ MonoBehaviour:
     - name: "\uB3C5 \uD3EC\uC158"
       value: 2
       sprite: {fileID: 0}
+  equipments:
+    csv: {fileID: 4900000, guid: ce1fea5bb764acb4d888f35bb8dc7566, type: 3}
+    rows:
+    - id: woodenSword
+      name: "\uB098\uBB34 \uAC80"
+      type: 0
+      dmg: 2
+      durability: 4
+      price: 0
+      sprite: {fileID: 21300000, guid: 18b08902c0dbe5b448f24c12a2220186, type: 3}
+    - id: rustySword
+      name: "\uB179\uC2A8 \uAC80"
+      type: 0
+      dmg: 4
+      durability: 2
+      price: 10
+      sprite: {fileID: 21300000, guid: 47e103efb014a2d4e9907f172f700ccb, type: 3}
+    - id: longSword
+      name: "\uB871\uC18C\uB4DC"
+      type: 0
+      dmg: 5
+      durability: 3
+      price: 50
+      sprite: {fileID: 21300000, guid: 18b08902c0dbe5b448f24c12a2220186, type: 3}

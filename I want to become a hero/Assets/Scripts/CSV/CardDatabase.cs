@@ -15,11 +15,14 @@ public class CardDatabase : ScriptableObject
     [Title("스프라이트를 찾을 폴더 (CSV의 sprite 열에 적은 이름으로 검색)")]
     [SerializeField] string spriteFolder = "Assets/Sprites";   // 예: Assets/Sprites/Cards  (좁을수록 빠르고 이름 충돌이 적음)
 
-    [Title("카드 타입별 CSV")]
+    [Title("게임씬 DB")]
     public CsvSet<PlayerData> players = new CsvSet<PlayerData>();
     public CsvSet<MonsterData> monsters = new CsvSet<MonsterData>();
     public CsvSet<TrapData> traps = new CsvSet<TrapData>();
     public CsvSet<ItemData> items = new CsvSet<ItemData>();
+
+    [Title("전역 DB")]
+    public CsvSet<EquipmentData> equipments = new CsvSet<EquipmentData>();
 
     // CSV 파일을 저장하면 에디터가 자동으로 호출한다(CardDatabaseAutoImport). 수동으로 눌러도 된다.
     [Button("CSV 모두 불러오기")]

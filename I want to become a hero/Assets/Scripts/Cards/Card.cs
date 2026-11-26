@@ -7,7 +7,7 @@ using DG.Tweening;
 using Sirenix.OdinInspector;
 using Redcode.Pools;
 using UnityEngine.UI;
-using Random = UnityEngine.Random;
+using System.Collections;
 
 public enum CardType { Player, Monster, Trap, Npc, Item, Equipment }
 
@@ -29,11 +29,13 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
     public int Dmg { get; private set; }
     public bool IsDead => Hp <= 0;
 
+    public virtual bool FacesPlayer => false;     // 상호작용할 때 플레이어 쪽을 돌아보는지
+
     public event Action<Card> Clicked;
 
     [Title("피격 연출")]
     [SerializeField] RectTransform hpIcon;       // 하트 아이콘 (비워두면 hpTxt 사용)
-    [SerializeField] Color hitColor = new Color(1f, 0.45f, 0.45f);
+    [SerializeField] Color hitColor = new Color(0.965f, 0.506f, 0.506f);   // Res64 #F68181
 
     RectTransform portraitRect;
     Vector2 portraitPos;
@@ -82,15 +84,15 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
 
     // ----------------- 설정 / 스탯 -----------------
 
-    public void Setup(int index, string name, int hp, int dmg, Sprite sprite, Sprite hurtSprite)
+    // 모든 카드 공통 초기화 (하위 클래스의 Setup에서만 호출)
+    // hp, dmg는 수치가 있는 카드만 넘긴다 (없으면 0)
+    protected void Init(int index, string name, Sprite sprite, Sprite hurtSprite = null, int hp = 0, int dmg = 0)
     {
-        // 변수 설정
         Index = index;
         MaxHp = hp;
         Hp = hp;
         Dmg = dmg;
 
-        // UI 설정
         SetName(name);
         SetPortrait(sprite, hurtSprite);
         RefreshStatsUI();
@@ -130,6 +132,23 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
         Hp = Mathf.Clamp(hp, 0, MaxHp);
         RefreshStatsUI();
     }
+
+    protected void SetDmg(int dmg)
+    {
+        Dmg = Mathf.Max(0, dmg);
+        RefreshStatsUI();
+    }
+
+    // ----------------- 상호작용 -----------------
+
+    // 플레이어가 이 카드와 부딪혔을 때의 처리 (카드 종류마다 재정의)
+    public virtual IEnumerator OnInteract(Card_Player player, CardManager board)
+    {
+        yield break;
+    }
+
+    // 상호작용이 끝난 뒤 플레이어가 이 칸으로 이동하는지 (상점, NPC처럼 이동하지 않는 카드는 false로 재정의)
+    public virtual bool AdvanceAfterInteract => true;
 
     // ----------------- 입력 -----------------
 
