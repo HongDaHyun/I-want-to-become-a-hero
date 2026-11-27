@@ -46,13 +46,20 @@ public struct ItemData
 [Serializable]
 public struct EquipmentData
 {
-    public string id;
     public string name;
     public EquipmentType type;
-    public int dmg;
-    public int durability;
+    public int mainValue;
+    public int subValue;
     public int price;
     public Sprite sprite;
+
+    // 코드에서는 아래 이름으로 읽는다 (CSV는 필드만 읽으므로 열이 늘지 않는다)
+    public int Dmg => mainValue;   // 무기
+    public int Durability => subValue;    // 무기
+    public int Def => mainValue;   // 방패
+
+    // 장비를 구분하는 키 = 스프라이트 이름 (해금·세이브할 때 사용)
+    public string ID => sprite != null ? sprite.name : name;
 }
 
 public enum EquipmentType { Weapon, Shield }

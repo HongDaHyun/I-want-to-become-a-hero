@@ -9,7 +9,9 @@ using UnityEngine.LowLevel;
 public class CardManager : Singleton<CardManager>
 {
     [Title("UI")]
-    [SerializeField] HandUI handUI;
+    [SerializeField] HandUI weaponHandUI;   // 왼손 (무기)
+    [SerializeField] HandUI shieldHandUI;   // 오른손 (방패)
+    [SerializeField] XPBar xpBar;
 
     [Title("레이아웃")]
     [SerializeField, Required] RectTransform boardArea;
@@ -43,6 +45,12 @@ public class CardManager : Singleton<CardManager>
     BoardAreaNotifier areaNotifier;
     bool inputLocked;
     bool pendingLayout;
+    // 카드 판이 실제로 차지하는 영역 (boardArea 기준 좌표). 경험치 바 등 판을 따라가는 UI가 사용
+    public RectTransform BoardArea => boardArea;
+    public Rect BoardRect { get; private set; }
+    public bool HasLayout { get; private set; }
+    public event System.Action<Rect> BoardLaidOut;
+
     bool built;
     readonly List<int> line = new List<int>();
     readonly int[] typeCounts = new int[System.Enum.GetValues(typeof(CardType)).Length];   // 종류별 장수 계산용 (재사용)
@@ -80,7 +88,8 @@ public class CardManager : Singleton<CardManager>
             cards[i] = (i == playerIdx) ? SpawnPlayer(i) : SpawnRandom(i);
 
         player = (Card_Player)cards[playerIdx];
-        if (handUI != null) handUI.Bind(player);
+        if (weaponHandUI != null) weaponHandUI.Bind(player);
+        if (shieldHandUI != null) shieldHandUI.Bind(player);
 
         built = true;
         Layout();
@@ -89,9 +98,13 @@ public class CardManager : Singleton<CardManager>
     // ───────── 카드 생성 ─────────
 
     // 필드 구성 비율을 보정해서 다음 카드 종류를 정하고 idx번 칸에 생성한다
-    Card SpawnRandom(int idx)
+    // exclude: 이번엔 뽑지 않을 종류 (상자 자리에 상자가 또 나오지 않게)
+    Card SpawnRandom(int idx, CardType? exclude = null)
     {
         CardType type = spawnTable != null ? PickType(idx) : CardType.Monster;
+        for (int i = 0; i < 10 && type == exclude; i++)   // 제외 종류면 다시 뽑기
+            type = PickType(idx);
+        if (type == exclude) type = CardType.Monster;
 
         switch (type)
         {
@@ -99,7 +112,10 @@ public class CardManager : Singleton<CardManager>
                 return SpawnMonster(idx);
 
             case CardType.Equipment:
-                return (Card)SpawnEquipment(idx) ?? SpawnMonster(idx); // null값이면 몬스터 대신 생성
+                return SpawnEquipment(idx) ?? SpawnMonster(idx);
+
+            case CardType.Chest:
+                return SpawnChest(idx);
 
             // TODO: 새 카드 타입을 만들면 여기에 case를 추가
             //   case CardType.Trap: return SpawnTrap(idx);
@@ -159,7 +175,7 @@ public class CardManager : Singleton<CardManager>
         return card;
     }
 
-    Card_Equipment SpawnEquipment(int idx)
+    Card SpawnEquipment(int idx)
     {
         // TODO: 메인화면에서 해금한 장비만 후보
         if (!cardDB.equipments.TryPickRandom(out EquipmentData data))
@@ -168,8 +184,28 @@ public class CardManager : Singleton<CardManager>
             return null;
         }
 
-        Card_Equipment card = Spawn<Card_Equipment>("Equipment", idx);
-        card.Setup(idx, data);
+        switch (data.type)
+        {
+            case EquipmentType.Weapon:
+                Card_Weapon weapon = Spawn<Card_Weapon>("Weapon", idx);
+                weapon.Setup(idx, data);
+                return weapon;
+
+            case EquipmentType.Shield:
+                Card_Shield shield = Spawn<Card_Shield>("Shield", idx);
+                shield.Setup(idx, data);
+                return shield;
+
+            default:
+                Debug.LogError($"[CardManager] {data.type} 장비 카드는 아직 생성 방법이 없습니다.");
+                return null;
+        }
+    }
+
+    Card_Chest SpawnChest(int idx)
+    {
+        Card_Chest card = Spawn<Card_Chest>("Chest", idx);
+        card.Setup(idx);
         return card;
     }
 
@@ -209,6 +245,13 @@ public class CardManager : Singleton<CardManager>
     {
         PlayPop(2, target.Index, 0.7f, new Vector2(0f, cardSize.y * 0.08f));   // 얼굴 쪽
         ShowPopup($"-{dmg}", damageColor, target.Index);
+    }
+
+    // 몬스터 처치: 카드 자리에서 경험치 젬이 흩어져 나와 레벨 별로 빨려 들어간다
+    public void PlayExpGems(Card from, int count)
+    {
+        if (xpBar == null || count <= 0) return;
+        xpBar.PlayGems(from.transform.position, count, cardSize.x * 0.45f);   // 카드 크기에 맞춰 흩어지는 범위
     }
 
     // ───────── 레이아웃 ─────────
@@ -255,6 +298,10 @@ public class CardManager : Singleton<CardManager>
             ((RectTransform)cards[i].transform).sizeDelta = cardSize;
             cards[i].SnapTo(slotPos[i]);
         }
+
+        BoardRect = new Rect(-totalW / 2f, -totalH / 2f, totalW, totalH);
+        HasLayout = true;
+        BoardLaidOut?.Invoke(BoardRect);
     }
 
     // ───────── 입력 / 이동 ─────────
@@ -284,7 +331,7 @@ public class CardManager : Singleton<CardManager>
 
         /// 플레이어는 항상 가려는 방향을 보고, 대상은 FacesPlayer가 true값이면 플레이어를 마주본다 (좌우에 있을 때만)
         int dx = target.Index % width - playerIdx % width;   // 플레이어 → 대상
-        if (dx != 0)
+        if (dx != 0 && target.TurnsPlayer)
         {
             bool playerRight = dx > 0;
 
@@ -322,6 +369,27 @@ public class CardManager : Singleton<CardManager>
     {
         // TODO: 게임 오버 처리 (결과 화면, 재시작 등)
         Debug.Log("Player Dead");
+    }
+
+    // 카드를 그 자리에서 다른 카드로 바꾼다 (상자 열기 등). 플레이어는 이동하지 않음
+    public IEnumerator ReplaceCard(Card old)
+    {
+        int idx = old.Index;
+
+        Sequence seq = DOTween.Sequence().SetLink(gameObject);
+        old.transform.SetAsLastSibling();
+        seq.Append(old.transform.DOScale(1.15f, 0.06f).SetEase(Ease.OutQuad));   // 순간 부풀었다가
+        seq.Append(old.Vanish(vanishDuration));                                   // 펑 하고 사라지고
+        seq.InsertCallback(0.06f, () => PlayPop(1, idx, 1.3f));                   // 동시에 더 큰 팝 이펙트
+        seq.InsertCallback(spawnDelay, () =>
+        {
+            cards[idx] = SpawnRandom(idx, old.Type);              // 같은 자리에 새 카드 (같은 종류 제외)
+        });
+        yield return seq.WaitForCompletion();
+
+        // 사라진 카드는 풀에 반납
+        old.Clicked -= OnCardClicked;
+        PoolManager.Instance.TakeToPool<Card>(old.name, old);
     }
 
     // 터치한 카드를 제거하고, 플레이어와 그 뒤의 카드들이 한 칸씩 밀려 내려오고, 빈 끝 칸에 새 카드를 생성한다

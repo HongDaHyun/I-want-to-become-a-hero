@@ -1,4 +1,7 @@
-id,name,type,dmg,durability,price,sprite
-woodenSword,나무 검,Weapon,2,4,0,woodenSword
-rustySword,녹슨 검,Weapon,4,2,10,rustySword
-longSword,롱소드,Weapon,5,3,50,woodenSword
+name,type,mainValue,subValue,price,sprite
+나무 검,Weapon,2,4,0,woodenSword
+녹슨 검,Weapon,4,2,10,rustySword
+롱소드,Weapon,5,3,50,longSword
+나무 방패,Shield,3,0,0,woodenShield
+평범한 방패,Shield,4,0,5,normalShield
+철 방패,Shield,6,0,65,ironShield

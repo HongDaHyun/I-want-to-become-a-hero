@@ -73,24 +73,39 @@ MonoBehaviour:
   equipments:
     csv: {fileID: 4900000, guid: ce1fea5bb764acb4d888f35bb8dc7566, type: 3}
     rows:
-    - id: woodenSword
-      name: "\uB098\uBB34 \uAC80"
+    - name: "\uB098\uBB34 \uAC80"
       type: 0
-      dmg: 2
-      durability: 4
+      mainValue: 2
+      subValue: 4
       price: 0
       sprite: {fileID: 21300000, guid: 18b08902c0dbe5b448f24c12a2220186, type: 3}
-    - id: rustySword
-      name: "\uB179\uC2A8 \uAC80"
+    - name: "\uB179\uC2A8 \uAC80"
       type: 0
-      dmg: 4
-      durability: 2
+      mainValue: 4
+      subValue: 2
       price: 10
       sprite: {fileID: 21300000, guid: 47e103efb014a2d4e9907f172f700ccb, type: 3}
-    - id: longSword
-      name: "\uB871\uC18C\uB4DC"
+    - name: "\uB871\uC18C\uB4DC"
       type: 0
-      dmg: 5
-      durability: 3
+      mainValue: 5
+      subValue: 3
       price: 50
-      sprite: {fileID: 21300000, guid: 18b08902c0dbe5b448f24c12a2220186, type: 3}
+      sprite: {fileID: 21300000, guid: 882e4efd4f35d1b4d9d808b8278fc084, type: 3}
+    - name: "\uB098\uBB34 \uBC29\uD328"
+      type: 1
+      mainValue: 3
+      subValue: 0
+      price: 0
+      sprite: {fileID: 21300000, guid: 714c698cb421c8344ab73f8b04bbb3ce, type: 3}
+    - name: "\uD3C9\uBC94\uD55C \uBC29\uD328"
+      type: 1
+      mainValue: 4
+      subValue: 0
+      price: 5
+      sprite: {fileID: 21300000, guid: a4d6f8cab373bad4e938c2c452112d4c, type: 3}
+    - name: "\uCCA0 \uBC29\uD328"
+      type: 1
+      mainValue: 6
+      subValue: 0
+      price: 65
+      sprite: {fileID: 21300000, guid: 9ba5f5d5b0963de4da45c619cf8a6196, type: 3}

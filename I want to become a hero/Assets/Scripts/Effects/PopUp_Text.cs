@@ -13,6 +13,9 @@ public class PopUp_Text : MonoBehaviour, IPoolObject
     [SerializeField] float riseRatio = 0.22f;   // 카드 높이 대비 떠오르는 거리
     [SerializeField] float duration = 0.6f;
 
+    [SerializeField] float startScale = 0.4f;   // 처음 크기
+    [SerializeField] float endScale = 1.15f;    // 다 떠올랐을 때 크기
+
     RectTransform rect;
     TMP_Text txt;
     Sequence seq;
@@ -48,14 +51,13 @@ public class PopUp_Text : MonoBehaviour, IPoolObject
 
         rect.sizeDelta = new Vector2(cardHeight, cardHeight * fontRatio * 1.5f);
         rect.anchoredPosition = pos;
-        rect.localScale = Vector3.zero;
+        rect.localScale = Vector3.one * startScale;
         rect.SetAsLastSibling();
 
         seq = DOTween.Sequence().SetLink(gameObject);
 
-        // 톡 튀어나오기 (0 → 1.25 → 1)
-        seq.Append(rect.DOScale(1.25f, 0.1f).SetEase(Ease.OutQuad));
-        seq.Append(rect.DOScale(1f, 0.08f));
+        // 떠오르는 동안 작게 → 크게 (떠오르는 움직임과 같은 속도로)
+        seq.Insert(0f, rect.DOScale(endScale, duration).SetEase(Ease.OutCubic));
 
         // 떠오르면서 뒤쪽 절반 동안 사라지기
         seq.Insert(0f, rect.DOAnchorPosY(pos.y + cardHeight * riseRatio, duration).SetEase(Ease.OutCubic));

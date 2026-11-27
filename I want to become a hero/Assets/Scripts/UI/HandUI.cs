@@ -1,46 +1,62 @@
 using DG.Tweening;
+using Redcode.Pools;
 using Sirenix.OdinInspector;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Serialization;
 using UnityEngine.UI;
 
+public enum HandSlot { Weapon, Shield }
+
 // 화면 왼쪽 아래: 플레이어가 착용한 무기(이미지, 공격력, 내구도)를 손에 쥔 모습으로 보여준다
 // 사용: CardManager에서 플레이어를 만든 뒤 handUI.Bind(player) 호출
 public class HandUI : MonoBehaviour
 {
+    [Title("담당 장비")]
+    [SerializeField] HandSlot slot = HandSlot.Weapon;   // 왼손 = Weapon, 오른손 = Shield
+
     [Title("손과 무기")]
     [SerializeField, Required] RectTransform handBack;
-    [SerializeField, Required] Image weaponImg;
+    [SerializeField, Required] Image equipImg;
     [SerializeField, Required] RectTransform handFront;
 
     [Title("수치")]
-    [SerializeField, Required] RectTransform dmgIcon;
-    [SerializeField, Required] TMP_Text dmgText;
-    [SerializeField, Required] Image durIcon;
-    [SerializeField, Required] TMP_Text durText;
-    [SerializeField, Required] Sprite durNormal;     // 쇠 주괴
-    [SerializeField, Required] Sprite durCracked;    // 금 간 쇠 주괴 (내구도 1)
+    [SerializeField, Required] RectTransform mainIcon;
+    [SerializeField, Required] TMP_Text mainTxt;
+    [SerializeField] Image subIcon;
+    [SerializeField] TMP_Text subTxt;
+
+    [Title("가변 스프라이트")]
+    [SerializeField, Required] Sprite iconNormal;     // 왼손: 쇠 주괴 / 오른손: 방패 아이콘
+    [SerializeField, Required] Sprite iconCracked;    // 값이 1일 때 아이콘
 
     [Title("연출")]
     [SerializeField] float hideMargin = 40f;                               // 화면 밖으로 빠질 때 여유 거리 (해상도와 무관하게 자동 계산 + 이만큼 더)
     [SerializeField] float slideDuration = 0.25f;
     [SerializeField] float swingAngle = 14f;                               // 공격할 때 휘두르는 각도
-    [SerializeField] Color warnColor = new Color(0.910f, 0.231f, 0.231f);  // Res64 #E83B3B (내구도 1 경고)
-
-    [Title("반응형 크기")]
-    [SerializeField] float referenceWidth = 1080f;                         // 이 화면 폭(캔버스 단위)일 때 지금 배치한 크기 그대로
-    [SerializeField, MinMaxSlider(0.3f, 2f, true)] Vector2 scaleClamp = new Vector2(0.75f, 1.4f);  // 너무 작아지거나 커지지 않게
+    [SerializeField] Color warnColor = new Color(0.910f, 0.231f, 0.231f);  // Res64 #E83B3B (값 1 경고)
+    [SerializeField] Color blockColor = new Color(0.302f, 0.608f, 0.902f);   // Res64 #4D9BE6 (방패가 막은 양)
+    [SerializeField] float popupSize = 560f;   // 팝업 글자 크기 기준 (카드 높이와 비슷하게, 캔버스 단위)
 
     RectTransform rect;
     Vector2 shownPos;        // 현재 화면 크기에 맞춘 보이는 위치
     Vector2 baseShownPos;    // 에디터에서 배치한 원래 위치
-    float lastWidth = -1f;
     bool visible;
+    public float Height => rect.rect.height * rect.localScale.y;     // 화면에 실제로 보이는 손 UI 높이 (캔버스 단위)
     Card_Player player;
+
+    bool IsWeapon => slot == HandSlot.Weapon;
+    bool FromRight => !IsWeapon;                                    // 오른손은 오른쪽 화면 밖에서 들어온다
+    bool Has => IsWeapon ? player.HasWeapon : player.HasShield;
+
+    Image mainIconImg;
+    Image WarnIcon => IsWeapon ? subIcon : mainIconImg;      // 무기: 내구도 칸 / 방패: 방어도 칸
+    TMP_Text WarnText => IsWeapon ? subTxt : mainTxt;
+
     Sequence seq;
     Tween warnTween;
-    Color durTextColor;
+    Color warnTxtColor;
+    int lastValue;   // 마지막으로 표시한 방어도 (막은 양 계산용)
 
     void Awake()
     {
@@ -52,23 +68,17 @@ public class HandUI : MonoBehaviour
 
         baseShownPos = rect.anchoredPosition;
         shownPos = baseShownPos;
-        durTextColor = durText.color;
+        mainIconImg = mainIcon.GetComponent<Image>();
+        warnTxtColor = WarnText.color;
 
         // 처음에는 무기가 없으니 화면 밖에 숨겨 둔다 (알파는 건드리지 않음)
         Canvas.ForceUpdateCanvases();   // Canvas Scaler가 적용된 크기로 계산하기 위해
-        ApplyScale(true);
+        rect.anchoredPosition = HiddenPos();
     }
 
-    void LateUpdate() => ApplyScale(false);   // 화면 크기가 바뀌었을 때만 실제로 다시 계산
-
-    // 화면 폭에 비례해서 손 전체 크기와 모서리 여백을 맞춘다
-    void ApplyScale(bool force)
+    // 크기 적용 (LayoutManager가 화면 크기에 맞춰 호출)
+    public void SetScale(float s)
     {
-        float width = ((RectTransform)rect.parent).rect.width;
-        if (!force && Mathf.Approximately(width, lastWidth)) return;
-        lastWidth = width;
-
-        float s = Mathf.Clamp(width / referenceWidth, scaleClamp.x, scaleClamp.y);
         rect.localScale = new Vector3(s, s, 1f);
         shownPos = baseShownPos * s;   // 모서리에서 떨어진 거리도 같이 비례
 
@@ -82,45 +92,70 @@ public class HandUI : MonoBehaviour
     {
         RectTransform parent = (RectTransform)rect.parent;
         Vector3[] corners = new Vector3[4];
-        float right = float.MinValue;
+        // 왼손: 가장 오른쪽 끝이 화면 왼쪽 밖으로 / 오른손: 가장 왼쪽 끝이 화면 오른쪽 밖으로
+        float edge = FromRight ? float.MaxValue : float.MinValue;
 
         foreach (Graphic g in GetComponentsInChildren<Graphic>(true))
         {
             g.rectTransform.GetWorldCorners(corners);
             foreach (Vector3 c in corners)
-                right = Mathf.Max(right, parent.InverseTransformPoint(c).x);
+            {
+                float x = parent.InverseTransformPoint(c).x;
+                edge = FromRight ? Mathf.Min(edge, x) : Mathf.Max(edge, x);
+            }
         }
 
-        float dist = right - parent.rect.xMin + hideMargin;   // 지금 위치에서 왼쪽으로 이만큼 가면 완전히 사라짐
-        return new Vector2(rect.anchoredPosition.x - dist, shownPos.y);
+        float dist = FromRight
+            ? parent.rect.xMax - edge + hideMargin       // 오른쪽으로 이만큼
+            : -(edge - parent.rect.xMin + hideMargin);   // 왼쪽으로 이만큼
+        return new Vector2(rect.anchoredPosition.x + dist, shownPos.y);
+    }
+
+    void Listen(bool on)
+    {
+        if (player == null) return;
+        if (IsWeapon)
+        {
+            if (on) player.WeaponChanged += OnChanged;
+            else player.WeaponChanged -= OnChanged;
+        }
+        else
+        {
+            if (on) player.ShieldChanged += OnChanged;
+            else player.ShieldChanged -= OnChanged;
+        }
     }
 
     void OnDestroy()
     {
-        if (player != null) player.WeaponChanged -= OnWeaponChanged;
+        Listen(false);
     }
 
     // 플레이어 카드와 연결 (플레이어가 새로 만들어질 때마다 호출)
     public void Bind(Card_Player p)
     {
-        if (player != null) player.WeaponChanged -= OnWeaponChanged;
+        Listen(false);
         player = p;
-        player.WeaponChanged += OnWeaponChanged;
+        Listen(true);
 
-        if (player.HasWeapon) { Refresh(); Show(); }
+        if (Has) { Refresh(); Show(); }
         else Hide(true);
     }
 
     // ----------------- 이벤트 -----------------
 
-    void OnWeaponChanged(WeaponEvent e)
+    void OnChanged(EquipmentEvent e)
     {
+        // 방패: 막았거나 부서졌으면, 줄어든 방어도만큼 아이콘에서 파란 팝업
+        if (!IsWeapon && (e == EquipmentEvent.Use || e == EquipmentEvent.Break))
+            ShowBlockPopup(lastValue - player.ShieldDef);
+
         switch (e)
         {
-            case WeaponEvent.Equip: Refresh(); Show(); break;
-            case WeaponEvent.Swap: PlaySwap(); break;
-            case WeaponEvent.Use: Refresh(); PlaySwing(); break;
-            case WeaponEvent.Break: PlayBreak(); break;
+            case EquipmentEvent.Equip: Refresh(); Show(); break;
+            case EquipmentEvent.Swap: PlaySwap(); break;
+            case EquipmentEvent.Use: Refresh(); if (IsWeapon) PlaySwing(); else PlayBlock(); break;
+            case EquipmentEvent.Break: PlayBreak(); break;
         }
     }
 
@@ -128,29 +163,56 @@ public class HandUI : MonoBehaviour
 
     void Refresh()
     {
-        if (!player.HasWeapon) return;
+        if (!Has) return;
 
-        EquipmentData w = player.Weapon;
-        weaponImg.sprite = w.sprite;
-        dmgText.text = w.dmg.ToString();
-        durText.text = player.WeaponDurability.ToString();
+        if (IsWeapon)
+        {
+            equipImg.sprite = player.Weapon.sprite;
+            mainTxt.text = player.Weapon.Dmg.ToString();
+            subTxt.text = player.WeaponDurability.ToString();
 
-        bool warn = player.WeaponDurability <= 1;
-        durIcon.sprite = warn ? durCracked : durNormal;
-        SetWarning(warn);
+            bool warn = player.WeaponDurability <= 1;
+            WarnIcon.sprite = warn ? iconCracked : iconNormal;
+            SetWarning(warn);
+        }
+        else
+        {
+            equipImg.sprite = player.Shield.sprite;
+            mainTxt.text = player.ShieldDef.ToString();   // 남은 방어도
+            lastValue = player.ShieldDef;
+
+            bool warn = player.ShieldDef <= 1;
+            WarnIcon.sprite = warn ? iconCracked : iconNormal;
+            SetWarning(warn);
+        }
     }
 
     // 내구도 1: 숫자가 빨갛게 깜빡인다
     void SetWarning(bool on)
     {
         warnTween?.Kill();
-        durText.color = durTextColor;
+        WarnText.color = warnTxtColor;
         if (!on) return;
 
-        warnTween = durText.DOColor(warnColor, 0.45f)
+        warnTween = WarnText.DOColor(warnColor, 0.45f)
             .SetLoops(-1, LoopType.Yoyo)
             .SetEase(Ease.InOutSine)
             .SetLink(gameObject);
+    }
+
+    // 방패 아이콘 위치에서 막은 양 팝업
+    // 손 UI의 부모(캔버스)에 띄워서, 손이 화면 밖으로 빠져도 팝업은 제자리에서 사라진다
+    void ShowBlockPopup(int blocked)
+    {
+        if (blocked <= 0) return;
+
+        RectTransform area = (RectTransform)rect.parent;
+        PopUp_Text p = PoolManager.Instance.GetFromPool<PopUp_Text>("PopUp_Text");
+        p.transform.SetParent(area, false);
+
+        // 아이콘의 화면 위치를 부모 기준 좌표로 바꾼다 (팝업 앵커는 부모 가운데)
+        Vector2 pos = (Vector2)area.InverseTransformPoint(mainIcon.position) - area.rect.center;
+        p.Play($"-{blocked}", blockColor, pos, popupSize * rect.localScale.x);   // 손 UI 크기에 맞춰 글자 크기도 비례
     }
 
     // ----------------- 연출 -----------------
@@ -166,11 +228,11 @@ public class HandUI : MonoBehaviour
     {
         Begin();
         visible = true;
-        weaponImg.rectTransform.localScale = Vector3.one;
+        equipImg.rectTransform.localScale = Vector3.one;
         seq.Append(rect.DOAnchorPos(shownPos, slideDuration).SetEase(Ease.OutCubic));
-        seq.Append(weaponImg.rectTransform.DOPunchScale(Vector3.one * 0.15f, 0.25f, 6, 0.5f));
-        seq.Join(dmgIcon.DOPunchScale(Vector3.one * 0.3f, 0.25f, 6, 0.5f));
-        seq.Join(durIcon.rectTransform.DOPunchScale(Vector3.one * 0.3f, 0.25f, 6, 0.5f));
+        seq.Append(equipImg.rectTransform.DOPunchScale(Vector3.one * 0.15f, 0.25f, 6, 0.5f));
+        seq.Join(mainIcon.DOPunchScale(Vector3.one * 0.3f, 0.25f, 6, 0.5f));
+        if (subIcon != null) seq.Join(subIcon.rectTransform.DOPunchScale(Vector3.one * 0.3f, 0.25f, 6, 0.5f));
     }
 
     // 숨기기: 화면 밖으로 빠진다
@@ -192,12 +254,12 @@ public class HandUI : MonoBehaviour
     void PlaySwap()
     {
         Begin();
-        RectTransform w = weaponImg.rectTransform;
+        RectTransform w = equipImg.rectTransform;
         seq.Append(w.DOScale(0f, 0.12f).SetEase(Ease.InBack));
         seq.AppendCallback(Refresh);
         seq.Append(w.DOScale(1f, 0.2f).SetEase(Ease.OutBack));
-        seq.Join(dmgIcon.DOPunchScale(Vector3.one * 0.3f, 0.25f, 6, 0.5f));
-        seq.Join(durIcon.rectTransform.DOPunchScale(Vector3.one * 0.3f, 0.25f, 6, 0.5f));
+        seq.Join(mainIcon.DOPunchScale(Vector3.one * 0.3f, 0.25f, 6, 0.5f));
+        if (subIcon != null) seq.Join(subIcon.rectTransform.DOPunchScale(Vector3.one * 0.3f, 0.25f, 6, 0.5f));
     }
 
     // 사용: 손과 무기를 함께 휘두르고, 내구도 숫자가 펄떡인다
@@ -205,12 +267,24 @@ public class HandUI : MonoBehaviour
     {
         Begin();
         Vector3 swing = new Vector3(0f, 0f, -swingAngle);   // 칼끝이 오른쪽 위 → 시계 방향으로 내려친다
-        foreach (RectTransform r in new[] { handBack, weaponImg.rectTransform, handFront })
+        foreach (RectTransform r in new[] { handBack, equipImg.rectTransform, handFront })
         {
             r.localRotation = Quaternion.identity;
             seq.Join(r.DOPunchRotation(swing, 0.3f, 1, 0.5f));
         }
-        seq.Join(durIcon.rectTransform.DOPunchScale(Vector3.one * 0.3f, 0.3f, 6, 0.5f));
+        seq.Join(subIcon.rectTransform.DOPunchScale(Vector3.one * 0.3f, 0.3f, 6, 0.5f));
+    }
+
+    // 막기: 손과 방패가 충격에 덜덜 떨리고, 방어도 숫자가 펄떡인다
+    void PlayBlock()
+    {
+        Begin();
+        foreach (RectTransform r in new[] { handBack, equipImg.rectTransform, handFront })
+        {
+            r.localRotation = Quaternion.identity;
+            seq.Join(r.DOPunchRotation(new Vector3(0f, 0f, 8f), 0.3f, 8, 0.6f));
+        }
+        seq.Join(mainIcon.DOPunchScale(Vector3.one * 0.3f, 0.3f, 6, 0.5f));
     }
 
     // 부서짐: 무기가 부풀었다가 사라지고, 손이 화면 밖으로 내려간다
@@ -219,19 +293,19 @@ public class HandUI : MonoBehaviour
         Begin();
         visible = false;
         SetWarning(false);
-        RectTransform w = weaponImg.rectTransform;
+        RectTransform w = equipImg.rectTransform;
         Vector2 hidden = HiddenPos();   // 무기가 작아지기 전에 미리 계산
         seq.Append(w.DOScale(1.25f, 0.1f).SetEase(Ease.OutQuad));
         seq.Append(w.DOScale(0f, 0.15f).SetEase(Ease.InBack));
-        seq.Join(dmgIcon.DOScale(0f, 0.15f));
-        seq.Join(durIcon.rectTransform.DOScale(0f, 0.15f));
+        seq.Join(mainIcon.DOScale(0f, 0.15f));
+        if (subIcon != null) seq.Join(subIcon.rectTransform.DOScale(0f, 0.15f));
         seq.AppendInterval(0.1f);
         seq.Append(rect.DOAnchorPos(hidden, slideDuration).SetEase(Ease.InCubic));
         seq.AppendCallback(() =>   // 다음 장착을 위해 크기 원래대로
         {
             w.localScale = Vector3.one;
-            dmgIcon.localScale = Vector3.one;
-            durIcon.rectTransform.localScale = Vector3.one;
+            mainIcon.localScale = Vector3.one;
+            if (subIcon != null) subIcon.rectTransform.localScale = Vector3.one;
         });
     }
 }

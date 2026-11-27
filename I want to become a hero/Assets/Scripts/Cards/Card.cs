@@ -9,7 +9,7 @@ using Redcode.Pools;
 using UnityEngine.UI;
 using System.Collections;
 
-public enum CardType { Player, Monster, Trap, Npc, Item, Equipment }
+public enum CardType { Player, Monster, Trap, Npc, Item, Equipment, Chest }
 
 public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
 {
@@ -30,6 +30,7 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
     public bool IsDead => Hp <= 0;
 
     public virtual bool FacesPlayer => false;     // 상호작용할 때 플레이어 쪽을 돌아보는지
+    public virtual bool TurnsPlayer => true;     // 상호작용할 때 플레이어가 이 카드 쪽으로 방향을 바꾸는지
 
     public event Action<Card> Clicked;
 
@@ -37,8 +38,8 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
     [SerializeField] RectTransform hpIcon;       // 하트 아이콘 (비워두면 hpTxt 사용)
     [SerializeField] Color hitColor = new Color(0.965f, 0.506f, 0.506f);   // Res64 #F68181
 
-    RectTransform portraitRect;
-    Vector2 portraitPos;
+    protected RectTransform portraitRect;
+    protected Vector2 portraitPos;
     Color portraitColor;
     Sequence hitSeq;
 
@@ -75,7 +76,7 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
         OnReset();
     }
 
-    protected virtual void OnReset() { }
+    protected virtual void OnReset() { } // 풀에서 다시 꺼낼 때 이전 구독 정리
 
     protected virtual void OnDisable()
         {
@@ -110,9 +111,9 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
 
     private void SetPortrait(Sprite sprite, Sprite hurt)
     {
-        normalSprite = sprite;
+        if (sprite != null) portrait.sprite = sprite;
+        normalSprite = portrait.sprite;
         hurtSprite = hurt;
-        portrait.sprite = sprite;
     }
 
     private void RefreshStatsUI()

@@ -11,6 +11,9 @@ public class Card_Monster : Card
     bool defeated;
     public override bool AdvanceAfterInteract => defeated;
 
+    // 처치 시 경험치 (= 젬 개수) = 최대 체력 ÷ 2 (정수 나눗셈이라 자동 내림, 최소 1개)
+    public int Exp => Mathf.Max(1, MaxHp / 2);
+
     public void Setup(int index, MonsterData data)
         => Init(index, data.name, data.sprite, data.hurtSprite, hp: data.hp);   // 몬스터는 공격력 없음
 
@@ -50,6 +53,7 @@ public class Card_Monster : Card
         yield return atk.WaitForCompletion();
 
         defeated = IsDead;
+        if (defeated) board.PlayExpGems(this, Exp);
     }
 
     // 무기가 없을 때: 몬스터의 현재 체력만큼 플레이어가 피해를 입는다
@@ -63,12 +67,13 @@ public class Card_Monster : Card
         atk.Append(PlayAttack());
         atk.InsertCallback(0.15f, () =>   // 몬스터의 돌진이 닿는 순간
         {
-            player.TakeDmg(dmg);
-            board.PlayHitFx(player, dmg);
+            player.TakeHit(dmg, out int blocked, out int hpLoss);   // 방패가 먼저 막는다
+            if (hpLoss > 0) board.PlayHitFx(player, hpLoss);
         });
         atk.Insert(0.15f, player.PlayHit());
         yield return atk.WaitForCompletion();
 
         defeated = !player.IsDead;
+        if (defeated) board.PlayExpGems(this, Exp);
     }
 }
