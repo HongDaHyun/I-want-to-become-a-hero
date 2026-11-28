@@ -13,6 +13,9 @@ public class PopUp_Text : MonoBehaviour, IPoolObject
     [SerializeField] float riseRatio = 0.22f;   // 카드 높이 대비 떠오르는 거리
     [SerializeField] float duration = 0.6f;
 
+    [SerializeField] float holdTime = 0.5f;     // 다 떠오른 뒤 머무는 시간
+    [SerializeField] float fadeTime = 0.25f;    // 사라지는 시간
+
     [SerializeField] float startScale = 0.4f;   // 처음 크기
     [SerializeField] float endScale = 1.15f;    // 다 떠올랐을 때 크기
 
@@ -59,10 +62,11 @@ public class PopUp_Text : MonoBehaviour, IPoolObject
         // 떠오르는 동안 작게 → 크게 (떠오르는 움직임과 같은 속도로)
         seq.Insert(0f, rect.DOScale(endScale, duration).SetEase(Ease.OutCubic));
 
-        // 떠오르면서 뒤쪽 절반 동안 사라지기
+        // 떠오르기
         seq.Insert(0f, rect.DOAnchorPosY(pos.y + cardHeight * riseRatio, duration).SetEase(Ease.OutCubic));
-        // TMP DOFade는 DOTween Pro 전용이라 DOTween.To로 처리
-        seq.Insert(duration * 0.55f, DOTween.To(() => txt.alpha, a => txt.alpha = a, 0f, duration * 0.45f));
+        // 다 떠오른 뒤 holdTime만큼 머물렀다가 사라지기
+        // (TMP DOFade는 DOTween Pro 전용이라 DOTween.To로 처리)
+        seq.Insert(duration + holdTime, DOTween.To(() => txt.alpha, a => txt.alpha = a, 0f, fadeTime));
 
         seq.OnComplete(() => PoolManager.Instance.TakeToPool<PopUp_Text>(name, this));
     }

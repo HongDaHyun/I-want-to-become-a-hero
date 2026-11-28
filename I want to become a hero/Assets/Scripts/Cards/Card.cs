@@ -17,7 +17,11 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
     [SerializeField, Required] Image portrait;
     Sprite normalSprite, hurtSprite;
     [SerializeField, Required] protected TMP_Text nameTxt;
-    [SerializeField] protected TMP_Text hpTxt, dmgTxt;
+    [SerializeField] protected TMP_Text mainValueTxt, subValueTxt;
+    // 아이콘 = 숫자 텍스트의 부모 (프리팹에서 아이콘 안에 숫자를 넣어 두면 자동으로 찾음)
+    // 숫자가 없는 카드는 null
+    protected RectTransform mainValueIcon => mainValueTxt != null ? (RectTransform)mainValueTxt.transform.parent : null;
+    protected RectTransform subValueIcon => subValueTxt != null ? (RectTransform)subValueTxt.transform.parent : null;
     public bool FaceRight { get; private set; } = true;   // 그림은 기본적으로 오른쪽을 본다
     float FacingSign => FaceRight ? 1f : -1f;
 
@@ -118,8 +122,8 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
 
     private void RefreshStatsUI()
     {
-        if (hpTxt != null) hpTxt.text = Hp.ToString();
-        if (dmgTxt != null) dmgTxt.text = Dmg.ToString();
+        if (mainValueTxt != null) mainValueTxt.text = Hp.ToString();
+        if (subValueTxt != null) subValueTxt.text = Dmg.ToString();
     }
 
     public void TakeDmg(int amount)
@@ -199,7 +203,7 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
     {
         ResetHitVisual();
 
-        RectTransform heart = hpIcon != null ? hpIcon : (hpTxt != null ? hpTxt.rectTransform : null);
+        RectTransform heart = hpIcon != null ? hpIcon : (mainValueTxt != null ? mainValueTxt.rectTransform : null);
         float w = rect.rect.width;
         float f = FacingSign;                                  // 반전 상태 유지용
         float back = -f;                                       // 뒤쪽 방향
@@ -234,6 +238,16 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
         return hitSeq;
     }
 
+    // 회복: 하트(main) 아이콘이 통통 튄다 (피격 때처럼)
+    public Tween PlayHeal()
+    {
+        if (mainValueIcon == null) return DOTween.Sequence();
+
+        mainValueIcon.DOKill(true);
+        mainValueIcon.localScale = Vector3.one;
+        return mainValueIcon.DOPunchScale(Vector3.one * 0.3f, 0.3f, 6, 0.5f).SetLink(gameObject);
+    }
+
 
     void ResetHitVisual()
     {
@@ -245,7 +259,7 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
 
         rect.localRotation = Quaternion.identity;
         if (hpIcon != null) hpIcon.localScale = Vector3.one;
-        else if (hpTxt != null) hpTxt.rectTransform.localScale = Vector3.one;
+        else if (mainValueTxt != null) mainValueTxt.rectTransform.localScale = Vector3.one;
     }
 
     // 공격: 바라보는 방향으로 툭 튀어나갔다가 돌아옴 (위치는 원래대로 복귀)

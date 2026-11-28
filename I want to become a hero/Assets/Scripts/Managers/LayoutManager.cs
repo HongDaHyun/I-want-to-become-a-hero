@@ -35,6 +35,10 @@ public class LayoutManager : MonoBehaviour
     [SerializeField] float xpWidthRatio = 1f;            // 판 폭 대비 바 폭
     [SerializeField] float xpGap = 40f;                  // 판과 바 사이 간격 (바 크기와 함께 비례)
 
+    [Title("상태 UI")]
+    [SerializeField] RectTransform buffBar;              // Pivot (0.5, 1)
+    [SerializeField] float buffGap = 16f;                // 경험치 바와 상태 UI 사이 간격 (바 크기와 함께 비례)
+
     RectTransform canvasRect;
     Vector2 lastSize;
 
@@ -95,5 +99,13 @@ public class LayoutManager : MonoBehaviour
         // 판 아래쪽 가운데에서 간격만큼 내려간 지점 (board 좌표 → 월드 좌표)
         Vector2 local = board.rect.center + new Vector2(r.center.x, r.yMin - xpGap * s);
         xpBar.position = board.TransformPoint(local);
+
+        // 상태 UI: 경험치 바 바로 아래 가운데, 바와 같은 비율로 크기 조절
+        if (buffBar != null)
+        {
+            buffBar.localScale = new Vector3(s, s, 1f);
+            Vector2 under = local + new Vector2(0f, -(xpBar.rect.height + buffGap) * s);
+            buffBar.position = board.TransformPoint(under);
+        }
     }
 }

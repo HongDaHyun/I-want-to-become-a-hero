@@ -1,9 +1,10 @@
 using System;
 using DG.Tweening;
 using UnityEngine;
+using System.Collections;
 
 // 무기 상태가 바뀐 이유 (UI 연출 구분용)
-public enum EquipmentEvent { Equip, Swap, Use, Break }
+public enum EquipmentEvent { Equip, Swap, Use, Break, Repair }
 
 public class Card_Player : Card
 {
@@ -20,13 +21,20 @@ public class Card_Player : Card
     // 무기 상태가 바뀔 때마다 알림 (HandUI가 구독)
     public event Action<EquipmentEvent> WeaponChanged;
 
+    // 서서히 효과 (상호작용할 때마다 적용)
+    public int RegenAmount { get; private set; }    // 재생: 한 번에 회복하는 양
+    public int RegenTurns { get; private set; }     // 재생: 남은 횟수
+    public int PoisonAmount { get; private set; }   // 독: 한 번에 받는 피해
+    public int PoisonTurns { get; private set; }    // 독: 남은 횟수
+
     // 착용 중인 방패
     public bool HasShield { get; private set; }
     public EquipmentData Shield { get; private set; }
     public int ShieldDef { get; private set; }        // 남은 방어도
 
-    // 방패 상태가 바뀔 때마다 알림 (방패 UI가 구독)
-    public event Action<EquipmentEvent> ShieldChanged;
+    // UI 연계
+    public event Action<EquipmentEvent> ShieldChanged;          // 방패 상태가 바뀔 때마다 알림 (방패 UI가 구독)
+    public event Action StatusChanged;          // 재생/독 상태가 바뀔 때마다 알림 (BuffUI가 구독)
 
     public void Setup(int index, PlayerData data)
     {
@@ -47,6 +55,10 @@ public class Card_Player : Card
         Shield = default;
         ShieldDef = 0;
         ShieldChanged = null;
+
+        // 상태 효과 초기화
+        RegenAmount = RegenTurns = PoisonAmount = PoisonTurns = 0;
+        RefreshStatus();
     }
 
     protected override void SetName(string job)
@@ -116,6 +128,34 @@ public class Card_Player : Card
         ShieldChanged?.Invoke(swap ? EquipmentEvent.Swap : EquipmentEvent.Equip);
     }
 
+    // 무기 수리: 최대 내구도 × ratio (올림, 최소 1)만큼, 최대치까지. 실제로 회복된 양을 돌려준다
+    public int RepairWeapon(float ratio)
+    {
+        if (!HasWeapon) return 0;
+
+        int max = Weapon.Durability;
+        int before = WeaponDurability;
+        WeaponDurability = Mathf.Min(max, WeaponDurability + Mathf.Max(1, Mathf.CeilToInt(max * ratio)));
+
+        int gained = WeaponDurability - before;
+        if (gained > 0) WeaponChanged?.Invoke(EquipmentEvent.Repair);
+        return gained;
+    }
+
+    // 방패 수리: 최대 방어도 × ratio (올림, 최소 1)만큼, 최대치까지. 실제로 회복된 양을 돌려준다
+    public int RepairShield(float ratio)
+    {
+        if (!HasShield) return 0;
+
+        int max = Shield.Def;
+        int before = ShieldDef;
+        ShieldDef = Mathf.Min(max, ShieldDef + Mathf.Max(1, Mathf.CeilToInt(max * ratio)));
+
+        int gained = ShieldDef - before;
+        if (gained > 0) ShieldChanged?.Invoke(EquipmentEvent.Repair);
+        return gained;
+    }
+
     // 공격을 받는다: 방패가 먼저 막고, 남은 피해만 체력이 깎인다
     // 막은 만큼 방어도가 줄고, 0이 되면 방패가 부서진다
     public void TakeHit(int amount, out int blocked, out int hpLoss)
@@ -145,7 +185,7 @@ public class Card_Player : Card
     // 방패 착용 연출: 체력 아이콘이 통통 튄다
     public Tween PlayShieldEquip()
     {
-        RectTransform icon = hpTxt != null ? (RectTransform)hpTxt.transform.parent : null;
+        RectTransform icon = mainValueTxt != null ? (RectTransform)mainValueTxt.transform.parent : null;
         if (icon == null) return DOTween.Sequence();
         icon.localScale = Vector3.one;
         return icon.DOPunchScale(Vector3.one * 0.35f, 0.3f, 6, 0.5f).SetLink(gameObject);
@@ -154,9 +194,66 @@ public class Card_Player : Card
     // 장착 연출: 카드의 공격력 아이콘이 펄떡인다
     public Tween PlayEquip()
     {
-        RectTransform icon = dmgTxt != null ? (RectTransform)dmgTxt.transform.parent : null;
+        RectTransform icon = subValueTxt != null ? (RectTransform)subValueTxt.transform.parent : null;
         if (icon == null) return DOTween.Sequence();
         icon.localScale = Vector3.one;
         return icon.DOPunchScale(Vector3.one * 0.35f, 0.3f, 6, 0.5f).SetLink(gameObject);
+    }
+
+    // ----------------- 회복 / 상태 효과 -----------------
+
+    // 회복 (최대 체력까지). 실제로 회복된 양을 돌려준다 (팝업 숫자용)
+    public int Heal(int amount)
+    {
+        int before = Hp;
+        SetHp(Hp + amount);
+        return Hp - before;
+    }
+
+    // 재생 시작. 이미 재생 중이면 남은 횟수만 새로 갱신
+    public void SetRegen(int amount, int turns)
+    {
+        RegenAmount = amount;
+        RegenTurns = turns;
+        RefreshStatus();
+    }
+
+    // 독 시작. 이미 독 중이면 남은 횟수만 새로 갱신
+    public void SetPoison(int amount, int turns)
+    {
+        PoisonAmount = amount;
+        PoisonTurns = turns;
+        RefreshStatus();
+    }
+
+    // 상호작용할 때마다 CardManager가 호출: 재생 → 독 순서로 한 번씩 적용
+    public IEnumerator TickStatus(CardManager board)
+    {
+        if (RegenTurns > 0)
+        {
+            int healed = Heal(RegenAmount);
+            board.PlayHealFx(this, healed);
+            RegenTurns--;
+            RefreshStatus();
+            if (healed > 0) yield return PlayHeal().WaitForCompletion();   // 하트 통통
+        }
+
+        if (PoisonTurns > 0)
+        {
+            TakeDmg(PoisonAmount);                 // 독은 방패로 막을 수 없다
+            board.PlayPoisonFx(this, PoisonAmount);
+            PoisonTurns--;
+            RefreshStatus();
+            yield return PlayHit().WaitForCompletion();
+        }
+    }
+
+    // 플레이어 상태 갱신
+    void RefreshStatus() => StatusChanged?.Invoke();
+
+    // 서서히 효과를 얻었을 때: 플레이어가 통 튄다
+    public Tween PlayStatusGain()
+    {
+        return portraitRect.DOPunchScale(Vector3.one * 0.12f, 0.3f, 6, 0.5f).SetLink(gameObject);
     }
 }

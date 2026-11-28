@@ -596,8 +596,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Card_Equipment
   portrait: {fileID: 8351576897915793117}
   nameTxt: {fileID: 2489846744868601538}
-  hpTxt: {fileID: 5358293712960950225}
-  dmgTxt: {fileID: 825350708722426296}
+  mainValueTxt: {fileID: 5358293712960950225}
+  subValueTxt: {fileID: 825350708722426296}
   hpIcon: {fileID: 2451276080686088177}
   hitColor: {r: 1, g: 0.45, b: 0.45, a: 1}
   durabilityIcon: {fileID: 206780704473992553}

@@ -36,6 +36,7 @@ public class HandUI : MonoBehaviour
     [SerializeField] float swingAngle = 14f;                               // 공격할 때 휘두르는 각도
     [SerializeField] Color warnColor = new Color(0.910f, 0.231f, 0.231f);  // Res64 #E83B3B (값 1 경고)
     [SerializeField] Color blockColor = new Color(0.302f, 0.608f, 0.902f);   // Res64 #4D9BE6 (방패가 막은 양)
+    [SerializeField] Color repairColor = new Color32(0xF7, 0x96, 0x17, 0xFF);   // 수리 팝업 색 (카드 수리 FX와 같은 주황)
     [SerializeField] float popupSize = 560f;   // 팝업 글자 크기 기준 (카드 높이와 비슷하게, 캔버스 단위)
 
     RectTransform rect;
@@ -147,8 +148,8 @@ public class HandUI : MonoBehaviour
     void OnChanged(EquipmentEvent e)
     {
         // 방패: 막았거나 부서졌으면, 줄어든 방어도만큼 아이콘에서 파란 팝업
-        if (!IsWeapon && (e == EquipmentEvent.Use || e == EquipmentEvent.Break))
-            ShowBlockPopup(lastValue - player.ShieldDef);
+        if (!IsWeapon && (e == EquipmentEvent.Use || e == EquipmentEvent.Break) && lastValue > 0)
+            ShowPopup($"-{lastValue}", blockColor, mainIcon);
 
         switch (e)
         {
@@ -156,6 +157,13 @@ public class HandUI : MonoBehaviour
             case EquipmentEvent.Swap: PlaySwap(); break;
             case EquipmentEvent.Use: Refresh(); if (IsWeapon) PlaySwing(); else PlayBlock(); break;
             case EquipmentEvent.Break: PlayBreak(); break;
+            case EquipmentEvent.Repair:
+                int.TryParse(WarnText.text, out int before);   // 갱신 전 화면 숫자
+                Refresh();
+                int.TryParse(WarnText.text, out int after);    // 갱신 후 화면 숫자
+                if (after > before) ShowPopup($"+{after - before}", repairColor, WarnIcon.rectTransform);
+                PlayRepair();
+                break;
         }
     }
 
@@ -200,19 +208,16 @@ public class HandUI : MonoBehaviour
             .SetLink(gameObject);
     }
 
-    // 방패 아이콘 위치에서 막은 양 팝업
-    // 손 UI의 부모(캔버스)에 띄워서, 손이 화면 밖으로 빠져도 팝업은 제자리에서 사라진다
-    void ShowBlockPopup(int blocked)
+    // 손 UI 아이콘 위에 팝업 텍스트 (막은 양, 수리량 등 공용)
+    void ShowPopup(string text, Color color, RectTransform at)
     {
-        if (blocked <= 0) return;
-
         RectTransform area = (RectTransform)rect.parent;
         PopUp_Text p = PoolManager.Instance.GetFromPool<PopUp_Text>("PopUp_Text");
         p.transform.SetParent(area, false);
 
         // 아이콘의 화면 위치를 부모 기준 좌표로 바꾼다 (팝업 앵커는 부모 가운데)
-        Vector2 pos = (Vector2)area.InverseTransformPoint(mainIcon.position) - area.rect.center;
-        p.Play($"-{blocked}", blockColor, pos, popupSize * rect.localScale.x);   // 손 UI 크기에 맞춰 글자 크기도 비례
+        Vector2 pos = (Vector2)area.InverseTransformPoint(at.position) - area.rect.center;
+        p.Play(text, color, pos, popupSize * rect.localScale.x);   // 손 UI 크기에 맞춰 글자 크기도 비례
     }
 
     // ----------------- 연출 -----------------
@@ -285,6 +290,16 @@ public class HandUI : MonoBehaviour
             seq.Join(r.DOPunchRotation(new Vector3(0f, 0f, 8f), 0.3f, 8, 0.6f));
         }
         seq.Join(mainIcon.DOPunchScale(Vector3.one * 0.3f, 0.3f, 6, 0.5f));
+    }
+
+    // 수리: 장비와 내구도(방어도) 아이콘이 통 튄다. 금 간 아이콘, 빨간 깜빡임은 Refresh에서 풀린다
+    void PlayRepair()
+    {
+        Begin();
+        RectTransform w = equipImg.rectTransform;
+        w.localScale = Vector3.one;
+        seq.Join(w.DOPunchScale(Vector3.one * 0.2f, 0.3f, 6, 0.5f));
+        seq.Join(WarnIcon.rectTransform.DOPunchScale(Vector3.one * 0.35f, 0.3f, 6, 0.5f));
     }
 
     // 부서짐: 무기가 부풀었다가 사라지고, 손이 화면 밖으로 내려간다

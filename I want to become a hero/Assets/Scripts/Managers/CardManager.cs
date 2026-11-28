@@ -12,6 +12,7 @@ public class CardManager : Singleton<CardManager>
     [SerializeField] HandUI weaponHandUI;   // 왼손 (무기)
     [SerializeField] HandUI shieldHandUI;   // 오른손 (방패)
     [SerializeField] XPBar xpBar;
+    [SerializeField] BuffUI buffUI;
 
     [Title("레이아웃")]
     [SerializeField, Required] RectTransform boardArea;
@@ -26,6 +27,9 @@ public class CardManager : Singleton<CardManager>
     [SerializeField] float vanishDuration = 0.18f;
     [SerializeField] float spawnDelay = 0.3f;
     [SerializeField] Color damageColor = new Color(0.910f, 0.231f, 0.231f);   // Res64 #E83B3B
+    [SerializeField] Color healColor = new Color(0.118f, 0.737f, 0.451f);     // Res64 #1EBC73 (회복)
+    [SerializeField] Color poisonColor = new Color(0.565f, 0.369f, 0.663f);   // Res64 #905EA9 (독)
+    [SerializeField] Color repairColor = new Color(0.969f, 0.588f, 0.090f);   // Res64 #F79617 (수리)
 
     [Title("카드 생성")]
     [SerializeField] CardSpawnTable spawnTable;
@@ -84,12 +88,17 @@ public class CardManager : Singleton<CardManager>
         // 플레이어는 가운데 칸에서 시작
         playerIdx = (height / 2) * width + width / 2;
 
+        // 플레이어를 먼저 만든다 (다른 카드가 플레이어 정보를 쓸 수 있게: 예) 포션 수치)
+        cards[playerIdx] = SpawnPlayer(playerIdx);
+        player = (Card_Player)cards[playerIdx];
+
         for (int i = 0; i < count; i++)
-            cards[i] = (i == playerIdx) ? SpawnPlayer(i) : SpawnRandom(i);
+            if (i != playerIdx) cards[i] = SpawnRandom(i);
 
         player = (Card_Player)cards[playerIdx];
         if (weaponHandUI != null) weaponHandUI.Bind(player);
         if (shieldHandUI != null) shieldHandUI.Bind(player);
+        if (buffUI != null) buffUI.Bind(player);
 
         built = true;
         Layout();
@@ -116,6 +125,9 @@ public class CardManager : Singleton<CardManager>
 
             case CardType.Chest:
                 return SpawnChest(idx);
+
+            case CardType.Item:
+                return SpawnItem(idx);
 
             // TODO: 새 카드 타입을 만들면 여기에 case를 추가
             //   case CardType.Trap: return SpawnTrap(idx);
@@ -209,6 +221,24 @@ public class CardManager : Singleton<CardManager>
         return card;
     }
 
+    // 아이템: 종류별 카드 중 하나를 생성 (지금은 포션만)
+    // 모루, 고철, 폭탄을 만들면 여기서 무작위로 고르게 늘리면 된다
+    Card SpawnItem(int idx)
+    {
+        switch (Random.Range(0, 2))   // 0: 포션, 1: 수리
+        {
+            case 0:
+                Card_Potion potion = Spawn<Card_Potion>("Potion", idx);
+                potion.Setup(idx, player.MaxHp);   // 포션 종류와 수치는 생성할 때 무작위
+                return potion;
+
+            default:
+                Card_Repair repair = Spawn<Card_Repair>("Repair", idx);
+                repair.Setup(idx);                 // 모루/망치와 수리량은 생성할 때 무작위
+                return repair;
+        }
+    }
+
     // 풀에서 카드를 꺼내 idx번 칸에 놓는다
     T Spawn<T>(string poolName, int idx) where T : Card
     {
@@ -245,6 +275,21 @@ public class CardManager : Singleton<CardManager>
     {
         PlayPop(2, target.Index, 0.7f, new Vector2(0f, cardSize.y * 0.08f));   // 얼굴 쪽
         ShowPopup($"-{dmg}", damageColor, target.Index);
+    }
+
+    public void PlayHealFx(Card target, int amount)
+    {
+        if (amount > 0) ShowPopup($"+{amount}", healColor, target.Index);   // 체력이 가득이면 안 띄움
+    }
+
+    public void PlayPoisonFx(Card target, int amount)
+    {
+        ShowPopup($"-{amount}", poisonColor, target.Index);
+    }
+
+    public void PlayRepairFx(Card target, int amount)
+    {
+        if (amount > 0) ShowPopup($"+{amount}", repairColor, target.Index);
     }
 
     // 몬스터 처치: 카드 자리에서 경험치 젬이 흩어져 나와 레벨 별로 빨려 들어간다
@@ -345,6 +390,14 @@ public class CardManager : Singleton<CardManager>
                 yield return face.WaitForCompletion();
             else
                 face.Kill();
+        }
+
+        // 서서히 효과 (재생, 독): 상호작용할 때마다 먼저 적용
+        yield return player.TickStatus(this);
+        if (player.IsDead)
+        {
+            OnPlayerDead();
+            yield break;
         }
 
         // 카드 종류별 상호작용은 각 카드가 처리한다
