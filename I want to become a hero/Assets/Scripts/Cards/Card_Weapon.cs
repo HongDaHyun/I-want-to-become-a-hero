@@ -2,7 +2,6 @@ using System.Collections;
 using DG.Tweening;
 using Sirenix.OdinInspector;
 using UnityEngine;
-using UnityEngine.UI;
 
 // 체력 칸 대신 내구도를 표시한다: 프리팹의 hpTxt를 내구도 아이콘(쇠 주괴)의 텍스트에 연결하면 된다
 public class Card_Weapon : Card
@@ -10,7 +9,6 @@ public class Card_Weapon : Card
     public override CardType Type => CardType.Equipment;
 
     [Title("내구도 아이콘")]
-    [SerializeField, Required] Image durabilityIcon;
     [SerializeField, Required] Sprite durabilityNormal;    // 기본 쇠 주괴
     [SerializeField, Required] Sprite durabilityCracked;   // 내구도 1일 때 금 간 쇠 주괴
 
@@ -26,7 +24,7 @@ public class Card_Weapon : Card
 
     void RefreshDurabilityIcon()
     {
-        durabilityIcon.sprite = Durability <= 1 ? durabilityCracked : durabilityNormal;
+        mainValueImg.sprite = Durability <= 1 ? durabilityCracked : durabilityNormal;
     }
 
     // 플레이어가 이 장비 카드와 부딪히면 바로 착용한다 (이미 무기가 있으면 교체)

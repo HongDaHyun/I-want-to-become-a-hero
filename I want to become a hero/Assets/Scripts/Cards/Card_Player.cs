@@ -4,7 +4,7 @@ using UnityEngine;
 using System.Collections;
 
 // 무기 상태가 바뀐 이유 (UI 연출 구분용)
-public enum EquipmentEvent { Equip, Swap, Use, Break, Repair }
+public enum EquipmentEvent { Equip, Swap, Use, Break, Repair, Enhance, Destroy }
 
 public class Card_Player : Card
 {
@@ -17,6 +17,11 @@ public class Card_Player : Card
     public bool HasWeapon { get; private set; }
     public EquipmentData Weapon { get; private set; }
     public int WeaponDurability { get; private set; }
+    public int WeaponBonus { get; private set; }   // 강화로 오른 양 (공격력, 최대 내구도 공통)
+    public int WeaponDmg => HasWeapon ? Weapon.Dmg + WeaponBonus : 0;  // 강화 포함 무기 공격력
+    public int WeaponMaxDurability => HasWeapon ? Weapon.Durability + WeaponBonus : 0;   // 강화 포함 최대 내구도
+    public int ShieldBonus { get; private set; }                       // 강화로 오른 최대 방어도
+    public int ShieldMax => HasShield ? Shield.Def + ShieldBonus : 0;  // 강화 포함 최대 방어도
 
     // 무기 상태가 바뀔 때마다 알림 (HandUI가 구독)
     public event Action<EquipmentEvent> WeaponChanged;
@@ -48,12 +53,14 @@ public class Card_Player : Card
         HasWeapon = false;
         Weapon = default;
         WeaponDurability = 0;
+        WeaponBonus = 0;
         WeaponChanged = null;
         
         // 실드 장착 상태 초기화
         HasShield = false;
         Shield = default;
         ShieldDef = 0;
+        ShieldBonus = 0;
         ShieldChanged = null;
 
         // 상태 효과 초기화
@@ -75,6 +82,7 @@ public class Card_Player : Card
 
         Weapon = weapon;
         WeaponDurability = durability;
+        WeaponBonus = 0;
         HasWeapon = true;
         RecalcDmg();
 
@@ -102,6 +110,7 @@ public class Card_Player : Card
     {
         Weapon = default;
         WeaponDurability = 0;
+        WeaponBonus = 0;
         HasWeapon = false;
         RecalcDmg();
     }
@@ -110,19 +119,19 @@ public class Card_Player : Card
     void RecalcDmg()
     {
         int dmg = BaseDmg;
-        if (HasWeapon) dmg += Weapon.Dmg;
+        if (HasWeapon) dmg += WeaponDmg;
         SetDmg(dmg);
     }
 
     // ----------------- 방패 -----------------
-
-    // 방패 착용: 없으면 착용, 있으면 교체 (방어도는 새 방패 값으로)
-    public void EquipShield(EquipmentData shield)
+    // 방패 착용: 없으면 착용, 있으면 교체 (방어도는 카드에 남은 값으로, 피격으로 깎였을 수 있음)
+    public void EquipShield(EquipmentData shield, int def)
     {
         bool swap = HasShield;
 
         Shield = shield;
-        ShieldDef = shield.Def;
+        ShieldDef = def;
+        ShieldBonus = 0;
         HasShield = ShieldDef > 0;
 
         ShieldChanged?.Invoke(swap ? EquipmentEvent.Swap : EquipmentEvent.Equip);
@@ -133,7 +142,7 @@ public class Card_Player : Card
     {
         if (!HasWeapon) return 0;
 
-        int max = Weapon.Durability;
+        int max = WeaponMaxDurability;
         int before = WeaponDurability;
         WeaponDurability = Mathf.Min(max, WeaponDurability + Mathf.Max(1, Mathf.CeilToInt(max * ratio)));
 
@@ -147,13 +156,51 @@ public class Card_Player : Card
     {
         if (!HasShield) return 0;
 
-        int max = Shield.Def;
+        int max = ShieldMax;
         int before = ShieldDef;
         ShieldDef = Mathf.Min(max, ShieldDef + Mathf.Max(1, Mathf.CeilToInt(max * ratio)));
 
         int gained = ShieldDef - before;
         if (gained > 0) ShieldChanged?.Invoke(EquipmentEvent.Repair);
         return gained;
+    }
+
+    // 무기 강화 성공: 공격력 + amount
+    public void EnhanceWeapon(int amount)
+    {
+        if (!HasWeapon) return;
+        WeaponBonus += amount;
+        WeaponDurability += amount;   // 현재 내구도도 같은 양만큼
+        RecalcDmg();
+        WeaponChanged?.Invoke(EquipmentEvent.Enhance);
+    }
+
+    // 무기 강화 실패: 무기 파괴
+    public void DestroyWeapon()
+    {
+        if (!HasWeapon) return;
+        ClearWeapon();
+        WeaponChanged?.Invoke(EquipmentEvent.Destroy);
+    }
+
+    // 방패 강화 성공: 최대 방어도와 현재 방어도 + amount
+    public void EnhanceShield(int amount)
+    {
+        if (!HasShield) return;
+        ShieldBonus += amount;
+        ShieldDef += amount;
+        ShieldChanged?.Invoke(EquipmentEvent.Enhance);
+    }
+
+    // 방패 강화 실패: 방패 파괴
+    public void DestroyShield()
+    {
+        if (!HasShield) return;
+        HasShield = false;
+        Shield = default;
+        ShieldDef = 0;
+        ShieldBonus = 0;
+        ShieldChanged?.Invoke(EquipmentEvent.Destroy);
     }
 
     // 공격을 받는다: 방패가 먼저 막고, 남은 피해만 체력이 깎인다
@@ -171,6 +218,7 @@ public class Card_Player : Card
                 HasShield = false;
                 Shield = default;
                 ShieldDef = 0;
+                ShieldBonus = 0;
                 ShieldChanged?.Invoke(EquipmentEvent.Break);
             }
             else

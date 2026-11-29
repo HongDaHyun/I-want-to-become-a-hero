@@ -30,6 +30,12 @@ public class CardManager : Singleton<CardManager>
     [SerializeField] Color healColor = new Color(0.118f, 0.737f, 0.451f);     // Res64 #1EBC73 (회복)
     [SerializeField] Color poisonColor = new Color(0.565f, 0.369f, 0.663f);   // Res64 #905EA9 (독)
     [SerializeField] Color repairColor = new Color(0.969f, 0.588f, 0.090f);   // Res64 #F79617 (수리)
+    [SerializeField] Color enhanceColor = new Color32(0xF9, 0xC2, 0x2B, 0xFF);   // 강화 성공 (금색)
+
+    [Title("화살")]
+    [SerializeField] float arrowDuration = 0.15f;   // 화살이 옆 칸까지 날아가는 시간
+    [SerializeField] float arrowSize = 0.45f;       // 화살 크기 (카드 폭 대비)
+    [SerializeField] float muzzleRatio = 0.25f;     // 카드 중심에서 발사구까지 거리 (카드 크기 대비)
 
     [Title("카드 생성")]
     [SerializeField] CardSpawnTable spawnTable;
@@ -129,8 +135,8 @@ public class CardManager : Singleton<CardManager>
             case CardType.Item:
                 return SpawnItem(idx);
 
-            // TODO: 새 카드 타입을 만들면 여기에 case를 추가
-            //   case CardType.Trap: return SpawnTrap(idx);
+            case CardType.Trap: 
+                return SpawnTrap(idx);
 
             default:
                 Debug.LogError($"{type} 카드는 아직 생성 방법이 없습니다. 스폰 테이블에서 목표 장수를 0으로 두세요.");
@@ -225,18 +231,36 @@ public class CardManager : Singleton<CardManager>
     // 모루, 고철, 폭탄을 만들면 여기서 무작위로 고르게 늘리면 된다
     Card SpawnItem(int idx)
     {
-        switch (Random.Range(0, 2))   // 0: 포션, 1: 수리
+        switch (Random.Range(0, 3))   // 0: 포션, 1: 수리
         {
             case 0:
                 Card_Potion potion = Spawn<Card_Potion>("Potion", idx);
                 potion.Setup(idx, player.MaxHp);   // 포션 종류와 수치는 생성할 때 무작위
                 return potion;
 
-            default:
+            case 1:
                 Card_Repair repair = Spawn<Card_Repair>("Repair", idx);
-                repair.Setup(idx);                 // 모루/망치와 수리량은 생성할 때 무작위
+                repair.Setup(idx);
                 return repair;
+
+            default:
+                Card_Enhance enhance = Spawn<Card_Enhance>("Enhance", idx);
+                enhance.Setup(idx);
+                return enhance;
         }
+    }
+
+    Card SpawnTrap(int idx)
+    {
+        Card_Trap trap;
+        switch (Random.Range(0, 3))
+        {
+            case 0: trap = Spawn<Card_Trap_Count>("TrapCount", idx); break;    // 턴제형
+            case 1: trap = Spawn<Card_Trap_Rotate>("TrapRotate", idx); break;  // 회전형
+            default: trap = Spawn<Card_Trap_Timer>("TrapTimer", idx); break;    // 타이머형
+        }
+        trap.Setup(idx, built);   // 보드를 처음 만들 때(built = false)는 건너뛰지 않음
+        return trap;
     }
 
     // 풀에서 카드를 꺼내 idx번 칸에 놓는다
@@ -290,6 +314,12 @@ public class CardManager : Singleton<CardManager>
     public void PlayRepairFx(Card target, int amount)
     {
         if (amount > 0) ShowPopup($"+{amount}", repairColor, target.Index);
+    }
+
+    // 강화 결과: 강화 카드 위치에 성공! / 실패! 팝업
+    public void PlayEnhanceFx(Card target, bool success)
+    {
+        ShowPopup(success ? "강화!" : "파괴!", success ? enhanceColor : damageColor, target.Index);
     }
 
     // 몬스터 처치: 카드 자리에서 경험치 젬이 흩어져 나와 레벨 별로 빨려 들어간다
@@ -394,28 +424,105 @@ public class CardManager : Singleton<CardManager>
 
         // 서서히 효과 (재생, 독): 상호작용할 때마다 먼저 적용
         yield return player.TickStatus(this);
-        if (player.IsDead)
-        {
-            OnPlayerDead();
-            yield break;
-        }
+        if (player.IsDead) { OnPlayerDead(); yield break; }
 
         // 카드 종류별 상호작용은 각 카드가 처리한다
         yield return target.OnInteract(player, this);
+        if (player.IsDead) { OnPlayerDead(); yield break; }
 
-        if (player.IsDead)
+        // 이동하는 카드면 이동 (몬스터 처치, 아이템, 트랩 등)
+        if (target.AdvanceAfterInteract)
+            yield return AdvanceRoutine(target.Index);
+
+        // 턴 끝: 이동했든 안 했든 상호작용 한 번 = 한 턴
+        inputLocked = true;   // AdvanceRoutine이 풀어 둔 잠금을 다시 건다
+        yield return EndTurn();
+        if (player.IsDead) { OnPlayerDead(); yield break; }
+
+        inputLocked = false;
+    }
+
+    // ----------------- 턴 / 카드 피해 -----------------
+
+    public IReadOnlyList<Card> Cards => cards;
+    readonly List<Card> turnCards = new List<Card>();
+
+    // 턴이 끝날 때 보드의 카드들에게 동시에 알린다 (카운트 감소, 회전, 폭발이 한꺼번에)
+    IEnumerator EndTurn()
+    {
+        turnCards.Clear();
+        foreach (Card c in cards) if (c != null) turnCards.Add(c);   // 도중에 배열이 바뀌어도 안전하게 복사
+
+        int running = turnCards.Count;
+        foreach (Card c in turnCards)
+            StartCoroutine(RunThen(c.OnTurnEnd(this), () => running--));
+
+        yield return new WaitUntil(() => running == 0);
+    }
+
+    // idx 칸에서 (dx, dy)만큼 떨어진 칸의 카드 (보드 밖이면 null). dy는 +1이 아래쪽
+    public Card GetNeighbor(int idx, int dx, int dy)
+    {
+        int x = idx % width + dx, y = idx / width + dy;
+        if (x < 0 || x >= width || y < 0 || y >= height) return null;
+        return cards[y * width + x];
+    }
+
+    // 카드에 피해를 준다. 카드가 부서지면 true (호출한 쪽이 RemoveCards로 정리)
+    // 플레이어: 방패가 먼저 막음 / 그 외: hpIcon 숫자가 깎임 (hpIcon이 없으면 무시)
+    public bool HitCard(Card target, int dmg)
+    {
+        if (target is Card_Player p)
         {
-            OnPlayerDead();
-            yield break;   // inputLocked 유지 (게임 오버 상태)
+            p.TakeHit(dmg, out _, out int hpLoss);
+            if (hpLoss > 0) { PlayHitFx(p, hpLoss); p.PlayHit(); }
+            return false;
         }
 
-        if (!target.AdvanceAfterInteract)
-        {
-            inputLocked = false;   // 이동하지 않는 카드: 바로 다음 입력을 받는다
-            yield break;
-        }
+        if (!target.CanBeHit || target.HitValue <= 0) return false;   // 피격 불가 / 이미 부서지는 중
 
-        yield return AdvanceRoutine(target.Index);
+        bool destroyed = target.ReceiveHit(dmg);
+        PlayHitFx(target, dmg);
+        target.PlayHit();
+
+        if (destroyed && target is Card_Monster m) PlayExpGems(m, m.Exp);
+        return destroyed;
+    }
+
+    // 여러 카드를 동시에 다른 카드로 바꾼다 (죽은 몬스터, 터진 트랩 등)
+    public IEnumerator RemoveCards(List<Card> list)
+    {
+        int running = list.Count;
+        foreach (Card c in list) StartCoroutine(RunThen(ReplaceCard(c), () => running--));
+        yield return new WaitUntil(() => running == 0);
+    }
+
+    // fromIdx 카드에서 dir 방향(보드 기준, y는 아래가 +)으로 화살 발사. 옆 칸에 도착하면 onHit
+    public Tween ShootArrow(int fromIdx, Vector2Int dir, System.Action onHit)
+    {
+        Vector2 d = new Vector2(dir.x, -dir.y);                        // 보드 y(아래 +) → UI y(위 +)
+        Vector2 muzzle = Vector2.Scale(d, cardSize) * muzzleRatio;     // 발사구 위치 (카드 중심 기준)
+        PlayPop(1, fromIdx, 0.3f, cards[fromIdx].PortraitOffset + muzzle);
+
+        int x = fromIdx % width + dir.x, y = fromIdx / width + dir.y;
+        bool inside = x >= 0 && x < width && y >= 0 && y < height;
+
+        Vector2 center = cards[fromIdx].PortraitOffset;                    // 카드 중심 → 그림(발사기) 중심
+
+        Vector2 from = slotPos[fromIdx] + center + muzzle;
+        Vector2 to = inside
+            ? slotPos[y * width + x] + center - Vector2.Scale(d, cardSize) * 0.1f   // 옆 카드의 같은 높이에 꽂힘
+            : from + Vector2.Scale(d, cardSize) * 0.8f;                             // 보드 밖: 날아가다 사라짐
+
+        Arrow arrow = PoolManager.Instance.GetFromPool<Arrow>("Arrow");
+        arrow.transform.SetParent(boardArea, false);
+        return arrow.Fly(from, to, cardSize.x * arrowSize, arrowDuration, inside ? onHit : null, !inside);
+    }
+
+    IEnumerator RunThen(IEnumerator routine, System.Action done)
+    {
+        yield return routine;
+        done();
     }
 
     void OnPlayerDead()

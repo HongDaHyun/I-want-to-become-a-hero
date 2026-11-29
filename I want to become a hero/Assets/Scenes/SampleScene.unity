@@ -1704,6 +1704,26 @@ MonoBehaviour:
     _count: 0
     _container: {fileID: 1434800244}
     _nonLazy: 0
+  - _name: Enhance
+    _component: {fileID: -1339381049547068802, guid: 86ec40df13d4fbd49a4272bdd96899a9, type: 3}
+    _count: 0
+    _container: {fileID: 1434800244}
+    _nonLazy: 0
+  - _name: TrapCount
+    _component: {fileID: 7972809142419826041, guid: 853489bc53315a542ade2f3e37669a3e, type: 3}
+    _count: 0
+    _container: {fileID: 1434800244}
+    _nonLazy: 0
+  - _name: TrapRotate
+    _component: {fileID: 6915951246685525130, guid: 002f8d79faf3fdb498d88cae0ce6e7c4, type: 3}
+    _count: 0
+    _container: {fileID: 1434800244}
+    _nonLazy: 0
+  - _name: TrapTimer
+    _component: {fileID: 8341155508059552626, guid: c9b698c1fdd63324ea40f95aee80aee5, type: 3}
+    _count: 0
+    _container: {fileID: 1434800244}
+    _nonLazy: 0
   - _name: Effect_Pop1
     _component: {fileID: 7553150067054097072, guid: 4f86a63d1fe0021449fe0975d95ae8d5, type: 3}
     _count: 0
@@ -1721,6 +1741,11 @@ MonoBehaviour:
     _nonLazy: 0
   - _name: ExpGem
     _component: {fileID: 3217537886190685814, guid: 16462f4fc5da3a44c9d7c3a4c6e2e2b9, type: 3}
+    _count: 0
+    _container: {fileID: 0}
+    _nonLazy: 0
+  - _name: Arrow
+    _component: {fileID: 6412010061725629236, guid: c9bbd851990d6ca41a2ae29976b30399, type: 3}
     _count: 0
     _container: {fileID: 0}
     _nonLazy: 0
@@ -2657,6 +2682,10 @@ MonoBehaviour:
   healColor: {r: 0.118, g: 0.737, b: 0.451, a: 1}
   poisonColor: {r: 0.565, g: 0.369, b: 0.663, a: 1}
   repairColor: {r: 0.969, g: 0.588, b: 0.09, a: 1}
+  enhanceColor: {r: 0.9764706, g: 0.7607843, b: 0.16862746, a: 1}
+  arrowDuration: 0.35
+  arrowSize: 0.3
+  muzzleRatio: 0.25
   spawnTable: {fileID: 11400000, guid: a41967d0d93a40a4ca925740ef056975, type: 2}
   cardDB: {fileID: 11400000, guid: 0b887f351f32c7c49a228b5d691129ea, type: 2}
   cards: []
@@ -3946,6 +3975,7 @@ MonoBehaviour:
   warnColor: {r: 0.91, g: 0.231, b: 0.231, a: 1}
   blockColor: {r: 0.302, g: 0.608, b: 0.902, a: 1}
   repairColor: {r: 0.96862745, g: 0.5882353, b: 0.09019608, a: 1}
+  enhanceColor: {r: 0.9764706, g: 0.7607843, b: 0.16862746, a: 1}
   popupSize: 400
 --- !u!1 &1871481319
 GameObject:
@@ -4240,6 +4270,7 @@ MonoBehaviour:
   warnColor: {r: 0.91, g: 0.231, b: 0.231, a: 1}
   blockColor: {r: 0.302, g: 0.608, b: 0.902, a: 1}
   repairColor: {r: 0.96862745, g: 0.5882353, b: 0.09019608, a: 1}
+  enhanceColor: {r: 0.9764706, g: 0.7607843, b: 0.16862746, a: 1}
   popupSize: 400
 --- !u!1 &2096842803
 GameObject:

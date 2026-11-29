@@ -47,9 +47,6 @@ public class Card_Potion : Card
     bool IsHeal => Current.effect == PotionEffect.Heal;
     bool IsOverTime => Current.overTime;
 
-    Image mainIconImg;   // main 아이콘 Image (처음 쓸 때 한 번만 찾음)
-    Image MainIconImg => mainIconImg != null ? mainIconImg : (mainIconImg = mainValueIcon.GetComponent<Image>());
-
     public void Setup(int index, int playerMaxHp)
     {
         Current = PickKind();
@@ -74,10 +71,17 @@ public class Card_Potion : Card
 
         Init(index, title, sprite, hp: PerTurn, dmg: Turns);   // main: 수치, sub: 횟수
 
-        MainIconImg.sprite = IsHeal ? healIcon : poisonIcon;
+        mainValueImg.sprite = IsHeal ? healIcon : poisonIcon;
         subValueIcon.gameObject.SetActive(IsOverTime);   // 서서히 포션만 횟수 아이콘 표시
     }
 
+    // 피격으로 숫자가 깎이면 실제 효과량도 맞춘다 (main = 1회 수치, sub = 횟수)
+    protected override void OnHitValueChanged(int value)
+    {
+        PerTurn = Hp;
+        if (IsOverTime) Turns = Dmg;
+        Total = Turns > 0 ? PerTurn * Turns : PerTurn;   // 즉시 효과는 Total = PerTurn
+    }
     // 포션 종류를 하나 무작위로 뽑는다 (모두 같은 확률)
     Kind PickKind() => kinds[UnityEngine.Random.Range(0, kinds.Count)];
 

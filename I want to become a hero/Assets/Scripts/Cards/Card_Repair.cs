@@ -34,6 +34,9 @@ public class Card_Repair : Card
         Init(index, weapon ? "모루" : "망치", weapon ? anvilPortrait : hammerPortrait, hp: Amount);
     }
 
+    // 피격으로 숫자가 깎이면 실제 수리량도 맞춘다 (main = 수리량)
+    protected override void OnHitValueChanged(int value) => Amount = Hp;
+
     public override IEnumerator OnInteract(Card_Player p, CardManager board)
     {
         int gained = Target == RepairTarget.Weapon ? p.RepairWeapon(Amount) : p.RepairShield(Amount);

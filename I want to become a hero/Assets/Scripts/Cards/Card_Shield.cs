@@ -14,22 +14,19 @@ public class Card_Shield : Card
     [SerializeField, Required] Sprite defNormal;     // 기본 방패 아이콘
     [SerializeField, Required] Sprite defCracked;    // 방어도 1일 때 아이콘
 
-    Image mainIconImg;   // main 아이콘 Image (처음 쓸 때 한 번만 찾음)
-    Image MainIconImg => mainIconImg != null ? mainIconImg : (mainIconImg = mainValueIcon.GetComponent<Image>());
-
     public EquipmentData Data { get; private set; }
 
     public void Setup(int index, EquipmentData data)
     {
         Data = data;
         Init(index, data.name, data.sprite, hp: data.Def);   // 방어도를 dmg 칸에 표시
-        MainIconImg.sprite = data.Def <= 1 ? defCracked : defNormal;
+        mainValueImg.sprite = data.Def <= 1 ? defCracked : defNormal;
     }
 
     // 플레이어가 이 카드와 부딪히면 바로 착용한다 (이미 방패가 있으면 교체)
     public override IEnumerator OnInteract(Card_Player player, CardManager board)
     {
-        player.EquipShield(Data);
+        player.EquipShield(Data, Hp);   // 카드에 남은 방어도로 장착
         yield return player.PlayShieldEquip().WaitForCompletion();
     }
 }

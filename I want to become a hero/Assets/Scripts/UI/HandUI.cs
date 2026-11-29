@@ -37,6 +37,7 @@ public class HandUI : MonoBehaviour
     [SerializeField] Color warnColor = new Color(0.910f, 0.231f, 0.231f);  // Res64 #E83B3B (값 1 경고)
     [SerializeField] Color blockColor = new Color(0.302f, 0.608f, 0.902f);   // Res64 #4D9BE6 (방패가 막은 양)
     [SerializeField] Color repairColor = new Color32(0xF7, 0x96, 0x17, 0xFF);   // 수리 팝업 색 (카드 수리 FX와 같은 주황)
+    [SerializeField] Color enhanceColor = new Color32(0xF9, 0xC2, 0x2B, 0xFF);   // 강화 성공 (금색)
     [SerializeField] float popupSize = 560f;   // 팝업 글자 크기 기준 (카드 높이와 비슷하게, 캔버스 단위)
 
     RectTransform rect;
@@ -164,6 +165,22 @@ public class HandUI : MonoBehaviour
                 if (after > before) ShowPopup($"+{after - before}", repairColor, WarnIcon.rectTransform);
                 PlayRepair();
                 break;
+            case EquipmentEvent.Enhance:
+                int.TryParse(mainTxt.text, out int prevMain);   // 무기: 공격력 / 방패: 방어도
+                int.TryParse(WarnText.text, out int prevDur);   // 무기: 내구도
+                Refresh();
+                int.TryParse(mainTxt.text, out int nextMain);
+                int.TryParse(WarnText.text, out int nextDur);
+
+                if (nextMain > prevMain) ShowPopup($"+{nextMain - prevMain}", enhanceColor, mainIcon);
+                if (IsWeapon && nextDur > prevDur) ShowPopup($"+{nextDur - prevDur}", enhanceColor, WarnIcon.rectTransform);
+                PlayEnhance();
+                break;
+
+            case EquipmentEvent.Destroy:
+                PlayBreak();
+                break;
+
         }
     }
 
@@ -176,7 +193,7 @@ public class HandUI : MonoBehaviour
         if (IsWeapon)
         {
             equipImg.sprite = player.Weapon.sprite;
-            mainTxt.text = player.Weapon.Dmg.ToString();
+            mainTxt.text = player.WeaponDmg.ToString();
             subTxt.text = player.WeaponDurability.ToString();
 
             bool warn = player.WeaponDurability <= 1;
@@ -300,6 +317,17 @@ public class HandUI : MonoBehaviour
         w.localScale = Vector3.one;
         seq.Join(w.DOPunchScale(Vector3.one * 0.2f, 0.3f, 6, 0.5f));
         seq.Join(WarnIcon.rectTransform.DOPunchScale(Vector3.one * 0.35f, 0.3f, 6, 0.5f));
+    }
+
+    void PlayEnhance()
+    {
+        Begin();
+        RectTransform w = equipImg.rectTransform;
+        w.localScale = Vector3.one;
+        seq.Join(w.DOPunchScale(Vector3.one * 0.3f, 0.4f, 8, 0.5f));                      // 장비 그림
+        seq.Join(mainIcon.DOPunchScale(Vector3.one * 0.4f, 0.4f, 8, 0.5f));               // 공격력(방어도) 아이콘
+        seq.Join(w.DOPunchRotation(new Vector3(0, 0, 10f), 0.4f, 8, 0.5f));
+        if (IsWeapon) seq.Join(WarnIcon.rectTransform.DOPunchScale(Vector3.one * 0.4f, 0.4f, 8, 0.5f));   // 추가: 내구도 아이콘
     }
 
     // 부서짐: 무기가 부풀었다가 사라지고, 손이 화면 밖으로 내려간다
