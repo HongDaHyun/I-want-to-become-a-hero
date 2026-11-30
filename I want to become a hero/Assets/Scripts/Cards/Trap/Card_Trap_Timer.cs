@@ -12,6 +12,9 @@ public class Card_Trap_Timer : Card_Trap
     [SerializeField] Vector2Int countRange = new Vector2Int(4, 5);
     [SerializeField] Sprite[] fuseSprites;   // 도화선 긴 순서 (Bomb_0 → Bomb_4). 마지막 = 카운트 1
 
+    [SerializeField] bool playerOnly;   // true: 터질 때 플레이어만 공격 (면접관 골렘의 질문 카드)
+    public bool PlayerOnly => playerOnly;
+
     // 남은 카운트에 맞는 그림: 카운트 1이면 마지막 그림, 카운트가 그림 수보다 많으면 가장 긴 그림
     Sprite FuseSprite(int count)
     {
@@ -56,7 +59,11 @@ public class Card_Trap_Timer : Card_Trap
         removeList.Clear();
         removeList.Add(this);            // 트랩 자신도 사라짐
         foreach (Card c in targets)
-            if (c != null && c != this && board.HitCard(c, Power)) removeList.Add(c);
+        {
+            if (c == null || c == this) continue;
+            if (playerOnly && !(c is Card_Player)) continue;   // 질문 카드는 플레이어만
+            if (board.HitCard(c, Power)) removeList.Add(c);
+        }
 
         yield return new WaitForSeconds(0.35f);
         yield return board.RemoveCards(removeList);

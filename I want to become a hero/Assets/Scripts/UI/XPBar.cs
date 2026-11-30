@@ -65,7 +65,7 @@ public class XPBar : MonoBehaviour
         Vector2 from = (Vector2)fxLayer.InverseTransformPoint(worldFrom) - fxLayer.rect.center;
         for (int i = 0; i < count; i++)
         {
-            ExpGem gem = PoolManager.Instance.GetFromPool<ExpGem>("ExpGem");
+            Gem gem = PoolManager.Instance.GetFromPool<Gem>("ExpGem");
             gem.transform.SetParent(fxLayer, false);
             Vector2 scatter = from + UnityEngine.Random.insideUnitCircle * spread;
             gem.Play(from, scatter, star, 0.1f + i * gemInterval, gemFlyDuration, OnGemArrive);

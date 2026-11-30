@@ -1,0 +1,135 @@
+using System.Collections;
+using System.Collections.Generic;
+using DG.Tweening;
+using Sirenix.OdinInspector;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+// 말풍선: 말하는 카드 위에 떠서 대사를 한 글자씩 보여 준다
+// 화면 아무 곳이나 탭하면: 글자가 나오는 중이면 한 번에 다 보여 주고, 다 나왔으면 다음 대사로
+// 사용: yield return speechBubble.Say(카드, 대사들)
+public class SpeechBubble : MonoBehaviour
+{
+    [Title("구성")]
+    [SerializeField, Required] RectTransform bubble;    // 말풍선 본체 (Pivot 아래 가운데 = 꼬리 끝)
+    [SerializeField, Required] TMP_Text text;
+    [SerializeField, Required] Button blocker;          // 화면 전체를 덮는 투명 버튼 (탭 받기 + 뒤 카드 클릭 막기)
+    [SerializeField, Required] RectTransform area;      // 말풍선이 벗어나면 안 되는 영역 (최상위 Canvas)
+    [SerializeField, Required] RectTransform tail;      // 꼬리 (오른쪽으로 넘어갈 때 좌우 반전)
+
+    [Title("연출")]
+    [SerializeField] float charsPerSecond = 30f;
+    [SerializeField] float gap = 10f;                   // 카드 윗변과 꼬리 끝 사이 간격
+
+    bool tapped;
+    float basePivotX;      // 평소 Pivot X (꼬리 끝 위치)
+    Vector2 tailBasePos;   // 평소 꼬리 위치
+
+    void Awake()
+    {
+        blocker.onClick.AddListener(() => tapped = true);
+        basePivotX = bubble.pivot.x;
+        tailBasePos = tail.anchoredPosition;
+
+        gameObject.SetActive(false);
+    }
+
+    public IEnumerator Say(RectTransform speaker, IList<string> lines)
+    {
+        if (lines == null || lines.Count == 0) yield break;
+
+        gameObject.SetActive(true);
+        transform.SetAsLastSibling();
+
+        bubble.DOKill();
+        for (int i = 0; i < lines.Count; i++)
+        {
+            string line = lines[i];
+            text.text = line;
+            text.maxVisibleCharacters = 0;
+
+            // 대사 길이에 맞춰 크기가 바뀌니 대사마다 위치를 다시 잡는다
+            bubble.localScale = Vector3.one;
+            PlaceAbove(speaker);
+            if (i == 0)   // 첫 대사: 톡 하고 나타남
+            {
+                bubble.localScale = Vector3.zero;
+                yield return bubble.DOScale(1f, 0.15f).SetEase(Ease.OutBack).SetLink(gameObject).WaitForCompletion();
+            }
+
+            text.ForceMeshUpdate();
+            int total = text.textInfo.characterCount;
+            text.maxVisibleCharacters = 0;
+
+            // 한 글자씩
+            tapped = false;
+            float shown = 0f;
+            while (text.maxVisibleCharacters < total)
+            {
+                if (tapped) break;   // 탭하면 바로 전부 보여 줌
+                shown += Time.deltaTime * charsPerSecond;
+                text.maxVisibleCharacters = Mathf.Min(total, (int)shown);
+                yield return null;
+            }
+            text.maxVisibleCharacters = total;
+
+            // 다음 대사로 넘어가려면 탭
+            tapped = false;
+            yield return new WaitUntil(() => tapped);
+        }
+
+        yield return bubble.DOScale(0f, 0.1f).SetEase(Ease.InBack).SetLink(gameObject).WaitForCompletion();
+        gameObject.SetActive(false);
+    }
+
+    // 말하는 카드의 윗변 가운데에 꼬리 끝을 맞춘다
+    // 오른쪽으로 넘어가면 좌우를 뒤집어 왼쪽으로 펼치고, 그래도 넘어가면 안쪽으로 밀어 넣는다
+    void PlaceAbove(RectTransform speaker)
+    {
+        Rect r = speaker.rect;
+        Vector3 top = speaker.TransformPoint(new Vector3(r.center.x, r.yMax, 0f));
+
+        SetFlip(false);
+        MoveTo(top);
+        if (Overflow().x < 0f)   // 오른쪽으로 넘어감 → 뒤집어서 다시
+        {
+            SetFlip(true);
+            MoveTo(top);
+        }
+
+        bubble.position += area.TransformVector(Overflow());   // 그래도 넘어가면 밀어 넣기 (위, 왼쪽 등)
+    }
+
+    void MoveTo(Vector3 top)
+    {
+        bubble.position = top;
+        bubble.anchoredPosition += new Vector2(0f, gap);
+        LayoutRebuilder.ForceRebuildLayoutImmediate(bubble);   // 대사 길이에 맞춰 크기가 정해진 뒤 계산
+    }
+
+    // 말풍선이 area 밖으로 벗어난 만큼 되돌릴 거리 (안 벗어나면 0)
+    Vector2 Overflow()
+    {
+        Vector3[] c = new Vector3[4];
+        bubble.GetWorldCorners(c);
+        Vector3 min = area.InverseTransformPoint(c[0]), max = area.InverseTransformPoint(c[2]);
+        Rect a = area.rect;
+
+        Vector2 push = Vector2.zero;
+        if (min.x < a.xMin) push.x = a.xMin - min.x;
+        if (max.x > a.xMax) push.x = a.xMax - max.x;   // 오른쪽으로 넘어가면 음수
+        if (max.y > a.yMax) push.y = a.yMax - max.y;
+        return push;
+    }
+
+    // 좌우 반전: Pivot(꼬리 끝)과 꼬리 위치·방향을 거울처럼 뒤집는다
+    void SetFlip(bool flip)
+    {
+        bubble.pivot = new Vector2(flip ? 1f - basePivotX : basePivotX, bubble.pivot.y);
+
+        tail.anchorMin = tail.anchorMax = new Vector2(flip ? 1f : 0f, 0f);   // 왼쪽 아래 ↔ 오른쪽 아래
+        tail.anchoredPosition = new Vector2(flip ? -tailBasePos.x : tailBasePos.x, tailBasePos.y);
+        tail.localScale = new Vector3(flip ? -1f : 1f, 1f, 1f);              // 그림 좌우 반전
+    }
+}

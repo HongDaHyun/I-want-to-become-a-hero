@@ -614,8 +614,11 @@ MonoBehaviour:
   mainValueTxt: {fileID: 825350708722426296}
   subValueTxt: {fileID: 5358293712960950225}
   hpIcon: {fileID: 4126007636788735617}
+  hitMotion: 0
+  hitTint: 1
+  hitShake: 1
   hitColor: {r: 0.965, g: 0.506, b: 0.506, a: 1}
-  trapName: "\uD568\uC815"
+  trapName: "\uC2DC\uD55C \uD3ED\uD0C4"
   dmgRange: {x: 2, y: 4}
   countRange: {x: 4, y: 5}
   fuseSprites:
@@ -624,6 +627,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 7d0732aae05b18d4d9e18a3b4cdc1203, type: 3}
   - {fileID: 21300000, guid: dcb80643adcf4b94dbbe95bb3aaa06ed, type: 3}
   - {fileID: 21300000, guid: a921aa124883db64fa226f16bfdb7035, type: 3}
+  playerOnly: 0
 --- !u!1 &7030063200873733837
 GameObject:
   m_ObjectHideFlags: 0

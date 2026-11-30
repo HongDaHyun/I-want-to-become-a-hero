@@ -614,6 +614,9 @@ MonoBehaviour:
   mainValueTxt: {fileID: 825350708722426296}
   subValueTxt: {fileID: 5358293712960950225}
   hpIcon: {fileID: 2046614472537493491}
+  hitMotion: 0
+  hitTint: 1
+  hitShake: 1
   hitColor: {r: 0.965, g: 0.506, b: 0.506, a: 1}
   kinds:
   - name: "\uD68C\uBCF5 \uD3EC\uC158"

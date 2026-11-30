@@ -9,7 +9,7 @@ public class Card_Monster : Card
 
     // 이번 상호작용으로 몬스터가 처치됐는지 → 처치됐을 때만 플레이어가 이 칸으로 이동한다
     bool defeated;
-    public override bool AdvanceAfterInteract => defeated;
+    public override bool AdvanceAfterInteract => false;   // 처치해도 플레이어는 이동하지 않음 (자리에 코인 카드가 생김)
 
     // 처치 시 경험치 (= 젬 개수) = 최대 체력 ÷ 2 (정수 나눗셈이라 자동 내림, 최소 1개)
     public int Exp => Mathf.Max(1, MaxHp / 2);
@@ -31,6 +31,8 @@ public class Card_Monster : Card
             yield return FightWithWeapon(player, board);
         else
             yield return FightBareHanded(player, board);
+
+        if (defeated) yield return board.ReplaceCard(this);   // 추가: 처치 → 이 자리에 코인 카드
     }
 
     // 무기가 있을 때: 플레이어가 공격해서 몬스터 체력을 깎고, 무기 내구도가 1 줄어든다

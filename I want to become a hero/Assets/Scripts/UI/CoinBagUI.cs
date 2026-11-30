@@ -1,0 +1,134 @@
+using DG.Tweening;
+using Redcode.Pools;
+using Sirenix.OdinInspector;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+// 코인 가방 UI (양손 사이): 오른쪽 위 코인 아이콘에 보유 코인 수를 표시
+// 코인 카드를 먹으면 코인 조각들이 튀어나와 가방으로 빨려 들어간다
+//   첫 조각이 날아오기 시작하면 가방이 열리고, 마지막 조각이 들어가면 닫힌다
+// 코인 조각은 경험치 젬(ExpGem) 스크립트를 그대로 쓰는 CoinGem 프리팹
+public class CoinBagUI : MonoBehaviour
+{
+    [Title("가방")]
+    [SerializeField, Required] Image bagImg;
+    [SerializeField, Required] Sprite closedSprite;
+    [SerializeField, Required] Sprite openSprite;
+    [SerializeField, Required] RectTransform mouth;      // 코인이 들어가는 입구 (가방 위쪽 가운데)
+
+    [Title("보유 코인 표시")]
+    [SerializeField, Required] RectTransform coinIcon;   // 오른쪽 위 코인 아이콘
+    [SerializeField, Required] TMP_Text amountTxt;       // 코인 아이콘 안(또는 옆)의 숫자
+    [SerializeField] float countDuration = 0.25f;        // 숫자가 굴러 올라가는 시간
+
+    [Title("코인 조각")]
+    [SerializeField, Required] RectTransform fxLayer;    // 조각이 날아다닐 부모 (최상위 Canvas)
+    [SerializeField] string piecePool = "CoinGem";
+    [SerializeField] string redPiecePool = "RedCoinGem";   // 빨간 코인을 먹었을 때 날아가는 조각
+    [SerializeField] int maxPieces = 8;                  // 코인이 많아도 조각은 최대 이만큼 (양은 나눠 담음)
+    [SerializeField] float pieceInterval = 0.06f;        // 조각이 하나씩 도착하는 간격
+    [SerializeField] float flyDuration = 0.4f;           // 가방까지 날아가는 시간
+    [SerializeField] float closeDelay = 0.15f;           // 마지막 조각이 들어가고 닫히기까지
+
+    int shown;          // 화면에 보이는 숫자
+    int flying;         // 아직 날아오는 중인 조각 수
+    Tween closeTween;
+    GameManager gm;
+
+    void Start()
+    {
+        gm = GameManager.Instance;
+        gm.CoinChanged += OnCoinChanged;
+        shown = gm.coin;
+        amountTxt.text = shown.ToString();
+        bagImg.sprite = closedSprite;
+    }
+
+    void OnDestroy()
+    {
+        if (gm != null) gm.CoinChanged -= OnCoinChanged;
+    }
+
+    // worldFrom에서 amount만큼의 코인이 조각으로 흩어져 나와 가방으로 들어간다 (도착할 때 코인 획득)
+    public void PlayCoins(Vector3 worldFrom, int amount, float spread, bool red = false)
+    {
+        if (amount <= 0) return;
+
+        int perPiece = red ? 2 : 1;   // 빨간 코인은 조각 하나에 2씩 → 조각 수 절반
+        int count = Mathf.Clamp(Mathf.CeilToInt((float)amount / perPiece), 1, maxPieces);
+        int share = amount / count;
+        int rest = amount - share * count;   // 나머지는 앞 조각부터 1씩 더 담음
+
+        Vector2 from = (Vector2)fxLayer.InverseTransformPoint(worldFrom) - fxLayer.rect.center;
+        Open();
+
+        for (int i = 0; i < count; i++)
+        {
+            int value = share + (i < rest ? 1 : 0);
+            Gem piece = PoolManager.Instance.GetFromPool<Gem>(red ? redPiecePool : piecePool);
+            piece.transform.SetParent(fxLayer, false);
+
+            Vector2 scatter = from + Random.insideUnitCircle * spread;
+            flying++;
+            piece.Play(from, scatter, mouth, 0.1f + i * pieceInterval, flyDuration, () => OnPieceArrive(value));
+        }
+    }
+
+    // 조각 하나가 가방에 들어감: 코인 획득, 가방이 살짝 통통
+    void OnPieceArrive(int value)
+    {
+        gm.AddCoin(value);
+
+        RectTransform bag = bagImg.rectTransform;
+        bag.DOKill(true);
+        bag.localScale = Vector3.one;
+        bag.DOPunchScale(new Vector3(0.08f, -0.06f, 0f), 0.15f, 4, 0.5f).SetLink(gameObject);
+
+        flying--;
+        if (flying <= 0)
+        {
+            flying = 0;
+            closeTween?.Kill();
+            closeTween = DOVirtual.DelayedCall(closeDelay, Close).SetLink(gameObject);
+        }
+    }
+
+    void Open()
+    {
+        closeTween?.Kill();   // 닫히려던 중에 또 들어오면 계속 열어 둠
+        if (bagImg.sprite == openSprite) return;
+
+        bagImg.sprite = openSprite;
+        RectTransform bag = bagImg.rectTransform;
+        bag.DOKill(true);
+        bag.localScale = Vector3.one;
+        bag.DOPunchScale(new Vector3(0.1f, 0.15f, 0f), 0.2f, 5, 0.5f).SetLink(gameObject);
+    }
+
+    void Close()
+    {
+        bagImg.sprite = closedSprite;
+        RectTransform bag = bagImg.rectTransform;
+        bag.DOKill(true);
+        bag.localScale = Vector3.one;
+        bag.DOPunchScale(new Vector3(0.12f, -0.12f, 0f), 0.25f, 5, 0.5f).SetLink(gameObject);   // 꾹 닫히는 느낌
+    }
+
+    // 보유 코인이 바뀌면 숫자가 굴러 올라가고 아이콘이 통통
+    void OnCoinChanged()
+    {
+        DOTween.Kill(this);
+        DOTween.To(() => shown, v => { shown = v; amountTxt.text = v.ToString(); }, gm.coin, countDuration)
+               .SetTarget(this).SetLink(gameObject);
+
+        coinIcon.DOKill(true);
+        coinIcon.localScale = Vector3.one;
+        coinIcon.DOPunchScale(Vector3.one * 0.25f, 0.18f, 4, 0.5f).SetLink(gameObject);
+    }
+
+#if UNITY_EDITOR
+    [Button("테스트: 코인 30"), EnableIf("@UnityEngine.Application.isPlaying")]
+    void TestCoins() => PlayCoins(fxLayer.position, 30, 150f);
+#endif
+}

@@ -14,6 +14,7 @@ public class LayoutManager : MonoBehaviour
     [SerializeField, Required] RectTransform board;      // 판 영역 (Anchor 전체 stretch)
     [SerializeField, Required] HandUI[] hands;           // 왼손, 오른손
     [SerializeField, Required] RectTransform xpBar;      // Pivot (0.5, 1)
+    [SerializeField, Required] RectTransform coinBag;              // 코인 가방 (손과 같은 배율로 크기 조절)
 
     [Title("화면 비율 (세로 ÷ 가로)")]
     [SerializeField] float shortAspect = 16f / 9f;       // 1080x1920 같은 짧은 화면
@@ -81,6 +82,7 @@ public class LayoutManager : MonoBehaviour
             h.SetScale(handScale);
             handH = Mathf.Max(handH, h.Height);
         }
+        if (coinBag != null) coinBag.localScale = new Vector3(handScale, handScale, 1f);
 
         // 판 영역: 위 여백 + 아래는 손 높이와 경험치 바 공간만큼 비운다
         // (판 영역이 바뀌면 CardManager가 카드를 다시 배치하고 BoardLaidOut으로 알려 준다)

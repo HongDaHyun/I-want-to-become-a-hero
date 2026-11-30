@@ -14,15 +14,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CardSpawnTable
   entries:
   - type: 1
-    targetCount: 3
+    targetCount: 5
   - type: 2
     targetCount: 3
   - type: 3
     targetCount: 0
   - type: 4
-    targetCount: 1
+    targetCount: 2
   - type: 5
-    targetCount: 1
+    targetCount: 3
   - type: 6
     targetCount: 1
+  - type: 7
+    targetCount: 0
+  - type: 8
+    targetCount: 0
   strength: 0.8

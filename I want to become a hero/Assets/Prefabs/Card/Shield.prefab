@@ -522,6 +522,9 @@ MonoBehaviour:
   mainValueTxt: {fileID: 825350708722426296}
   subValueTxt: {fileID: 0}
   hpIcon: {fileID: 4126007636788735617}
+  hitMotion: 0
+  hitTint: 1
+  hitShake: 1
   hitColor: {r: 0.965, g: 0.506, b: 0.506, a: 1}
   defNormal: {fileID: 21300000, guid: ddf781f9028f6d141b85e2dfcfb29f8e, type: 3}
   defCracked: {fileID: 21300000, guid: f8f545e2712440d4a9c181fbf10141b1, type: 3}

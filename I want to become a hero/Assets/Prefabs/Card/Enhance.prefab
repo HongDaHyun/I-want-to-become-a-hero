@@ -614,6 +614,9 @@ MonoBehaviour:
   mainValueTxt: {fileID: 825350708722426296}
   subValueTxt: {fileID: 5358293712960950225}
   hpIcon: {fileID: 4126007636788735617}
+  hitMotion: 0
+  hitTint: 1
+  hitShake: 1
   hitColor: {r: 0.965, g: 0.506, b: 0.506, a: 1}
   baseChance: 0.6
   levelRange: {x: 1, y: 3}

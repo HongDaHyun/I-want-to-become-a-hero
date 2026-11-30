@@ -9,7 +9,7 @@ using Redcode.Pools;
 using UnityEngine.UI;
 using System.Collections;
 
-public enum CardType { Player, Monster, Trap, Npc, Item, Equipment, Chest }
+public enum CardType { Player, Monster, Trap, Npc, Item, Equipment, Chest, Coin, Boss }
 
 public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
 {

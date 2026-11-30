@@ -8,7 +8,7 @@ using UnityEngine.UI;
 // 경험치 젬 (풀링): 몬스터 자리에서 통통 튀며 흩어졌다가, 레벨 별로 빨려 들어간다
 // 구조: ExpGem(루트 = 바닥 위치) ─ Shadow(바닥 그림자) / Gem(구체, 점프하는 부분)
 // 사용: XPBar.PlayGems()가 풀에서 꺼내 Play()를 호출
-public class ExpGem : MonoBehaviour, IPoolObject
+public class Gem : MonoBehaviour, IPoolObject
 {
     [Title("구성")]
     [SerializeField, Required] RectTransform gem;      // 구체 (튀어 오르는 부분)
@@ -84,7 +84,7 @@ public class ExpGem : MonoBehaviour, IPoolObject
         seq.OnComplete(() =>
         {
             onArrive?.Invoke();
-            PoolManager.Instance.TakeToPool<ExpGem>(name, this);
+            PoolManager.Instance.TakeToPool<Gem>(name, this);
         });
     }
 }

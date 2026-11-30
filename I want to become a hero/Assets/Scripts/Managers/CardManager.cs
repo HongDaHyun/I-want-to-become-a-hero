@@ -13,6 +13,7 @@ public class CardManager : Singleton<CardManager>
     [SerializeField] HandUI shieldHandUI;   // 오른손 (방패)
     [SerializeField] XPBar xpBar;
     [SerializeField] BuffUI buffUI;
+    [SerializeField] CoinBagUI coinBag;
 
     [Title("레이아웃")]
     [SerializeField, Required] RectTransform boardArea;
@@ -36,6 +37,19 @@ public class CardManager : Singleton<CardManager>
     [SerializeField] float arrowDuration = 0.15f;   // 화살이 옆 칸까지 날아가는 시간
     [SerializeField] float arrowSize = 0.45f;       // 화살 크기 (카드 폭 대비)
     [SerializeField] float muzzleRatio = 0.25f;     // 카드 중심에서 발사구까지 거리 (카드 크기 대비)
+
+    [Title("NPC / 보스")]
+    [SerializeField] SpeechBubble speechBubble;
+    [SerializeField] int[] examinerLevels = { 5, 10, 15 };      // 이 레벨들에 도달할 때마다 인사 담당 등장
+    [SerializeField] Color invincibleColor = new Color32(0x9B, 0xAB, 0xB2, 0xFF);   // '무적' 팝업 (회색)
+    int examinerCount;      // 지금까지 등장한 횟수 (다음 등장 레벨 = examinerLevels[examinerCount])
+
+    [Title("코인")]
+    [SerializeField] int monsterCoinMul = 5;                               // 몬스터 코인 = 최대 체력 × 이 값
+    [SerializeField, Range(0f, 1f)] float chestCoinChance = 0.5f;          // 상자에서 코인이 나올 확률
+    [SerializeField] Vector2Int chestCoinRange = new Vector2Int(20, 60);   // 상자 코인 양 (둘 다 포함)
+    [SerializeField] Color coinColor = new Color32(0xF9, 0xC2, 0x2B, 0xFF);   // 코인 획득 팝업 (금색)
+    readonly HashSet<Card_Coin> upgradeSet = new HashSet<Card_Coin>();
 
     [Title("카드 생성")]
     [SerializeField] CardSpawnTable spawnTable;
@@ -116,6 +130,14 @@ public class CardManager : Singleton<CardManager>
     // exclude: 이번엔 뽑지 않을 종류 (상자 자리에 상자가 또 나오지 않게)
     Card SpawnRandom(int idx, CardType? exclude = null)
     {
+        // 다음 등장 레벨에 도달하면 다음 빈 칸은 무조건 인사 담당
+        if (built && examinerCount < examinerLevels.Length
+                  && GameManager.Instance.lv >= examinerLevels[examinerCount])
+        {
+            examinerCount++;
+            return SpawnExaminer(idx, Card_Examiner.Phase.Intro);
+        }
+
         CardType type = spawnTable != null ? PickType(idx) : CardType.Monster;
         for (int i = 0; i < 10 && type == exclude; i++)   // 제외 종류면 다시 뽑기
             type = PickType(idx);
@@ -263,6 +285,50 @@ public class CardManager : Singleton<CardManager>
         return trap;
     }
 
+    Card_Coin SpawnCoin(int idx, int amount)
+    {
+        Card_Coin coin = Spawn<Card_Coin>("Coin", idx);
+        coin.Setup(idx, amount);
+        return coin;
+    }
+
+    Card_Examiner SpawnExaminer(int idx, Card_Examiner.Phase phase)
+    {
+        Card_Examiner npc = Spawn<Card_Examiner>("Examiner", idx);
+        npc.Setup(idx, phase);
+        return npc;
+    }
+
+    public Card SpawnBoss(int idx)
+    {
+        Card_Boss_Golem boss = Spawn<Card_Boss_Golem>("Boss_Golem", idx);
+        boss.Setup(idx);
+        return boss;
+    }
+
+    public Card SpawnQuestion(int idx)
+    {
+        Card_Trap_Timer q = Spawn<Card_Trap_Timer>("Question", idx);
+        q.Setup(idx, true);   // 생긴 턴에는 카운트가 줄지 않음
+        return q;
+    }
+
+    // 카드가 사라진 자리에 무엇을 놓을지: 몬스터 → 코인 / 상자 → 확률로 코인 / 그 외 → 무작위 (같은 종류 제외)
+    Card SpawnAfter(Card old, int idx)
+    {
+        switch (old)
+        {
+            case Card_Boss _:
+                return SpawnExaminer(idx, Card_Examiner.Phase.Result);   // 보스를 쓰러뜨리면 인사 담당이 결과를 알려 줌
+            case Card_Monster m:
+                return SpawnCoin(idx, m.MaxHp * monsterCoinMul);
+            case Card_Chest _ when Random.value < chestCoinChance:
+                return SpawnCoin(idx, Random.Range(chestCoinRange.x, chestCoinRange.y + 1));
+            default:
+                return SpawnRandom(idx, old.Type);
+        }
+    }
+
     // 풀에서 카드를 꺼내 idx번 칸에 놓는다
     T Spawn<T>(string poolName, int idx) where T : Card
     {
@@ -320,6 +386,27 @@ public class CardManager : Singleton<CardManager>
     public void PlayEnhanceFx(Card target, bool success)
     {
         ShowPopup(success ? "강화!" : "파괴!", success ? enhanceColor : damageColor, target.Index);
+    }
+
+    public void PlayCoinFx(Card target, int amount)
+    {
+        ShowPopup($"+{amount}", coinColor, target.Index);
+    }
+
+    // 코인 조각이 카드 자리에서 흩어져 나와 가방으로 들어간다 (가방이 없으면 바로 획득)
+    public void PlayCoinPieces(Card from, int amount)
+    {
+        if (coinBag == null) { GameManager.Instance.AddCoin(amount); return; }
+
+        bool red = from is Card_Coin coin && coin.IsRed;   // 빨간 코인이면 빨간 조각
+        coinBag.PlayCoins(from.transform.position, amount, cardSize.x * 0.45f, red);
+    }
+
+    // 카드 위 말풍선으로 대사 (말풍선이 없으면 건너뜀)
+    public IEnumerator Say(Card speaker, IList<string> lines)
+    {
+        if (speechBubble == null || lines == null || lines.Count == 0) yield break;
+        yield return speechBubble.Say((RectTransform)speaker.transform, lines);
     }
 
     // 몬스터 처치: 카드 자리에서 경험치 젬이 흩어져 나와 레벨 별로 빨려 들어간다
@@ -406,7 +493,7 @@ public class CardManager : Singleton<CardManager>
 
         /// 플레이어는 항상 가려는 방향을 보고, 대상은 FacesPlayer가 true값이면 플레이어를 마주본다 (좌우에 있을 때만)
         int dx = target.Index % width - playerIdx % width;   // 플레이어 → 대상
-        if (dx != 0 && target.TurnsPlayer)
+        if (dx != 0)   // 좌우에 있는 카드면 어떤 카드든 플레이어가 그쪽을 본다
         {
             bool playerRight = dx > 0;
 
@@ -453,11 +540,53 @@ public class CardManager : Singleton<CardManager>
         turnCards.Clear();
         foreach (Card c in cards) if (c != null) turnCards.Add(c);   // 도중에 배열이 바뀌어도 안전하게 복사
 
-        int running = turnCards.Count;
+        // 1) 일반 카드 동시에 (트랩 카운트, 회전, 폭발)
+        int running = 0;
         foreach (Card c in turnCards)
+        {
+            if (c is Card_Boss) continue;
+            running++;
             StartCoroutine(RunThen(c.OnTurnEnd(this), () => running--));
-
+        }
         yield return new WaitUntil(() => running == 0);
+
+        // 2) 보스는 그다음에 (스킬이 다른 카드 처리와 겹치지 않게). 이미 쓰러졌으면 건너뜀
+        foreach (Card c in turnCards)
+            if (c is Card_Boss boss && cards[boss.Index] == boss)
+                yield return boss.OnTurnEnd(this);
+
+        yield return CheckCoinLines();   // 가로·세로 한 줄이 모두 노란 코인이면 빨간 코인으로
+    }
+
+    bool IsYellowCoin(int i) => cards[i] is Card_Coin c && !c.IsRed;
+
+    // 가로 한 줄 또는 세로 한 줄이 모두 노란 코인이면 그 줄의 코인을 빨간 코인으로 (양 두 배)
+    IEnumerator CheckCoinLines()
+    {
+        upgradeSet.Clear();
+
+        for (int y = 0; y < height; y++)   // 가로 줄
+        {
+            bool all = true;
+            for (int x = 0; x < width && all; x++) all = IsYellowCoin(y * width + x);
+            if (all) for (int x = 0; x < width; x++) upgradeSet.Add((Card_Coin)cards[y * width + x]);
+        }
+
+        for (int x = 0; x < width; x++)    // 세로 줄
+        {
+            bool all = true;
+            for (int y = 0; y < height && all; y++) all = IsYellowCoin(y * width + x);
+            if (all) for (int y = 0; y < height; y++) upgradeSet.Add((Card_Coin)cards[y * width + x]);
+        }
+
+        if (upgradeSet.Count == 0) yield break;
+
+        foreach (Card_Coin c in upgradeSet)
+        {
+            PlayPop(1, c.Index, 1.1f);   // 팝 이펙트와 함께
+            c.UpgradeToRed();
+        }
+        yield return new WaitForSeconds(0.35f);
     }
 
     // idx 칸에서 (dx, dy)만큼 떨어진 칸의 카드 (보드 밖이면 null). dy는 +1이 아래쪽
@@ -479,6 +608,15 @@ public class CardManager : Singleton<CardManager>
             return false;
         }
 
+        // 무적 NPC: 피격 연출만 나오고 체력은 그대로
+        if (target is Card_Npc npc && npc.Invincible)
+        {
+            PlayPop(2, npc.Index, 0.7f, new Vector2(0f, cardSize.y * 0.08f));
+            ShowPopup("무적", invincibleColor, npc.Index);
+            npc.PlayHit();
+            return false;
+        }
+
         if (!target.CanBeHit || target.HitValue <= 0) return false;   // 피격 불가 / 이미 부서지는 중
 
         bool destroyed = target.ReceiveHit(dmg);
@@ -490,10 +628,10 @@ public class CardManager : Singleton<CardManager>
     }
 
     // 여러 카드를 동시에 다른 카드로 바꾼다 (죽은 몬스터, 터진 트랩 등)
-    public IEnumerator RemoveCards(List<Card> list)
+    public IEnumerator RemoveCards(List<Card> list, System.Func<int, Card> spawn = null)
     {
         int running = list.Count;
-        foreach (Card c in list) StartCoroutine(RunThen(ReplaceCard(c), () => running--));
+        foreach (Card c in list) StartCoroutine(RunThen(ReplaceCard(c, spawn), () => running--));
         yield return new WaitUntil(() => running == 0);
     }
 
@@ -532,7 +670,8 @@ public class CardManager : Singleton<CardManager>
     }
 
     // 카드를 그 자리에서 다른 카드로 바꾼다 (상자 열기 등). 플레이어는 이동하지 않음
-    public IEnumerator ReplaceCard(Card old)
+    // spawn: 그 자리에 놓을 카드를 직접 정할 때 (비우면 SpawnAfter 규칙)
+    public IEnumerator ReplaceCard(Card old, System.Func<int, Card> spawn = null)
     {
         int idx = old.Index;
 
@@ -543,7 +682,7 @@ public class CardManager : Singleton<CardManager>
         seq.InsertCallback(0.06f, () => PlayPop(1, idx, 1.3f));                   // 동시에 더 큰 팝 이펙트
         seq.InsertCallback(spawnDelay, () =>
         {
-            cards[idx] = SpawnRandom(idx, old.Type);              // 같은 자리에 새 카드 (같은 종류 제외)
+            cards[idx] = spawn != null ? spawn(idx) : SpawnAfter(old, idx);                    // 몬스터 → 코인, 상자 → 확률로 코인, 그 외 → 무작위
         });
         yield return seq.WaitForCompletion();
 
@@ -619,5 +758,32 @@ public class CardManager : Singleton<CardManager>
             pendingLayout = false;
             Layout();
         }
+    }
+
+    // ----------------- 테스트 -----------------
+
+    [Title("테스트")]
+    [SerializeField] int testDmg = 99;   // 테스트 피해량 (크게 두면 한 번에 전부 처치)
+
+    [Button("모든 몬스터에게 피해"), EnableIf("@UnityEngine.Application.isPlaying")]
+    void TestHitAllMonsters()
+    {
+        if (inputLocked) return;   // 연출 중에는 무시
+        StartCoroutine(TestHitAllMonstersRoutine());
+    }
+
+    IEnumerator TestHitAllMonstersRoutine()
+    {
+        inputLocked = true;
+
+        List<Card> dead = new List<Card>();
+        foreach (Card c in cards)
+            if (c is Card_Monster && HitCard(c, testDmg)) dead.Add(c);   // 플레이어와 다른 카드는 건드리지 않음
+
+        yield return new WaitForSeconds(0.35f);   // 피격 연출
+        yield return RemoveCards(dead);           // 죽은 몬스터 → 코인 카드
+        yield return CheckCoinLines();            // 줄이 모두 노란 코인이면 파란 코인으로
+
+        inputLocked = false;
     }
 }
