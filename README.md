@@ -64,7 +64,7 @@
 <details>
 <summary><b>Day 6</b> · 코인, NPC, 첫 보스</summary>
 
-▶ [Day 6 트레일러 영상 보기](I%20want%20to%20become%20a%20hero/Trailer/Day6.mp4)
+<img src="I%20want%20to%20become%20a%20hero/Trailer/Day6.gif" alt="Day 6 트레일러" width="320">
 
 - 🎨 **비주얼**: 코인·NPC·보스 카드, 노란·빨간 코인과 보따리, 코인 가방 UI, 말풍선, 인사 담당·면접관 골렘·질문 카드
 - ⚙️ **기능**: 몬스터 처치 시 코인 카드, 한 줄이 노란 코인이면 빨간 코인(×2), 코인 가방으로 날아가는 연출, 무적 NPC, 말풍선 대사, 인사 담당 → 면접관 골렘(쿨타임 스킬: 질문 카드) → 시험 결과
