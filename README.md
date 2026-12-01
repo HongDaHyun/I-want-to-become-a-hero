@@ -70,3 +70,18 @@
 - ⚙️ **기능**: 몬스터 처치 시 코인 카드, 한 줄이 노란 코인이면 빨간 코인(×2), 코인 가방으로 날아가는 연출, 무적 NPC, 말풍선 대사, 인사 담당 → 면접관 골렘(쿨타임 스킬: 질문 카드) → 시험 결과
 
 </details>
+
+<details>
+<summary><b>Day 7</b> · 승진 시험, 색 팔레트</summary>
+
+<table>
+  <tr>
+    <td><img src="I%20want%20to%20become%20a%20hero/Trailer/Day7.gif" alt="Day 7 트레일러" width="320"></td>
+    <td><img src="I%20want%20to%20become%20a%20hero/Trailer/Day7_1.gif" alt="Day 7 트레일러 2" width="320"></td>
+  </tr>
+</table>
+
+- 🎨 **비주얼**: 사원 스프라이트, 합격·불합격 도장 연출(줌인·쾅·화면 흔들림·연기), 경험치 바 승진 확률 탭
+- ⚙️ **기능**: 직급(인턴 → 사원)과 승진 확률, 합격 시 승진 + 체력 회복, 보스 처치 시 질문 카드 정리, 무기 피격 시 공격력 감소, 색 팔레트(`GameColors`) 통합
+
+</details>
