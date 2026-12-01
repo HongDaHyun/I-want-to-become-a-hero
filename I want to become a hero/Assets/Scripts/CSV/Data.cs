@@ -10,8 +10,6 @@ public struct PlayerData
 {
     public string job;
     public int hp;
-    public int dmg;
-    public int minLv;
     public Sprite sprite;
     public Sprite hurtSprite;
 }

@@ -18,15 +18,15 @@ public class BuffUI : MonoBehaviour
         public RectTransform icon;     // 아이콘 (통통 튀는 부분)
         public TMP_Text amountTxt;     // 아이콘 안 수치
         public Image[] dots;           // 아래 점들 (왼쪽부터 순서대로, 최대 횟수만큼)
-        public Color onColor = Color.white;   // 남은 횟수 점 색
+        [System.NonSerialized] public Color onColor;   // 남은 횟수 점 색 (Awake에서 GameColors로 정함)
 
         [NonSerialized] public int shown;     // 지금 표시 중인 남은 횟수 (0 = 숨김)
         [NonSerialized] public int total;     // 처음 얻었을 때 횟수 (점 개수)
     }
 
     [Title("상태")]
-    [SerializeField] Slot regen = new Slot { onColor = new Color(0.118f, 0.737f, 0.451f) };    // 재생, Res64 #1EBC73
-    [SerializeField] Slot poison = new Slot { onColor = new Color(0.565f, 0.369f, 0.663f) };   // 독, Res64 #905EA9
+    [SerializeField] Slot regen = new Slot();    // 재생 (초록)
+    [SerializeField] Slot poison = new Slot();   // 독 (보라)
 
     [Title("점")]
     [SerializeField] Color offColor = new Color(0.608f, 0.671f, 0.698f);   // 지난 횟수, Res64 #9BABB2
@@ -35,6 +35,9 @@ public class BuffUI : MonoBehaviour
 
     void Awake()
     {
+        regen.onColor = GameColors.I.green;
+        poison.onColor = GameColors.I.purple;
+
         // 판 위 카드 클릭을 막지 않게
         foreach (Graphic g in GetComponentsInChildren<Graphic>(true))
             g.raycastTarget = false;

@@ -27,11 +27,6 @@ public class CardManager : Singleton<CardManager>
     [SerializeField] float moveDuration = 0.2f;
     [SerializeField] float vanishDuration = 0.18f;
     [SerializeField] float spawnDelay = 0.3f;
-    [SerializeField] Color damageColor = new Color(0.910f, 0.231f, 0.231f);   // Res64 #E83B3B
-    [SerializeField] Color healColor = new Color(0.118f, 0.737f, 0.451f);     // Res64 #1EBC73 (회복)
-    [SerializeField] Color poisonColor = new Color(0.565f, 0.369f, 0.663f);   // Res64 #905EA9 (독)
-    [SerializeField] Color repairColor = new Color(0.969f, 0.588f, 0.090f);   // Res64 #F79617 (수리)
-    [SerializeField] Color enhanceColor = new Color32(0xF9, 0xC2, 0x2B, 0xFF);   // 강화 성공 (금색)
 
     [Title("화살")]
     [SerializeField] float arrowDuration = 0.15f;   // 화살이 옆 칸까지 날아가는 시간
@@ -40,15 +35,14 @@ public class CardManager : Singleton<CardManager>
 
     [Title("NPC / 보스")]
     [SerializeField] SpeechBubble speechBubble;
+    [SerializeField] PromotionCutscene promotionCutscene;
     [SerializeField] int[] examinerLevels = { 5, 10, 15 };      // 이 레벨들에 도달할 때마다 인사 담당 등장
-    [SerializeField] Color invincibleColor = new Color32(0x9B, 0xAB, 0xB2, 0xFF);   // '무적' 팝업 (회색)
     int examinerCount;      // 지금까지 등장한 횟수 (다음 등장 레벨 = examinerLevels[examinerCount])
 
     [Title("코인")]
     [SerializeField] int monsterCoinMul = 5;                               // 몬스터 코인 = 최대 체력 × 이 값
     [SerializeField, Range(0f, 1f)] float chestCoinChance = 0.5f;          // 상자에서 코인이 나올 확률
     [SerializeField] Vector2Int chestCoinRange = new Vector2Int(20, 60);   // 상자 코인 양 (둘 다 포함)
-    [SerializeField] Color coinColor = new Color32(0xF9, 0xC2, 0x2B, 0xFF);   // 코인 획득 팝업 (금색)
     readonly HashSet<Card_Coin> upgradeSet = new HashSet<Card_Coin>();
 
     [Title("카드 생성")]
@@ -179,14 +173,19 @@ public class CardManager : Singleton<CardManager>
         return spawnTable.Pick(typeCounts);
     }
 
+    // 플레이어: 지금 직급(GameManager.rank)에 해당하는 Player.txt 줄로 생성
     Card_Player SpawnPlayer(int idx)
     {
-        int level = GameManager.Instance.lv;
-
-        if (!cardDB.players.TryFindMax(p => p.minLv <= level, p => p.minLv, out PlayerData data))
+        PlayerData data;
+        if (cardDB.players.Count > 0)
         {
-            Debug.LogError($"[CardManager] 레벨 {level}에 맞는 플레이어 데이터가 없습니다.");
-            data = new PlayerData { job = "???", hp = 10, dmg = 2 };
+            int rank = Mathf.Clamp(GameManager.Instance.rank, 0, cardDB.players.Count - 1);
+            data = cardDB.players.rows[rank];
+        }
+        else
+        {
+            Debug.LogError("[CardManager] 플레이어 데이터가 비어 있습니다.");
+            data = new PlayerData { job = "???", hp = 10 };
         }
 
         Card_Player card = Spawn<Card_Player>("Player", idx);
@@ -364,33 +363,33 @@ public class CardManager : Singleton<CardManager>
     public void PlayHitFx(Card target, int dmg)
     {
         PlayPop(2, target.Index, 0.7f, new Vector2(0f, cardSize.y * 0.08f));   // 얼굴 쪽
-        ShowPopup($"-{dmg}", damageColor, target.Index);
+        ShowPopup($"-{dmg}", GameColors.I.red, target.Index);
     }
 
     public void PlayHealFx(Card target, int amount)
     {
-        if (amount > 0) ShowPopup($"+{amount}", healColor, target.Index);   // 체력이 가득이면 안 띄움
+        if (amount > 0) ShowPopup($"+{amount}", GameColors.I.green, target.Index);   // 체력이 가득이면 안 띄움
     }
 
     public void PlayPoisonFx(Card target, int amount)
     {
-        ShowPopup($"-{amount}", poisonColor, target.Index);
+        ShowPopup($"-{amount}", GameColors.I.purple, target.Index);
     }
 
     public void PlayRepairFx(Card target, int amount)
     {
-        if (amount > 0) ShowPopup($"+{amount}", repairColor, target.Index);
+        if (amount > 0) ShowPopup($"+{amount}", GameColors.I.skyBlue, target.Index);
     }
 
     // 강화 결과: 강화 카드 위치에 성공! / 실패! 팝업
     public void PlayEnhanceFx(Card target, bool success)
     {
-        ShowPopup(success ? "강화!" : "파괴!", success ? enhanceColor : damageColor, target.Index);
+        ShowPopup(success ? "강화!" : "파괴!", success ? GameColors.I.gold : GameColors.I.red, target.Index);
     }
 
     public void PlayCoinFx(Card target, int amount)
     {
-        ShowPopup($"+{amount}", coinColor, target.Index);
+        ShowPopup($"+{amount}", GameColors.I.gold, target.Index);
     }
 
     // 코인 조각이 카드 자리에서 흩어져 나와 가방으로 들어간다 (가방이 없으면 바로 획득)
@@ -407,6 +406,31 @@ public class CardManager : Singleton<CardManager>
     {
         if (speechBubble == null || lines == null || lines.Count == 0) yield break;
         yield return speechBubble.Say((RectTransform)speaker.transform, lines);
+    }
+
+    // 다음 직급이 있는지 (마지막 직급이면 더 승진할 수 없음)
+    public bool HasNextRank => GameManager.Instance.rank + 1 < cardDB.players.Count;
+
+    // 시험 결과 연출: 도장(합격/불합격). 합격이면 연기에 가려진 순간 다음 직급으로 바뀜
+    public IEnumerator PlayExamResult(bool pass)
+    {
+        PlayerData next = default;
+        if (pass)
+        {
+            GameManager.Instance.rank++;
+            next = cardDB.players.rows[GameManager.Instance.rank];
+        }
+
+        if (promotionCutscene != null)
+        {
+            yield return promotionCutscene.Play(player, pass, () => player.Promote(next));
+        }
+        else if (pass)   // 연출이 없으면 바로 변경
+        {
+            PlayPop(1, playerIdx, 1.3f);
+            player.Promote(next);
+            yield return new WaitForSeconds(0.4f);
+        }
     }
 
     // 몬스터 처치: 카드 자리에서 경험치 젬이 흩어져 나와 레벨 별로 빨려 들어간다
@@ -612,7 +636,7 @@ public class CardManager : Singleton<CardManager>
         if (target is Card_Npc npc && npc.Invincible)
         {
             PlayPop(2, npc.Index, 0.7f, new Vector2(0f, cardSize.y * 0.08f));
-            ShowPopup("무적", invincibleColor, npc.Index);
+            ShowPopup("무적", GameColors.I.gray, npc.Index);
             npc.PlayHit();
             return false;
         }
@@ -689,6 +713,21 @@ public class CardManager : Singleton<CardManager>
         // 사라진 카드는 풀에 반납
         old.Clicked -= OnCardClicked;
         PoolManager.Instance.TakeToPool<Card>(old.name, old);
+        // 보스가 쓰러지면 남은 질문 카드도 모두 다른 카드로
+        if (old is Card_Boss) yield return ClearQuestions();
+    }
+
+    readonly List<Card> questions = new List<Card>();
+
+    // 필드에 남은 질문 카드(플레이어만 공격하는 시한폭탄)를 모두 무작위 카드로 바꾼다
+    IEnumerator ClearQuestions()
+    {
+        questions.Clear();
+        foreach (Card c in cards)
+            if (c is Card_Trap_Timer t && t.PlayerOnly) questions.Add(c);
+
+        if (questions.Count == 0) yield break;
+        yield return RemoveCards(questions);   // 동시에 펑 → 그 자리에 무작위 카드
     }
 
     // 터치한 카드를 제거하고, 플레이어와 그 뒤의 카드들이 한 칸씩 밀려 내려오고, 빈 끝 칸에 새 카드를 생성한다

@@ -1,2 +1,3 @@
-job,hp,dmg,minLv,sprite,hurtSprite
-인턴,6,0,0,intern,intern_hurt
+job,hp,sprite,hurtSprite
+인턴,6,intern,intern_hurt
+사원,8,staff,staff_hurt

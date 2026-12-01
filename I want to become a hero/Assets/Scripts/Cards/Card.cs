@@ -48,7 +48,6 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
     [SerializeField] bool hitMotion = true;      // 그림이 찌그러졌다 늘어나며 뒤로 밀리고 기울어짐
     [SerializeField] bool hitTint = true;        // 그림이 빨갛게 번쩍
     [SerializeField] bool hitShake = true;       // 카드 전체가 흔들림
-    [SerializeField] Color hitColor = new Color(0.965f, 0.506f, 0.506f);   // Res64 #F68181
 
     protected RectTransform portraitRect;
     // 카드 중심 → 그림 영역 중심까지의 거리 (카드 기준 좌표). 화살 발사 위치 등에 사용
@@ -262,7 +261,7 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
         // 0.00 ~ 0.05: 납작하게 눌림 + 빨개짐
         hitSeq.AppendInterval(0.05f);
         if (hitMotion) hitSeq.Join(portraitRect.DOScale(new Vector3(1.14f * f, 0.86f, 1f), 0.05f));
-        if (hitTint) hitSeq.Join(portrait.DOColor(hitColor, 0.05f));
+        if (hitTint) hitSeq.Join(portrait.DOColor(GameColors.I.pink, 0.05f));
 
         // 0.05 ~ 0.12: 반동으로 늘어나며 뒤로 밀리고 기울어짐
         hitSeq.AppendInterval(0.07f);

@@ -10,15 +10,13 @@ public class Card_Player : Card
 {
     public override CardType Type => CardType.Player;
 
-    // 무기 없이의 기본 공격력 (CSV의 dmg)
-    public int BaseDmg { get; private set; }
-
     // 착용 중인 무기
     public bool HasWeapon { get; private set; }
     public EquipmentData Weapon { get; private set; }
     public int WeaponDurability { get; private set; }
+    public int WeaponBaseDmg { get; private set; }   // 장착할 때의 무기 공격력 (카드에서 깎였을 수 있음)
     public int WeaponBonus { get; private set; }   // 강화로 오른 양 (공격력, 최대 내구도 공통)
-    public int WeaponDmg => HasWeapon ? Weapon.Dmg + WeaponBonus : 0;  // 강화 포함 무기 공격력
+    public int WeaponDmg => HasWeapon ? WeaponBaseDmg + WeaponBonus : 0;  // 장착 당시 공격력 + 강화
     public int WeaponMaxDurability => HasWeapon ? Weapon.Durability + WeaponBonus : 0;   // 강화 포함 최대 내구도
     public int ShieldBonus { get; private set; }                       // 강화로 오른 최대 방어도
     public int ShieldMax => HasShield ? Shield.Def + ShieldBonus : 0;  // 강화 포함 최대 방어도
@@ -43,8 +41,14 @@ public class Card_Player : Card
 
     public void Setup(int index, PlayerData data)
     {
-        Init(index, data.job, data.sprite, data.hurtSprite, hp: data.hp, dmg: data.dmg);
-        BaseDmg = data.dmg;
+        Init(index, data.job, data.sprite, data.hurtSprite, hp: data.hp);
+    }
+
+    // 승진: 직급 이름, 그림, 최대 체력을 새 직급으로 + 체력 최대 회복 (장비, 버프는 유지)
+    public void Promote(PlayerData data)
+    {
+        Init(Index, data.job, data.sprite, data.hurtSprite, hp: data.hp);   // Init이 체력을 최대치로 채움
+        RecalcDmg();             // Init이 공격력을 0으로 바꾸니 무기 공격력을 다시 반영
     }
 
     protected override void OnReset()
@@ -54,6 +58,7 @@ public class Card_Player : Card
         Weapon = default;
         WeaponDurability = 0;
         WeaponBonus = 0;
+        WeaponBaseDmg = 0;
         WeaponChanged = null;
         
         // 실드 장착 상태 초기화
@@ -75,13 +80,14 @@ public class Card_Player : Card
 
     // ----------------- 장비 -----------------
 
-    // 무기 착용: 무기가 없으면 착용, 있으면 교체
-    public void EquipWeapon(EquipmentData weapon, int durability)
+    // dmg: 카드에 남은 공격력 (피격으로 깎였을 수 있음)
+    public void EquipWeapon(EquipmentData weapon, int durability, int dmg)
     {
         bool swap = HasWeapon;
 
         Weapon = weapon;
         WeaponDurability = durability;
+        WeaponBaseDmg = dmg;
         WeaponBonus = 0;
         HasWeapon = true;
         RecalcDmg();
@@ -111,6 +117,7 @@ public class Card_Player : Card
         Weapon = default;
         WeaponDurability = 0;
         WeaponBonus = 0;
+        WeaponBaseDmg = 0;
         HasWeapon = false;
         RecalcDmg();
     }
@@ -118,9 +125,7 @@ public class Card_Player : Card
     // 공격력 = 기본 공격력 + 무기 공격력 (버프 등이 생기면 여기에 더한다)
     void RecalcDmg()
     {
-        int dmg = BaseDmg;
-        if (HasWeapon) dmg += WeaponDmg;
-        SetDmg(dmg);
+        SetDmg(HasWeapon ? WeaponDmg : 0);
     }
 
     // ----------------- 방패 -----------------

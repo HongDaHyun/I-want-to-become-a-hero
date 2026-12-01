@@ -598,7 +598,7 @@ MonoBehaviour:
   nameTxt: {fileID: 2489846744868601538}
   mainValueTxt: {fileID: 5358293712960950225}
   subValueTxt: {fileID: 825350708722426296}
-  hpIcon: {fileID: 2451276080686088177}
+  hpIcon: {fileID: 4126007636788735617}
   hitMotion: 0
   hitTint: 1
   hitShake: 1

@@ -11,8 +11,9 @@ public class Card_Examiner : Card_Npc
 
     [Title("대사")]
     [SerializeField, TextArea] string[] introLines = { "정규직 전환 시험을 진행하겠습니다.", "면접관님을 모셔 오겠습니다." };
-    [SerializeField, TextArea] string[] passLines = { "축하합니다. 합격입니다!" };
-    [SerializeField, TextArea] string[] failLines = { "아쉽지만... 이번엔 불합격입니다." };
+    [SerializeField, TextArea] string[] resultLines = { "수고하셨습니다.", "이제 시험 결과를 알려드리겠습니다." };   // 결과 발표 전 (합격/불합격 공통)
+    [SerializeField, TextArea] string[] passLines = { "승진 축하드립니다." };                                         // 도장 연출 뒤 (합격)
+    [SerializeField, TextArea] string[] failLines = { "아쉽지만... 이번엔 불합격입니다." };                           // 도장 연출 뒤 (불합격)
 
     public Phase CurrentPhase { get; private set; }
 
@@ -36,12 +37,14 @@ public class Card_Examiner : Card_Npc
         }
         else
         {
-            // TODO: 시험 결과 판정 (지금은 무작위)
-            bool pass = Random.value < 0.5f;
-            Debug.Log(pass ? "[정규직 전환 시험] 성공" : "[정규직 전환 시험] 실패");
+            // 승진 판정 (확률은 GameManager). 마지막 직급이면 불합격 처리
+            bool pass = board.HasNextRank && GameManager.Instance.RollPromotion();
+            Debug.Log($"[정규직 전환 시험] {(pass ? "성공" : "실패")} (확률 {GameManager.Instance.PromotionChance:P0})");
 
-            yield return board.Say(this, pass ? passLines : failLines);
-            yield return board.ReplaceCard(this);                    // 그 자리에 무작위 카드
+            yield return board.Say(this, resultLines);                // 1. 수고하셨습니다 → 결과 알려드리겠습니다
+            yield return board.PlayExamResult(pass);                  // 2~6. 줌인 → 도장 쾅 → (합격) 연기 펑 + 승진
+            yield return board.Say(this, pass ? passLines : failLines);   // 7. 축하 / 불합격 대사
+            yield return board.ReplaceCard(this);                     // 8. 인사 담당 사라짐
         }
     }
 }

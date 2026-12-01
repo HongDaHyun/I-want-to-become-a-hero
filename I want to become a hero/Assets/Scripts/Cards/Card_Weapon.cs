@@ -30,7 +30,7 @@ public class Card_Weapon : Card
     // 플레이어가 이 장비 카드와 부딪히면 바로 착용한다 (이미 무기가 있으면 교체)
     public override IEnumerator OnInteract(Card_Player player, CardManager board)
     {
-        player.EquipWeapon(Data, Durability);
+        player.EquipWeapon(Data, Durability, Dmg);   // 카드에 남은 내구도와 공격력으로 장착
         yield return player.PlayEquip().WaitForCompletion();
     }
 }

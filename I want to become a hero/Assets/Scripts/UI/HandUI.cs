@@ -34,10 +34,6 @@ public class HandUI : MonoBehaviour
     [SerializeField] float hideMargin = 40f;                               // 화면 밖으로 빠질 때 여유 거리 (해상도와 무관하게 자동 계산 + 이만큼 더)
     [SerializeField] float slideDuration = 0.25f;
     [SerializeField] float swingAngle = 14f;                               // 공격할 때 휘두르는 각도
-    [SerializeField] Color warnColor = new Color(0.910f, 0.231f, 0.231f);  // Res64 #E83B3B (값 1 경고)
-    [SerializeField] Color blockColor = new Color(0.302f, 0.608f, 0.902f);   // Res64 #4D9BE6 (방패가 막은 양)
-    [SerializeField] Color repairColor = new Color32(0xF7, 0x96, 0x17, 0xFF);   // 수리 팝업 색 (카드 수리 FX와 같은 주황)
-    [SerializeField] Color enhanceColor = new Color32(0xF9, 0xC2, 0x2B, 0xFF);   // 강화 성공 (금색)
     [SerializeField] float popupSize = 560f;   // 팝업 글자 크기 기준 (카드 높이와 비슷하게, 캔버스 단위)
 
     RectTransform rect;
@@ -150,7 +146,7 @@ public class HandUI : MonoBehaviour
     {
         // 방패: 막았거나 부서졌으면, 줄어든 방어도만큼 아이콘에서 파란 팝업
         if (!IsWeapon && (e == EquipmentEvent.Use || e == EquipmentEvent.Break) && lastValue > 0)
-            ShowPopup($"-{lastValue}", blockColor, mainIcon);
+            ShowPopup($"-{lastValue}", GameColors.I.blue, mainIcon);
 
         switch (e)
         {
@@ -162,7 +158,7 @@ public class HandUI : MonoBehaviour
                 int.TryParse(WarnText.text, out int before);   // 갱신 전 화면 숫자
                 Refresh();
                 int.TryParse(WarnText.text, out int after);    // 갱신 후 화면 숫자
-                if (after > before) ShowPopup($"+{after - before}", repairColor, WarnIcon.rectTransform);
+                if (after > before) ShowPopup($"+{after - before}", GameColors.I.skyBlue, WarnIcon.rectTransform);
                 PlayRepair();
                 break;
             case EquipmentEvent.Enhance:
@@ -172,8 +168,8 @@ public class HandUI : MonoBehaviour
                 int.TryParse(mainTxt.text, out int nextMain);
                 int.TryParse(WarnText.text, out int nextDur);
 
-                if (nextMain > prevMain) ShowPopup($"+{nextMain - prevMain}", enhanceColor, mainIcon);
-                if (IsWeapon && nextDur > prevDur) ShowPopup($"+{nextDur - prevDur}", enhanceColor, WarnIcon.rectTransform);
+                if (nextMain > prevMain) ShowPopup($"+{nextMain - prevMain}", GameColors.I.gold, mainIcon);
+                if (IsWeapon && nextDur > prevDur) ShowPopup($"+{nextDur - prevDur}", GameColors.I.gold, WarnIcon.rectTransform);
                 PlayEnhance();
                 break;
 
@@ -219,7 +215,7 @@ public class HandUI : MonoBehaviour
         WarnText.color = warnTxtColor;
         if (!on) return;
 
-        warnTween = WarnText.DOColor(warnColor, 0.45f)
+        warnTween = WarnText.DOColor(GameColors.I.red, 0.45f)
             .SetLoops(-1, LoopType.Yoyo)
             .SetEase(Ease.InOutSine)
             .SetLink(gameObject);

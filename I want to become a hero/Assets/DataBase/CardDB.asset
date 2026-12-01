@@ -18,10 +18,12 @@ MonoBehaviour:
     rows:
     - job: "\uC778\uD134"
       hp: 6
-      dmg: 0
-      minLv: 0
       sprite: {fileID: 21300000, guid: 89e2fc6cdebaab94aaa79da3d4e9bf43, type: 3}
       hurtSprite: {fileID: 21300000, guid: ab4a3e2e97db66846a05d388b02fc035, type: 3}
+    - job: "\uC0AC\uC6D0"
+      hp: 8
+      sprite: {fileID: 21300000, guid: 78e5d1df91deaca46b62874865971477, type: 3}
+      hurtSprite: {fileID: 21300000, guid: fd6e4f9ed27efca4bb0b25d854dc6a50, type: 3}
   monsters:
     csv: {fileID: 4900000, guid: 4831f77b42fef6341b659a00d9ad0bd7, type: 3}
     rows:
