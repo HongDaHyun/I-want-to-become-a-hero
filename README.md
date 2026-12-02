@@ -85,3 +85,18 @@
 - ⚙️ **기능**: 직급(인턴 → 사원)과 승진 확률, 합격 시 승진 + 체력 회복, 보스 처치 시 질문 카드 정리, 무기 피격 시 공격력 감소, 색 팔레트(`GameColors`) 통합
 
 </details>
+
+<details>
+<summary><b>Day 8</b> · 게임 오버, 선택지 NPC</summary>
+
+<table>
+  <tr>
+    <td><img src="I%20want%20to%20become%20a%20hero/Trailer/Day8.gif" alt="Day 8 트레일러" width="320"></td>
+    <td><img src="I%20want%20to%20become%20a%20hero/Trailer/Day8_1.gif" alt="Day 8 트레일러 2" width="320"></td>
+  </tr>
+</table>
+
+- 🎨 **비주얼**: 게임 오버 연출(줌인·흑백·퇴사 도장·퇴사 박스 들고 퇴장), 인사기록카드 패널, NPC 3종(탕비실 요정·청소부 슬라임·금꺼비 과장), O / X 선택 말풍선, 오버 체력(연두색 숫자)
+- ⚙️ **기능**: 한 판 기록 집계(근무 일수·처치 수·모은 코인·승진 횟수), 사망 원인별 퇴사 사유, 재입사, 선택지 NPC 공통 구조 — 수제 커피(회복·피해·오버 체력), 필드 카드 교체, 코인 투자(20% 확률로 두 배)
+
+</details>
