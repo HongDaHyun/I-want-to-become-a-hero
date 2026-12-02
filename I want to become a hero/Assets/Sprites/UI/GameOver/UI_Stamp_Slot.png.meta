@@ -1,0 +1,1029 @@
+fileFormatVersion: 2
+guid: ad044da52d49f5a4ab4dbba4c9adcf91
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -6581684664718091532
+    second: UI_Stamp_Slot_0
+  - first:
+      213: -7259363045690353006
+    second: UI_Stamp_Slot_1
+  - first:
+      213: -4541418782208469087
+    second: UI_Stamp_Slot_2
+  - first:
+      213: -7981112271439775253
+    second: UI_Stamp_Slot_3
+  - first:
+      213: -8793084115630638699
+    second: UI_Stamp_Slot_4
+  - first:
+      213: 185475865482924438
+    second: UI_Stamp_Slot_5
+  - first:
+      213: -1643394494539753760
+    second: UI_Stamp_Slot_6
+  - first:
+      213: -2925497480538482004
+    second: UI_Stamp_Slot_7
+  - first:
+      213: 2577940096903459794
+    second: UI_Stamp_Slot_8
+  - first:
+      213: 4813859251484431997
+    second: UI_Stamp_Slot_9
+  - first:
+      213: -7181556216984721104
+    second: UI_Stamp_Slot_10
+  - first:
+      213: 8840307171458493193
+    second: UI_Stamp_Slot_11
+  - first:
+      213: -6366652170739885941
+    second: UI_Stamp_Slot_12
+  - first:
+      213: -3738851961287594324
+    second: UI_Stamp_Slot_13
+  - first:
+      213: -210642872830150367
+    second: UI_Stamp_Slot_14
+  - first:
+      213: -6451391575783555298
+    second: UI_Stamp_Slot_15
+  - first:
+      213: -2873594324846435144
+    second: UI_Stamp_Slot_16
+  - first:
+      213: -706730424408047676
+    second: UI_Stamp_Slot_17
+  - first:
+      213: -5074921082214648841
+    second: UI_Stamp_Slot_18
+  - first:
+      213: 716756123441946112
+    second: UI_Stamp_Slot_19
+  - first:
+      213: -512176469400056465
+    second: UI_Stamp_Slot_20
+  - first:
+      213: 6980278569189606909
+    second: UI_Stamp_Slot_21
+  - first:
+      213: 6912493027425251076
+    second: UI_Stamp_Slot_22
+  - first:
+      213: -9060175452833889514
+    second: UI_Stamp_Slot_23
+  - first:
+      213: -7631722181174751444
+    second: UI_Stamp_Slot_24
+  - first:
+      213: 701594801324939328
+    second: UI_Stamp_Slot_25
+  - first:
+      213: -6401310328413555298
+    second: UI_Stamp_Slot_26
+  - first:
+      213: -509163844439843118
+    second: UI_Stamp_Slot_27
+  - first:
+      213: -423259071912079617
+    second: UI_Stamp_Slot_28
+  - first:
+      213: 6329349674746259004
+    second: UI_Stamp_Slot_29
+  - first:
+      213: 6255900772651986287
+    second: UI_Stamp_Slot_30
+  - first:
+      213: 1041509568963298891
+    second: UI_Stamp_Slot_31
+  - first:
+      213: 5175330251459675353
+    second: UI_Stamp_Slot_32
+  - first:
+      213: -2670502086476417592
+    second: UI_Stamp_Slot_33
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 512
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: UI_Stamp_Slot_0
+      rect:
+        serializedVersion: 2
+        x: 3
+        y: 224
+        width: 32
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4fa97df2ba829a4a0800000000000000
+      internalID: -6581684664718091532
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Stamp_Slot_1
+      rect:
+        serializedVersion: 2
+        x: 46
+        y: 242
+        width: 29
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 29a570e85cf814b90800000000000000
+      internalID: -7259363045690353006
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Stamp_Slot_2
+      rect:
+        serializedVersion: 2
+        x: 88
+        y: 242
+        width: 27
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1a75d26dda3a9f0c0800000000000000
+      internalID: -4541418782208469087
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Stamp_Slot_3
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 242
+        width: 27
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be93254cca46d3190800000000000000
+      internalID: -7981112271439775253
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Stamp_Slot_4
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 242
+        width: 28
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 599b4b7a590b8f580800000000000000
+      internalID: -8793084115630638699
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Stamp_Slot_5
+      rect:
+        serializedVersion: 2
+        x: 208
+        y: 242
+        width: 27
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 69194842151f29200800000000000000
+      internalID: 185475865482924438
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Stamp_Slot_6
+      rect:
+        serializedVersion: 2
+        x: 248
+        y: 242
+        width: 26
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e6102f0a6d7139e0800000000000000
+      internalID: -1643394494539753760
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Stamp_Slot_7
+      rect:
+        serializedVersion: 2
+        x: 286
+        y: 242
+        width: 27
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: caa14399a8b8667d0800000000000000
+      internalID: -2925497480538482004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Stamp_Slot_8
+      rect:
+        serializedVersion: 2
+        x: 327
+        y: 242
+        width: 28
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2d3ba201cdea6c320800000000000000
+      internalID: 2577940096903459794
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Stamp_Slot_9
+      rect:
+        serializedVersion: 2
+        x: 367
+        y: 242
+        width: 27
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d76157bfb734ec240800000000000000
+      internalID: 4813859251484431997
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Stamp_Slot_10
+      rect:
+        serializedVersion: 2
+        x: 406
+        y: 242
+        width: 29
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 039a0209bacf55c90800000000000000
+      internalID: -7181556216984721104
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Stamp_Slot_11
+      rect:
+        serializedVersion: 2
+        x: 446
+        y: 226
+        width: 32
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 90b2f14d8841faa70800000000000000
+      internalID: 8840307171458493193
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Stamp_Slot_12
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 186
+        width: 15
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b88549a259b15a7a0800000000000000
+      internalID: -6366652170739885941
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Stamp_Slot_13
+      rect:
+        serializedVersion: 2
+        x: 462
+        y: 186
+        width: 15
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cae2ea353fdec1cc0800000000000000
+      internalID: -3738851961287594324
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Stamp_Slot_14
+      rect:
+        serializedVersion: 2
+        x: 3
+        y: 145
+        width: 15
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 129bd765c65a31df0800000000000000
+      internalID: -210642872830150367
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Stamp_Slot_15
+      rect:
+        serializedVersion: 2
+        x: 462
+        y: 144
+        width: 15
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e1f3972fa8d0876a0800000000000000
+      internalID: -6451391575783555298
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Stamp_Slot_16
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 105
+        width: 15
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8b423febf21fe18d0800000000000000
+      internalID: -2873594324846435144
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Stamp_Slot_17
+      rect:
+        serializedVersion: 2
+        x: 462
+        y: 105
+        width: 15
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4cf72356c603136f0800000000000000
+      internalID: -706730424408047676
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Stamp_Slot_18
+      rect:
+        serializedVersion: 2
+        x: 3
+        y: 64
+        width: 15
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f3747fe9224299b0800000000000000
+      internalID: -5074921082214648841
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Stamp_Slot_19
+      rect:
+        serializedVersion: 2
+        x: 461
+        y: 67
+        width: 15
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 00ed75095ed62f900800000000000000
+      internalID: 716756123441946112
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Stamp_Slot_20
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 26
+        width: 15
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f6d8817f63264e8f0800000000000000
+      internalID: -512176469400056465
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Stamp_Slot_21
+      rect:
+        serializedVersion: 2
+        x: 461
+        y: 27
+        width: 15
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: df581d5206eeed060800000000000000
+      internalID: 6980278569189606909
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Stamp_Slot_22
+      rect:
+        serializedVersion: 2
+        x: 7
+        y: 3
+        width: 27
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 40feb04d8cb1eef50800000000000000
+      internalID: 6912493027425251076
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Stamp_Slot_23
+      rect:
+        serializedVersion: 2
+        x: 47
+        y: 3
+        width: 28
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6134f13bd6ac34280800000000000000
+      internalID: -9060175452833889514
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Stamp_Slot_24
+      rect:
+        serializedVersion: 2
+        x: 87
+        y: 2
+        width: 29
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c2f0c9e5c1da61690800000000000000
+      internalID: -7631722181174751444
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Stamp_Slot_25
+      rect:
+        serializedVersion: 2
+        x: 126
+        y: 2
+        width: 29
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 048db3d21c09cb900800000000000000
+      internalID: 701594801324939328
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Stamp_Slot_26
+      rect:
+        serializedVersion: 2
+        x: 167
+        y: 2
+        width: 29
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e95fed10c2af927a0800000000000000
+      internalID: -6401310328413555298
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Stamp_Slot_27
+      rect:
+        serializedVersion: 2
+        x: 207
+        y: 3
+        width: 28
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2ded0bf5e261fe8f0800000000000000
+      internalID: -509163844439843118
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Stamp_Slot_28
+      rect:
+        serializedVersion: 2
+        x: 247
+        y: 3
+        width: 29
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ffe08badd18402af0800000000000000
+      internalID: -423259071912079617
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Stamp_Slot_29
+      rect:
+        serializedVersion: 2
+        x: 286
+        y: 3
+        width: 29
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c362c7eaefd56d750800000000000000
+      internalID: 6329349674746259004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Stamp_Slot_30
+      rect:
+        serializedVersion: 2
+        x: 327
+        y: 2
+        width: 28
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f6d63088b9c61d650800000000000000
+      internalID: 6255900772651986287
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Stamp_Slot_31
+      rect:
+        serializedVersion: 2
+        x: 367
+        y: 3
+        width: 29
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b464a305f6f247e00800000000000000
+      internalID: 1041509568963298891
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Stamp_Slot_32
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 2
+        width: 26
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9d44691917772d740800000000000000
+      internalID: 5175330251459675353
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Stamp_Slot_33
+      rect:
+        serializedVersion: 2
+        x: 446
+        y: 3
+        width: 27
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8c532a3508870fad0800000000000000
+      internalID: -2670502086476417592
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      UI_Stamp_Slot_0: -6581684664718091532
+      UI_Stamp_Slot_1: -7259363045690353006
+      UI_Stamp_Slot_10: -7181556216984721104
+      UI_Stamp_Slot_11: 8840307171458493193
+      UI_Stamp_Slot_12: -6366652170739885941
+      UI_Stamp_Slot_13: -3738851961287594324
+      UI_Stamp_Slot_14: -210642872830150367
+      UI_Stamp_Slot_15: -6451391575783555298
+      UI_Stamp_Slot_16: -2873594324846435144
+      UI_Stamp_Slot_17: -706730424408047676
+      UI_Stamp_Slot_18: -5074921082214648841
+      UI_Stamp_Slot_19: 716756123441946112
+      UI_Stamp_Slot_2: -4541418782208469087
+      UI_Stamp_Slot_20: -512176469400056465
+      UI_Stamp_Slot_21: 6980278569189606909
+      UI_Stamp_Slot_22: 6912493027425251076
+      UI_Stamp_Slot_23: -9060175452833889514
+      UI_Stamp_Slot_24: -7631722181174751444
+      UI_Stamp_Slot_25: 701594801324939328
+      UI_Stamp_Slot_26: -6401310328413555298
+      UI_Stamp_Slot_27: -509163844439843118
+      UI_Stamp_Slot_28: -423259071912079617
+      UI_Stamp_Slot_29: 6329349674746259004
+      UI_Stamp_Slot_3: -7981112271439775253
+      UI_Stamp_Slot_30: 6255900772651986287
+      UI_Stamp_Slot_31: 1041509568963298891
+      UI_Stamp_Slot_32: 5175330251459675353
+      UI_Stamp_Slot_33: -2670502086476417592
+      UI_Stamp_Slot_4: -8793084115630638699
+      UI_Stamp_Slot_5: 185475865482924438
+      UI_Stamp_Slot_6: -1643394494539753760
+      UI_Stamp_Slot_7: -2925497480538482004
+      UI_Stamp_Slot_8: 2577940096903459794
+      UI_Stamp_Slot_9: 4813859251484431997
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

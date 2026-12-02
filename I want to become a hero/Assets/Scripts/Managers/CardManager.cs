@@ -35,7 +35,10 @@ public class CardManager : Singleton<CardManager>
 
     [Title("NPC / 보스")]
     [SerializeField] SpeechBubble speechBubble;
+    [SerializeField] ChoiceBubble choiceBubble;
+    [SerializeField] string[] npcPools = { "Npc_Pantry", "Npc_Cleaner" };   // 무작위로 나올 NPC 풀 이름들
     [SerializeField] PromotionCutscene promotionCutscene;
+    [SerializeField] GameOverCutscene gameOverCutscene;
     [SerializeField] int[] examinerLevels = { 5, 10, 15 };      // 이 레벨들에 도달할 때마다 인사 담당 등장
     int examinerCount;      // 지금까지 등장한 횟수 (다음 등장 레벨 = examinerLevels[examinerCount])
 
@@ -153,6 +156,9 @@ public class CardManager : Singleton<CardManager>
 
             case CardType.Trap: 
                 return SpawnTrap(idx);
+
+            case CardType.Npc:
+                return SpawnNpc(idx);
 
             default:
                 Debug.LogError($"{type} 카드는 아직 생성 방법이 없습니다. 스폰 테이블에서 목표 장수를 0으로 두세요.");
@@ -291,6 +297,15 @@ public class CardManager : Singleton<CardManager>
         return coin;
     }
 
+    Card SpawnNpc(int idx)
+    {
+        if (npcPools == null || npcPools.Length == 0) return SpawnMonster(idx);
+
+        Card_Npc npc = Spawn<Card_Npc>(npcPools[Random.Range(0, npcPools.Length)], idx);
+        npc.Setup(idx);
+        return npc;
+    }
+
     Card_Examiner SpawnExaminer(int idx, Card_Examiner.Phase phase)
     {
         Card_Examiner npc = Spawn<Card_Examiner>("Examiner", idx);
@@ -401,11 +416,36 @@ public class CardManager : Singleton<CardManager>
         coinBag.PlayCoins(from.transform.position, amount, cardSize.x * 0.45f, red);
     }
 
+    // 플레이어 코인을 card 쪽으로 가져간다 (가방 → 카드로 조각이 날아감, 다 도착할 때까지 대기)
+    public IEnumerator TakeCoins(Card to, int amount)
+    {
+        if (amount <= 0) yield break;
+        if (coinBag == null) { GameManager.Instance.AddCoin(-amount); yield break; }
+
+        bool done = false;
+        coinBag.TakeCoins((RectTransform)to.transform, amount, cardSize.x * 0.3f, () => done = true);
+        yield return new WaitUntil(() => done);
+    }
+
     // 카드 위 말풍선으로 대사 (말풍선이 없으면 건너뜀)
-    public IEnumerator Say(Card speaker, IList<string> lines)
+    public IEnumerator Say(Card speaker, IList<string> lines, bool keepOpen = false)
     {
         if (speechBubble == null || lines == null || lines.Count == 0) yield break;
-        yield return speechBubble.Say((RectTransform)speaker.transform, lines);
+        yield return speechBubble.Say((RectTransform)speaker.transform, lines, keepOpen);
+    }
+
+    public IEnumerator CloseSay()
+    {
+        if (speechBubble != null) yield return speechBubble.Close();
+    }
+
+    // 플레이어 머리 위에 O / X → 고른 결과는 Choice (O면 true)
+    public bool Choice => choiceBubble != null && choiceBubble.Result;
+
+    public IEnumerator AskPlayer()
+    {
+        if (choiceBubble == null) yield break;
+        yield return choiceBubble.Ask((RectTransform)player.transform);
     }
 
     // 다음 직급이 있는지 (마지막 직급이면 더 승진할 수 없음)
@@ -514,6 +554,7 @@ public class CardManager : Singleton<CardManager>
     IEnumerator InteractRoutine(Card target)
     {
         inputLocked = true;
+        GameManager.Instance.turns++;   // 근무 일수
 
         /// 플레이어는 항상 가려는 방향을 보고, 대상은 FacesPlayer가 true값이면 플레이어를 마주본다 (좌우에 있을 때만)
         int dx = target.Index % width - playerIdx % width;   // 플레이어 → 대상
@@ -623,10 +664,11 @@ public class CardManager : Singleton<CardManager>
 
     // 카드에 피해를 준다. 카드가 부서지면 true (호출한 쪽이 RemoveCards로 정리)
     // 플레이어: 방패가 먼저 막음 / 그 외: hpIcon 숫자가 깎임 (hpIcon이 없으면 무시)
-    public bool HitCard(Card target, int dmg)
+    public bool HitCard(Card target, int dmg, DeathCause cause = DeathCause.Trap)
     {
         if (target is Card_Player p)
         {
+            p.LastHit = cause;
             p.TakeHit(dmg, out _, out int hpLoss);
             if (hpLoss > 0) { PlayHitFx(p, hpLoss); p.PlayHit(); }
             return false;
@@ -659,6 +701,28 @@ public class CardManager : Singleton<CardManager>
         yield return new WaitUntil(() => running == 0);
     }
 
+    // 카드를 그냥 새 카드로 바꾼다 (처치가 아니라서 코인·경험치·처치 수 없음)
+    // origin 칸에서 가까운 카드부터 stagger 간격으로 차례로
+    public IEnumerator SwapCards(List<Card> list, int origin, float stagger = 0f)
+    {
+        int ox = origin % width, oy = origin / width;
+        list.Sort((a, b) => Dist(a).CompareTo(Dist(b)));
+        int Dist(Card c) => Mathf.Abs(c.Index % width - ox) + Mathf.Abs(c.Index / width - oy);
+
+        int running = list.Count;
+        for (int i = 0; i < list.Count; i++)
+            StartCoroutine(RunThen(SwapAfter(list[i], i * stagger), () => running--));
+        yield return new WaitUntil(() => running == 0);
+    }
+
+    IEnumerator SwapAfter(Card c, float delay)
+    {
+        if (delay > 0f) yield return new WaitForSeconds(delay);
+        yield return ReplaceCard(c, SpawnFresh);
+    }
+
+    Card SpawnFresh(int idx) => SpawnRandom(idx);   // 스폰 테이블대로 새 카드
+
     // fromIdx 카드에서 dir 방향(보드 기준, y는 아래가 +)으로 화살 발사. 옆 칸에 도착하면 onHit
     public Tween ShootArrow(int fromIdx, Vector2Int dir, System.Action onHit)
     {
@@ -689,8 +753,11 @@ public class CardManager : Singleton<CardManager>
 
     void OnPlayerDead()
     {
-        // TODO: 게임 오버 처리 (결과 화면, 재시작 등)
-        Debug.Log("Player Dead");
+        inputLocked = true;
+        if (gameOverCutscene == null) { Debug.Log("Player Dead"); return; }
+
+        PlayerData data = cardDB.players.rows[GameManager.Instance.rank];
+        StartCoroutine(gameOverCutscene.Play(player, data));
     }
 
     // 카드를 그 자리에서 다른 카드로 바꾼다 (상자 열기 등). 플레이어는 이동하지 않음
@@ -698,6 +765,7 @@ public class CardManager : Singleton<CardManager>
     public IEnumerator ReplaceCard(Card old, System.Func<int, Card> spawn = null)
     {
         int idx = old.Index;
+        if (old is Card_Monster dead && dead.IsDead) GameManager.Instance.kills++;   // 보스 포함, 트랩으로 죽어도 집계
 
         Sequence seq = DOTween.Sequence().SetLink(gameObject);
         old.transform.SetAsLastSibling();

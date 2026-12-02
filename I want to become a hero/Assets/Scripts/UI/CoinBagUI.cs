@@ -75,6 +75,34 @@ public class CoinBagUI : MonoBehaviour
         }
     }
 
+    // 가방에서 코인 조각이 빠져나가 target으로 날아간다 (숫자는 바로 줄어듦). 다 도착하면 onDone
+    public void TakeCoins(RectTransform target, int amount, float spread, System.Action onDone)
+    {
+        if (amount <= 0) { onDone?.Invoke(); return; }
+
+        gm.AddCoin(-amount);   // 숫자가 굴러 내려감
+
+        int count = Mathf.Clamp(amount, 1, maxPieces);
+        Vector2 from = (Vector2)fxLayer.InverseTransformPoint(mouth.position) - fxLayer.rect.center;
+        Open();
+
+        int left = count;
+        for (int i = 0; i < count; i++)
+        {
+            Gem piece = PoolManager.Instance.GetFromPool<Gem>(piecePool);
+            piece.transform.SetParent(fxLayer, false);
+
+            Vector2 scatter = from + Vector2.up * spread + Random.insideUnitCircle * spread;   // 가방 위로 톡 튀어나와서
+            piece.Play(from, scatter, target, 0.1f + i * pieceInterval, flyDuration, () =>
+            {
+                if (--left > 0) return;
+                closeTween?.Kill();
+                closeTween = DOVirtual.DelayedCall(closeDelay, Close).SetLink(gameObject);
+                onDone?.Invoke();
+            });
+        }
+    }
+
     // 조각 하나가 가방에 들어감: 코인 획득, 가방이 살짝 통통
     void OnPieceArrive(int value)
     {

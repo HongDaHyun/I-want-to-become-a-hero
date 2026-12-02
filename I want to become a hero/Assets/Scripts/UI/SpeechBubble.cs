@@ -35,11 +35,12 @@ public class SpeechBubble : MonoBehaviour
         gameObject.SetActive(false);
     }
 
-    public IEnumerator Say(RectTransform speaker, IList<string> lines)
+    public IEnumerator Say(RectTransform speaker, IList<string> lines, bool keepOpen = false)
     {
         if (lines == null || lines.Count == 0) yield break;
 
         gameObject.SetActive(true);
+        blocker.gameObject.SetActive(true);   // 열어 둔 채 끝났던 경우를 대비해 되돌림
         transform.SetAsLastSibling();
 
         bubble.DOKill();
@@ -74,13 +75,30 @@ public class SpeechBubble : MonoBehaviour
             }
             text.maxVisibleCharacters = total;
 
+            // 마지막 대사를 띄워 둔 채로 끝냄 (선택지 등). 닫을 때는 Close()
+            if (keepOpen && i == lines.Count - 1)
+            {
+                blocker.gameObject.SetActive(false);   // 화면 전체 탭을 막지 않게 (O / X를 눌러야 하니까)
+                yield break;
+            }
+
             // 다음 대사로 넘어가려면 탭
             tapped = false;
             yield return new WaitUntil(() => tapped);
         }
 
+        yield return Close();
+    }
+
+    // 말풍선 닫기 (열어 둔 채 끝낸 말풍선도 이걸로 닫는다)
+    public IEnumerator Close()
+    {
+        if (!gameObject.activeSelf) yield break;
+
+        bubble.DOKill();
         yield return bubble.DOScale(0f, 0.1f).SetEase(Ease.InBack).SetLink(gameObject).WaitForCompletion();
         gameObject.SetActive(false);
+        blocker.gameObject.SetActive(true);
     }
 
     // 말하는 카드의 윗변 가운데에 꼬리 끝을 맞춘다

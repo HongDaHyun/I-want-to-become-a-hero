@@ -1,11 +1,12 @@
-using System;
-using System.Collections;
 using DG.Tweening;
 using Redcode.Pools;
 using Sirenix.OdinInspector;
+using System;
+using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using static UnityEditor.ShaderData;
 
 // 시험 결과 연출 (합격 / 불합격 공통)
 //   화면 어둡게 + 플레이어 카드 줌인
@@ -91,56 +92,7 @@ public class PromotionCutscene : MonoBehaviour
         yield return zoomIn.WaitForCompletion();
         yield return new WaitForSeconds(0.25f);
 
-        // ── 도장 쾅! ──
-        RectTransform markRt = mark.rectTransform;
-        RectTransform toolRt = stampTool.rectTransform;
-
-        markRt.position = cardRt.position;
-        markRt.anchoredPosition += markOffset;
-        markRt.localRotation = Quaternion.Euler(0f, 0f, markAngle);
-        Color ink = pass ? GameColors.I.red : GameColors.I.navy;   // 합격 빨강 / 불합격 남색
-        mark.color = ink;                                          // 흰 틀에 잉크 색 입히기
-        markText.color = ink;                                      // 글자도 같은 잉크 색
-        markText.text = pass ? passText : failText;
-
-        Vector2 hit = markRt.anchoredPosition;
-        toolRt.localRotation = markRt.localRotation;
-        toolRt.anchoredPosition = hit + new Vector2(0f, dropHeight);
-        toolRt.localScale = Vector3.one * 1.3f;        // 위에 있을 땐 크게 (가까이 있는 느낌)
-        SetAlpha(stampTool, 0f);
-        stampTool.gameObject.SetActive(true);
-
-        Sequence drop = DOTween.Sequence().SetLink(gameObject);
-        drop.Join(toolRt.DOAnchorPos(hit, dropDuration).SetEase(Ease.InQuad));
-        drop.Join(toolRt.DOScale(1f, dropDuration).SetEase(Ease.InQuad));
-        drop.Join(stampTool.DOFade(1f, dropDuration * 0.5f));
-        yield return drop.WaitForCompletion();
-
-        // 찍히는 순간: 자국 + 화면 흔들림 + 도장 눌림
-        mark.gameObject.SetActive(true);
-        markGroup.alpha = 1f;
-        markRt.SetParent(cardRt, true);   // 자국을 카드의 자식으로 → 카드와 같이 눌리고 흔들림 (보이는 위치·크기는 그대로)
-        markRt.SetAsLastSibling();        // 카드 그림과 숫자보다 위에
-        markRt.localScale = Vector3.one * (front.lossyScale.x / cardRt.lossyScale.x);   // 카드 확대 배율을 상쇄해서 원래 크기 유지
-        if (shakeCamera != null)
-            shakeCamera.transform.DOShakePosition(shakeDuration, shakeStrength, 25, 90f, false, true).SetLink(gameObject);
-        toolRt.DOPunchScale(new Vector3(0.08f, -0.12f, 0f), 0.15f, 6, 0.5f).SetLink(gameObject);
-        // 카드: 납작하게 눌렸다가 튕김 + 덜덜 흔들림 + 비틀림
-        cardRt.DOKill(true);
-        cardRt.localScale = Vector3.one * zoomScale;
-        cardRt.DOPunchScale(new Vector3(cardSquash.x, cardSquash.y, 0f) * zoomScale, cardShakeDuration, 10, 0.6f).SetLink(gameObject);
-        cardRt.DOShakeAnchorPos(cardShakeDuration, cardShakeMove, 30, 90f, false, true).SetLink(gameObject);
-        cardRt.DOShakeRotation(cardShakeDuration, new Vector3(0f, 0f, cardShakeAngle), 20, 90f, true).SetLink(gameObject);
-        yield return new WaitForSeconds(0.2f);   // 도장이 눌린 채 잠깐 버팀 (흔들림은 계속 진행)
-
-        // 도장을 들어 올리면 자국이 남음
-        Sequence lift = DOTween.Sequence().SetLink(gameObject);
-        lift.Join(toolRt.DOAnchorPos(hit + new Vector2(0f, dropHeight * 0.6f), liftDuration).SetEase(Ease.OutQuad));
-        lift.Join(toolRt.DOScale(1.2f, liftDuration).SetEase(Ease.OutQuad));
-        lift.Join(stampTool.DOFade(0f, liftDuration));
-        yield return lift.WaitForCompletion();
-        stampTool.gameObject.SetActive(false);
-        yield return new WaitForSeconds(markHold);
+        yield return Stamp(cardRt, pass ? passText : failText, pass ? GameColors.I.red : GameColors.I.navy);
 
         if (pass)
         {
@@ -175,6 +127,62 @@ public class PromotionCutscene : MonoBehaviour
         cardRt.localRotation = Quaternion.identity;
         Destroy(cardCanvas);
         gameObject.SetActive(false);
+    }
+
+    public IEnumerator Stamp(RectTransform cardRt, string word, Color ink)
+    {
+        float cardScale = cardRt.localScale.x;
+        markGroup.alpha = 1f;
+
+        // ── 도장 쾅! ──
+        RectTransform markRt = mark.rectTransform;
+        RectTransform toolRt = stampTool.rectTransform;
+
+        markRt.position = cardRt.position;
+        markRt.anchoredPosition += markOffset;
+        markRt.localRotation = Quaternion.Euler(0f, 0f, markAngle);
+        mark.color = ink;
+        markText.color = ink;
+        markText.text = word;
+
+        Vector2 hit = markRt.anchoredPosition;
+        toolRt.localRotation = markRt.localRotation;
+        toolRt.anchoredPosition = hit + new Vector2(0f, dropHeight);
+        toolRt.localScale = Vector3.one * 1.3f;        // 위에 있을 땐 크게 (가까이 있는 느낌)
+        SetAlpha(stampTool, 0f);
+        stampTool.gameObject.SetActive(true);
+
+        Sequence drop = DOTween.Sequence().SetLink(gameObject);
+        drop.Join(toolRt.DOAnchorPos(hit, dropDuration).SetEase(Ease.InQuad));
+        drop.Join(toolRt.DOScale(1f, dropDuration).SetEase(Ease.InQuad));
+        drop.Join(stampTool.DOFade(1f, dropDuration * 0.5f));
+        yield return drop.WaitForCompletion();
+
+        // 찍히는 순간: 자국 + 화면 흔들림 + 도장 눌림
+        mark.gameObject.SetActive(true);
+        markGroup.alpha = 1f;
+        markRt.SetParent(cardRt, true);   // 자국을 카드의 자식으로 → 카드와 같이 눌리고 흔들림 (보이는 위치·크기는 그대로)
+        markRt.SetAsLastSibling();        // 카드 그림과 숫자보다 위에
+        markRt.localScale = Vector3.one * (front.lossyScale.x / cardRt.lossyScale.x);   // 카드 확대 배율을 상쇄해서 원래 크기 유지
+        if (shakeCamera != null)
+            shakeCamera.transform.DOShakePosition(shakeDuration, shakeStrength, 25, 90f, false, true).SetLink(gameObject);
+        toolRt.DOPunchScale(new Vector3(0.08f, -0.12f, 0f), 0.15f, 6, 0.5f).SetLink(gameObject);
+        // 카드: 납작하게 눌렸다가 튕김 + 덜덜 흔들림 + 비틀림
+        cardRt.DOKill(true);
+        cardRt.localScale = Vector3.one * cardScale;
+        cardRt.DOPunchScale(new Vector3(cardSquash.x, cardSquash.y, 0f) * cardScale, cardShakeDuration, 10, 0.6f).SetLink(gameObject);
+        cardRt.DOShakeAnchorPos(cardShakeDuration, cardShakeMove, 30, 90f, false, true).SetLink(gameObject);
+        cardRt.DOShakeRotation(cardShakeDuration, new Vector3(0f, 0f, cardShakeAngle), 20, 90f, true).SetLink(gameObject);
+        yield return new WaitForSeconds(0.2f);   // 도장이 눌린 채 잠깐 버팀 (흔들림은 계속 진행)
+
+        // 도장을 들어 올리면 자국이 남음
+        Sequence lift = DOTween.Sequence().SetLink(gameObject);
+        lift.Join(toolRt.DOAnchorPos(hit + new Vector2(0f, dropHeight * 0.6f), liftDuration).SetEase(Ease.OutQuad));
+        lift.Join(toolRt.DOScale(1.2f, liftDuration).SetEase(Ease.OutQuad));
+        lift.Join(stampTool.DOFade(0f, liftDuration));
+        yield return lift.WaitForCompletion();
+        stampTool.gameObject.SetActive(false);
+        yield return new WaitForSeconds(markHold);
     }
 
     // 자국을 다시 Front 층으로 돌려놓고 숨긴다 (다음 연출 때 처음 상태로)

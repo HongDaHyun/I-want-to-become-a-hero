@@ -5,10 +5,13 @@ using System.Collections;
 
 // 무기 상태가 바뀐 이유 (UI 연출 구분용)
 public enum EquipmentEvent { Equip, Swap, Use, Break, Repair, Enhance, Destroy }
+// 마지막으로 피해를 준 원인 (게임 오버 사유)
+public enum DeathCause { Monster, Boss, Trap, Poison, Question, Npc }
 
 public class Card_Player : Card
 {
     public override CardType Type => CardType.Player;
+    public DeathCause LastHit { get; set; }
 
     // 착용 중인 무기
     public bool HasWeapon { get; private set; }
@@ -293,6 +296,7 @@ public class Card_Player : Card
 
         if (PoisonTurns > 0)
         {
+            LastHit = DeathCause.Poison;
             TakeDmg(PoisonAmount);                 // 독은 방패로 막을 수 없다
             board.PlayPoisonFx(this, PoisonAmount);
             PoisonTurns--;

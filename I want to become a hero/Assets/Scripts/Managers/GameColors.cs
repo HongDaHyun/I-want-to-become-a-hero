@@ -22,6 +22,7 @@ public class GameColors : ScriptableObject
     public Color gold = Hex(0xF9C22B);   // 강화 성공, 코인
     public Color orange = Hex(0xF79617);
     public Color gray = Hex(0x9BABB2);   // 무적, 비활성, 지난 턴
+    public Color lime = Hex(0x9CDB43);   // 오버 체력
     public Color white = Hex(0xFFFFFF);
     public Color outline = Hex(0x2E222F);   // 외곽선, 어두운 글자
 

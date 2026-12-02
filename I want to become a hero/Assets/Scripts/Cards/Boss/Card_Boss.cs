@@ -3,6 +3,8 @@ using DG.Tweening;
 using Sirenix.OdinInspector;
 using UnityEngine;
 
+// TODO: 회식부장 오우거
+
 // 보스 공통: 전투는 몬스터와 같다 (무기 공격 / 맨손이면 보스 체력만큼 피해)
 // 데이터 대신 프리팹 인스펙터에서 이름, 그림, 체력을 정한다
 // 스킬: sub 칸(시계)에 남은 턴을 보여 주고, 턴이 끝날 때마다 -1 → 0이 되면 스킬 사용 후 다시 쿨타임부터

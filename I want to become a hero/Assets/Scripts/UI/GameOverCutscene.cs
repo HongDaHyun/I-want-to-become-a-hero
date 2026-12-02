@@ -1,0 +1,261 @@
+using System.Collections;
+using System.Collections.Generic;
+using DG.Tweening;
+using Sirenix.OdinInspector;
+using TMPro;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+// 게임 오버 연출 (퇴사)
+//   1. 화면 어둡게 + 플레이어 카드 줌인
+//   2. 카드가 서서히 흑백으로
+//   3. 도장이 크게 나타나 쾅! → 도장이 사라지며 "퇴사" 자국이 남음
+//   4. 캐릭터가 퇴사 박스를 들고 오른쪽으로 걸어 나감 (스탯은 0으로)
+//   5. 카드가 사라지면서 인사기록카드가 나타남 (사진, 기록, 사유, 도장, 스펙업 하러 가기)
+// 승진 연출(PromotionCutscene)과 같은 오브젝트에 붙이고, 어두운 판·도장·자국은 같은 것을 연결해서 쓴다
+// 그리는 순서: 어두운 판 50 < 플레이어 카드 60 < 도장·자국 70 < 인사기록카드 80
+// 사용: StartCoroutine(cutscene.Play(플레이어 카드, 최종 직급 데이터));
+public class GameOverCutscene : MonoBehaviour
+{
+    [Title("공용 (승진 연출과 같은 오브젝트 연결)")]
+    [SerializeField, Required] PromotionCutscene promotion;   // 도장 연출을 빌려 씀
+    [SerializeField, Required] Image dim;
+    [SerializeField, Required] RectTransform front;
+    [SerializeField, Required] Image mark;
+    [SerializeField, Required] RectTransform focus;
+
+    [Title("시작")]
+    [SerializeField] float startDelay = 0.4f;          // 죽은 직후 잠깐 멈춤 (피격 연출이 끝나도록)
+
+    [Title("어둡게 / 줌인")]
+    [SerializeField, Range(0f, 1f)] float dimAlpha = 0.65f;
+    [SerializeField] float zoomScale = 1.6f;
+    [SerializeField] float zoomDuration = 0.45f;
+    [SerializeField] int cardSortOrder = 60;
+
+    [Title("흑백")]
+    [SerializeField, Required] Material grayMaterial;  // UI/Grayscale 셰이더로 만든 머티리얼
+    [SerializeField] float grayDuration = 0.4f;
+    [SerializeField] float grayHold = 0.3f;
+
+    [Title("도장")]
+    [SerializeField] string quitText = "퇴사";
+    [SerializeField, Range(0f, 1f)] float inkAlpha = 0.85f;
+
+    [Title("퇴사 박스")]
+    [SerializeField, Required] Sprite quitBoxSprite;
+    [SerializeField] float walkDuration = 1.5f;
+    [SerializeField] float bobHeight = 12f;               // 걸을 때 위아래로 들썩이는 높이
+    [SerializeField] float stepTime = 0.2f;               // 한 걸음 시간
+    [SerializeField] float waddleAngle = 5f;              // 좌우로 뒤뚱거리는 각도
+    [SerializeField] float iconPopScale = 1.3f;           // 숫자가 0으로 바뀔 때 아이콘이 커지는 크기
+
+    [Title("인사기록카드")]
+    [SerializeField, Required] CanvasGroup panelGroup;   // 패널 전체 (자체 Canvas Sort 80 + Graphic Raycaster)
+    [SerializeField, Required] RectTransform panel;
+    [SerializeField, Required] Button specUpButton;      // 스펙업 하러 가기 (메인화면이 생기기 전까지는 재시작)
+    [SerializeField] Image photo;                         // 사진 칸: 최종 직급의 모습
+    [SerializeField] TMP_Text rankTxt, nameTxt, promoteTxt;              // 사진 옆 3줄
+    [SerializeField] TMP_Text turnTxt, killTxt, coinTxt, reasonTxt;      // 아래 4줄
+    [SerializeField] Image panelStamp;                    // 왼쪽 아래 도장 (흰색 틀, 빨간 잉크)
+    [SerializeField] TMP_Text panelStampText;
+    [SerializeField] float panelFade = 0.3f;
+    [SerializeField, Range(0f, 1f)] float panelDimAlpha = 0.8f;
+
+    [Title("인사기록카드 글자")]
+    [SerializeField] string heroName = "용사";
+    [SerializeField] string promoteFormat = "{0}번";
+    [SerializeField] string turnFormat = "{0}턴";
+    [SerializeField] string killFormat = "{0}마리";
+    [SerializeField] string panelStampWord = "권고사직";
+
+    [Title("사유 (마지막으로 피해를 준 원인)")]
+    [SerializeField] string reasonMonster = "업무상 재해";
+    [SerializeField] string reasonBoss = "상사와의 갈등";
+    [SerializeField] string reasonTrap = "안전사고";
+    [SerializeField] string reasonPoison = "과로";
+    [SerializeField] string reasonQuestion = "면접 탈락";
+    [SerializeField] string reasonNpc = "카페인 과다";
+
+    readonly List<Image> cardImages = new List<Image>();
+    Material grayInstance;
+    bool restarting;
+
+    void OnDestroy()
+    {
+        if (grayInstance != null) Destroy(grayInstance);
+    }
+
+    public IEnumerator Play(Card_Player card, PlayerData data)
+    {
+        yield return new WaitForSeconds(startDelay);
+
+        gameObject.SetActive(true);
+        transform.SetAsLastSibling();
+        mark.gameObject.SetActive(false);
+        panelGroup.gameObject.SetActive(false);
+        SetAlpha(dim, 0f);
+
+        RectTransform cardRt = (RectTransform)card.transform;
+
+        // 플레이어 카드만 어두운 판 위로 (임시 Canvas)
+        Canvas cardCanvas = card.gameObject.AddComponent<Canvas>();
+        cardCanvas.overrideSorting = true;
+        cardCanvas.sortingOrder = cardSortOrder;
+
+        // ── 1. 화면 어둡게 + 카드 줌인 ──
+        cardRt.DOKill();
+        Sequence zoomIn = DOTween.Sequence().SetLink(gameObject);
+        zoomIn.Join(dim.DOFade(dimAlpha, zoomDuration));
+        zoomIn.Join(cardRt.DOMove(focus.position, zoomDuration).SetEase(Ease.OutCubic));
+        zoomIn.Join(cardRt.DOScale(zoomScale, zoomDuration).SetEase(Ease.OutBack));
+        yield return zoomIn.WaitForCompletion();
+
+        // ── 2. 서서히 흑백 ──
+        grayInstance = new Material(grayMaterial);
+        grayInstance.SetFloat("_GrayAmount", 0f);
+        card.GetComponentsInChildren(true, cardImages);
+        foreach (Image img in cardImages) img.material = grayInstance;
+        yield return grayInstance.DOFloat(1f, "_GrayAmount", grayDuration).SetLink(gameObject).WaitForCompletion();
+        yield return new WaitForSeconds(grayHold);
+
+        // ── 3. 도장 쾅! ──
+        Color ink = GameColors.I.outline;
+        ink.a = inkAlpha;
+        yield return promotion.Stamp(cardRt, quitText, ink);
+
+        RectTransform markRt = mark.rectTransform;
+        RectTransform portraitRt = card.Portrait.rectTransform;
+
+        // ── 4. 퇴사 박스 들고 걸어 나가기 ──
+        // 자국을 그림 바로 뒤로 (캐릭터가 자국 앞을 지나가게)
+        markRt.SetParent(portraitRt.parent, true);
+        markRt.SetSiblingIndex(portraitRt.GetSiblingIndex());
+
+        // 숫자 아이콘: 톡 커졌다가, 가장 커진 순간 0으로 바뀌고 돌아옴
+        Sequence zero = DOTween.Sequence().SetLink(gameObject);
+        foreach (RectTransform icon in new[] { card.MainIcon, card.SubIcon })
+        {
+            if (icon == null) continue;
+            icon.DOKill(true);
+            zero.Join(icon.DOScale(iconPopScale, 0.08f).SetEase(Ease.OutQuad));
+        }
+        zero.AppendCallback(card.ClearStats);
+        foreach (RectTransform icon in new[] { card.MainIcon, card.SubIcon })
+        {
+            if (icon == null) continue;
+            zero.Join(icon.DOScale(1f, 0.2f).SetEase(Ease.OutBack));
+        }
+
+        // 캐릭터만 원래 색으로 + 박스 든 모습
+        card.Portrait.material = null;   // 캐릭터는 원래 색으로
+
+        // 박스 그림을 캐릭터 그림 위에 같은 크기로 겹침 (직급마다 모습이 달라도 박스 하나로)
+        Image box = new GameObject("QuitBox", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+        RectTransform boxRt = box.rectTransform;
+        boxRt.SetParent(portraitRt, false);
+        boxRt.anchorMin = Vector2.zero;
+        boxRt.anchorMax = Vector2.one;
+        boxRt.offsetMin = boxRt.offsetMax = Vector2.zero;
+        box.sprite = quitBoxSprite;
+        box.preserveAspect = card.Portrait.preserveAspect;
+        box.raycastTarget = false;
+        card.Face(true, 0f);
+        portraitRt.localScale = Vector3.one;
+        portraitRt.localRotation = Quaternion.Euler(0f, 0f, waddleAngle);
+        portraitRt.DOPunchScale(new Vector3(0.1f, -0.1f, 0f), 0.2f, 6, 0.5f).SetLink(gameObject);
+
+        // 화면 오른쪽 끝 너머까지 걸어감
+        Vector3 screenRight = front.TransformPoint(new Vector3(front.rect.xMax, 0f, 0f));
+        float endX = ((RectTransform)portraitRt.parent).InverseTransformPoint(screenRight).x + portraitRt.rect.width;
+        float baseY = portraitRt.anchoredPosition.y;
+
+        Tween bob = portraitRt.DOAnchorPosY(baseY + bobHeight, stepTime * 0.5f)
+            .SetEase(Ease.OutQuad).SetLoops(-1, LoopType.Yoyo).SetLink(gameObject);
+        Tween waddle = portraitRt.DOLocalRotate(new Vector3(0f, 0f, -waddleAngle), stepTime)
+            .SetEase(Ease.InOutSine).SetLoops(-1, LoopType.Yoyo).SetLink(gameObject);
+        yield return new WaitForSeconds(0.25f);   // 박스 든 모습을 잠깐 보여 주고 출발
+        yield return portraitRt.DOAnchorPosX(endX, walkDuration).SetEase(Ease.InSine).SetLink(gameObject).WaitForCompletion();
+        bob.Kill();
+        waddle.Kill();
+
+        // ── 5. 카드 → 인사기록카드 ──
+        FillPanel(data, card.LastHit);
+
+        if (!card.TryGetComponent(out CanvasGroup cardGroup))
+            cardGroup = card.gameObject.AddComponent<CanvasGroup>();
+        panelGroup.alpha = 0f;
+        panelGroup.interactable = false;
+        panelGroup.gameObject.SetActive(true);
+        panel.localScale = Vector3.one * 0.95f;
+
+        Sequence show = DOTween.Sequence().SetLink(gameObject);
+        show.Join(cardGroup.DOFade(0f, panelFade));
+        show.Join(panelGroup.DOFade(1f, panelFade));
+        show.Join(panel.DOScale(1f, panelFade).SetEase(Ease.OutBack));
+        show.Join(dim.DOFade(panelDimAlpha, panelFade));
+        yield return show.WaitForCompletion();
+
+        panelGroup.interactable = true;
+        specUpButton.onClick.RemoveAllListeners();
+        specUpButton.onClick.AddListener(Restart);
+    }
+
+    void FillPanel(PlayerData data, DeathCause cause)
+    {
+        GameManager gm = GameManager.Instance;
+
+        // 사진 + 사진 옆 3줄
+        if (photo != null) photo.sprite = data.sprite;
+        if (rankTxt != null) rankTxt.text = data.job;
+        if (nameTxt != null) nameTxt.text = heroName;
+        if (promoteTxt != null) promoteTxt.text = string.Format(promoteFormat, gm.rank);   // 직급 번호 = 승진한 횟수
+
+        // 아래 4줄
+        if (turnTxt != null) turnTxt.text = string.Format(turnFormat, gm.turns);
+        if (killTxt != null) killTxt.text = string.Format(killFormat, gm.kills);
+        if (coinTxt != null) coinTxt.text = gm.coinsEarned.ToString();
+        if (reasonTxt != null) reasonTxt.text = ReasonOf(cause);
+
+        // 도장 (빨간 잉크)
+        Color ink = GameColors.I.red;
+        if (panelStamp != null) panelStamp.color = ink;
+        if (panelStampText != null)
+        {
+            panelStampText.color = ink;
+            panelStampText.text = panelStampWord;
+        }
+    }
+
+    string ReasonOf(DeathCause cause)
+    {
+        switch (cause)
+        {
+            case DeathCause.Boss: return reasonBoss;
+            case DeathCause.Trap: return reasonTrap;
+            case DeathCause.Poison: return reasonPoison;
+            case DeathCause.Question: return reasonQuestion;
+            case DeathCause.Npc: return reasonNpc;
+            default: return reasonMonster;
+        }
+    }
+
+    // 스펙업 하러 가기: 지금은 기록을 초기화하고 씬을 처음부터 다시
+    void Restart()
+    {
+        if (restarting) return;
+        restarting = true;
+
+        GameManager.Instance.ResetRun();
+        DOTween.KillAll();
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
+
+    static void SetAlpha(Graphic g, float a)
+    {
+        Color c = g.color;
+        c.a = a;
+        g.color = c;
+    }
+}

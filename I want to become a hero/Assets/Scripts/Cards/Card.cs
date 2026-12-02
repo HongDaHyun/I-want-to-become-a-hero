@@ -37,6 +37,7 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
     public int MaxHp { get; private set; }
     public int Dmg { get; private set; }
     public bool IsDead => Hp <= 0;
+    public bool IsOverHp => Hp > MaxHp;   // 최대 체력을 넘은 상태 (오버 체력)
 
     public virtual bool FacesPlayer => false;     // 상호작용할 때 플레이어 쪽을 돌아보는지
     public virtual bool TurnsPlayer => true;     // 상호작용할 때 플레이어가 이 카드 쪽으로 방향을 바꾸는지
@@ -56,6 +57,11 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
     protected Vector2 portraitPos;
     Color portraitColor;
     Sequence hitSeq;
+
+    // 연출용 (게임 오버 등)
+    public Image Portrait => portrait;
+    public RectTransform MainIcon => mainValueIcon;
+    public RectTransform SubIcon => subValueIcon;
 
 
     [Title("컴포넌트")]
@@ -138,9 +144,16 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
         normalSprite = sprite;
     }
 
+    Color? mainTxtBase;   // 숫자 원래 색 (오버 체력 색에서 되돌릴 때)
+
     protected virtual void RefreshStatsUI()
     {
-        if (mainValueTxt != null) mainValueTxt.text = Hp.ToString();
+        if (mainValueTxt != null)
+        {
+            mainValueTxt.text = Hp.ToString();
+            if (mainTxtBase == null) mainTxtBase = mainValueTxt.color;
+            mainValueTxt.color = IsOverHp ? GameColors.I.lime : mainTxtBase.Value;
+        }
         if (subValueTxt != null) subValueTxt.text = Dmg.ToString();
     }
 
@@ -152,13 +165,27 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
 
     protected void SetHp(int hp)
     {
-        Hp = Mathf.Clamp(hp, 0, MaxHp);
+        Hp = Mathf.Clamp(hp, 0, Mathf.Max(MaxHp, Hp));   // 넘친 체력은 유지, 회복으로 새로 넘치지는 않음
         RefreshStatsUI();
     }
 
     protected void SetDmg(int dmg)
     {
         Dmg = Mathf.Max(0, dmg);
+        RefreshStatsUI();
+    }
+
+    // 연출용: 숫자를 모두 0으로 (게임 오버 등)
+    public void ClearStats()
+    {
+        SetHp(0);
+        SetDmg(0);
+    }
+
+    // 오버 체력: 최대 체력은 그대로 두고 현재 체력만 넘치게
+    public void AddOverHp(int amount)
+    {
+        Hp += amount;
         RefreshStatsUI();
     }
 

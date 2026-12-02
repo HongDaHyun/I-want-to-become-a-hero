@@ -69,6 +69,7 @@ public class Card_Monster : Card
         atk.Append(PlayAttack());
         atk.InsertCallback(0.15f, () =>   // 몬스터의 돌진이 닿는 순간
         {
+            player.LastHit = this is Card_Boss ? DeathCause.Boss : DeathCause.Monster;
             player.TakeHit(dmg, out int blocked, out int hpLoss);   // 방패가 먼저 막는다
             if (hpLoss > 0) board.PlayHitFx(player, hpLoss);
         });
