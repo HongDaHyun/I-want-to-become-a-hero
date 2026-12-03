@@ -46,7 +46,7 @@ public class GameManager : PersistentSingleton<GameManager>
         CoinChanged?.Invoke();
     }
 
-    public float PromotionChance => Mathf.Clamp01(promotionChance + promotionBonus);
+    public float PromotionChance => Mathf.Clamp01(promotionChance + promotionBonus + PerkManager.Stat(PerkStat.PromotionChance));
 
     // 승진 판정: 확률로 성공 여부만 정한다 (실제 직급 변경은 CardManager.PromotePlayer)
     public bool RollPromotion() => UnityEngine.Random.value < PromotionChance;

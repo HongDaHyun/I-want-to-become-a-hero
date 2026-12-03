@@ -40,7 +40,7 @@ public class Card_Npc_Trader : Card_Npc_Choice
         yield return board.TakeCoins(this, stake);
         yield return new WaitForSeconds(suspense);
 
-        if (Random.value < successChance)
+        if (Random.value < successChance + PerkManager.Stat(PerkStat.TraderChance))
         {
             int payout = stake * payoutMul;
             board.PlayCoinFx(this, payout);      // "+N" 팝업

@@ -26,11 +26,11 @@ public abstract class Card_Trap : Card
 
     bool justSpawned;
 
-    // skipFirstTick: 턴 도중에 생긴 트랩이면 true (게임 시작 때 깔린 트랩은 false)
-    public void Setup(int index, bool skipFirstTick)
+    // 각 트랩의 Setup에서 자기 데이터를 저장한 뒤 호출한다
+    protected void SetupTrap(int index, bool skipFirstTick, int minDmg, int maxDmg)
     {
         justSpawned = skipFirstTick;
-        Power = Random.Range(dmgRange.x, dmgRange.y + 1);
+        Power = Random.Range(minDmg, maxDmg + 1);
         Count = 0;
         OnSetup(index);
     }

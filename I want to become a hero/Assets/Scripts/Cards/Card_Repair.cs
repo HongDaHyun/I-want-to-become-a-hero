@@ -13,25 +13,14 @@ public class Card_Repair : Card
 {
     public override CardType Type => CardType.Item;
 
-    [Title("수리량")]
-    [SerializeField] Vector2Int amountRange = new Vector2Int(1, 3);   // 최소~최대 (둘 다 포함) TODO: 수리 레벨에 따른 효율 증가
-
-    [Title("모루 (무기 수리)")]
-    [SerializeField] Sprite anvilPortrait;
-
-    [Title("망치 (방패 수리)")]
-    [SerializeField] Sprite hammerPortrait;
-
     public RepairTarget Target { get; private set; }
     public int Amount { get; private set; }   // 생성될 때 정해지는 수리량
 
-    public void Setup(int index)
+    public void Setup(int index, RepairData data)
     {
-        Target = Random.Range(0, 2) == 0 ? RepairTarget.Weapon : RepairTarget.Shield;   // 모루 / 망치 무작위
-        Amount = Random.Range(amountRange.x, amountRange.y + 1);
-
-        bool weapon = Target == RepairTarget.Weapon;
-        Init(index, weapon ? "모루" : "망치", weapon ? anvilPortrait : hammerPortrait, hp: Amount);
+        Target = data.target;
+        Amount = Random.Range(data.minAmount, data.maxAmount + 1);
+        Init(index, data.name, data.sprite, hp: Amount);
     }
 
     // 피격으로 숫자가 깎이면 실제 수리량도 맞춘다 (main = 수리량)

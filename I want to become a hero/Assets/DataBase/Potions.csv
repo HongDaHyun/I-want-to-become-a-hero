@@ -1,0 +1,5 @@
+name,effect,minRatio,maxRatio,minTurns,maxTurns,sprite,largeSprite
+회복 포션,Heal,0.3,0.8,0,0,Potion_Heal_S,Potion_Heal_L
+재생 포션,Heal,0.3,0.8,2,4,Potion_HealOT_S,Potion_HealOT_L
+독 포션,Poison,0.3,0.8,0,0,Potion_Poison_S,Potion_Poison_L
+부패 포션,Poison,0.3,0.8,2,4,Potion_PoisonOT_S,Potion_PoisonOT_L

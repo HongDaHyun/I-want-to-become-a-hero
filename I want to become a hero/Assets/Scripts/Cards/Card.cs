@@ -273,6 +273,7 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
     // 피격: 체크박스(hitMotion, hitTint, hitShake)에 따라 카드마다 다른 연출
     public Tween PlayHit()
     {
+        hitSeq?.Kill();   // 이전 피격 연출이 아직 돌고 있으면 멈추고 처음부터 (흔들림이 겹쳐 각도가 남는 것 방지)
         ResetHitVisual();
 
         RectTransform heart = hpIcon != null ? hpIcon : (mainValueTxt != null ? mainValueTxt.rectTransform : null);

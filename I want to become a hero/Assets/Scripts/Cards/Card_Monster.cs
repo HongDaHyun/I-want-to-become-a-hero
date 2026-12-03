@@ -77,6 +77,10 @@ public class Card_Monster : Card
         yield return atk.WaitForCompletion();
 
         defeated = !player.IsDead;
-        if (defeated) board.PlayExpGems(this, Exp);
+        if (defeated)
+        {
+            TakeDmg(Hp);                     // 맨손으로 잡아도 쓰러진 것 → 체력 0 (처치 집계, 사라지기 전 숫자도 0)
+            board.PlayExpGems(this, Exp);
+        }
     }
 }

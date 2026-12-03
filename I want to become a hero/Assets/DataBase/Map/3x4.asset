@@ -16,9 +16,9 @@ MonoBehaviour:
   - type: 1
     targetCount: 5
   - type: 2
-    targetCount: 2
+    targetCount: 3
   - type: 3
-    targetCount: 10
+    targetCount: 1
   - type: 4
     targetCount: 3
   - type: 5

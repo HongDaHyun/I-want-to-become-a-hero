@@ -9,11 +9,17 @@ using UnityEngine;
 public class Card_Trap_Timer : Card_Trap
 {
     [Title("타이머형")]
-    [SerializeField] Vector2Int countRange = new Vector2Int(4, 5);
     [SerializeField] Sprite[] fuseSprites;   // 도화선 긴 순서 (Bomb_0 → Bomb_4). 마지막 = 카운트 1
 
-    [SerializeField] bool playerOnly;   // true: 터질 때 플레이어만 공격 (면접관 골렘의 질문 카드)
-    public bool PlayerOnly => playerOnly;
+    public bool PlayerOnly => data.playerOnly;   // true: 터질 때 플레이어만 공격 (골렘의 질문 카드)
+
+    TimerTrapData data;
+
+    public void Setup(int index, bool skipFirstTick, TimerTrapData data)
+    {
+        this.data = data;
+        SetupTrap(index, skipFirstTick, data.minDmg, data.maxDmg);
+    }
 
     // 남은 카운트에 맞는 그림: 카운트 1이면 마지막 그림, 카운트가 그림 수보다 많으면 가장 긴 그림
     Sprite FuseSprite(int count)
@@ -28,8 +34,8 @@ public class Card_Trap_Timer : Card_Trap
 
     protected override void OnSetup(int index)
     {
-        int count = Random.Range(countRange.x, countRange.y + 1);
-        Init(index, trapName, FuseSprite(count), hp: Power, dmg: count);   // main: 공격력, sub: 카운트
+        int count = Random.Range(data.minCount, data.maxCount + 1);
+        Init(index, data.name, FuseSprite(count), hp: Power, dmg: count);   // main: 공격력, sub: 카운트
         SetCount(count);
     }
 
@@ -61,8 +67,8 @@ public class Card_Trap_Timer : Card_Trap
         foreach (Card c in targets)
         {
             if (c == null || c == this) continue;
-            if (playerOnly && !(c is Card_Player)) continue;   // 질문 카드는 플레이어만
-            if (board.HitCard(c, Power, playerOnly ? DeathCause.Question : DeathCause.Trap)) removeList.Add(c);
+            if (PlayerOnly && !(c is Card_Player)) continue;   // 질문 카드는 플레이어만
+            if (board.HitCard(c, Power, PlayerOnly ? DeathCause.Question : DeathCause.Trap)) removeList.Add(c);
         }
 
         yield return new WaitForSeconds(0.35f);

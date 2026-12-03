@@ -18,44 +18,28 @@ public class Card_Potion : Card
 {
     public override CardType Type => CardType.Item;
 
-    [Serializable]
-    public class Kind
-    {
-        public string name;                         // 기본 이름 ('작은', '큰'이 앞에 붙는다)
-        public PotionEffect effect;
-        public bool overTime;
-        public Sprite small;
-        public Sprite large;
-    }
-
-    [Title("포션 종류")]
-    [SerializeField, ListDrawerSettings(ShowFoldout = true)] List<Kind> kinds = new List<Kind>();
-
-    [Title("수치 (플레이어 최대 체력 대비)")]
-    [SerializeField, MinMaxSlider(0f, 1.5f, true)] Vector2 ratio = new Vector2(0.3f, 0.8f);
-    [SerializeField, MinMaxSlider(1, 10, true)] Vector2Int turnsRange = new Vector2Int(3, 6);   // 서서히 효과 횟수 범위
-
     [Title("수치 표시")]
     [SerializeField, Required] Sprite healIcon;
     [SerializeField, Required] Sprite poisonIcon;
 
-    public Kind Current { get; private set; }
     public int Total { get; private set; }              // 총 회복량 / 피해량
     public int Turns { get; private set; }              // 서서히 효과 횟수 (즉시 효과는 0)
     public int PerTurn { get; private set; }            // 서서히 효과의 한 번 적용량
 
+    public PotionData Current { get; private set; }
+
     bool IsHeal => Current.effect == PotionEffect.Heal;
-    bool IsOverTime => Current.overTime;
+    bool IsOverTime => Current.maxTurns > 0;   // 횟수가 있으면 서서히 효과
 
-    public void Setup(int index, int playerMaxHp)
+    public void Setup(int index, int playerMaxHp, PotionData data)
     {
-        Current = PickKind();
+        Current = data;
 
-        // 총량: 최대 체력의 일정 비율 사이에서 무작위 (최소 1)
-        int total = Mathf.Max(1, Mathf.RoundToInt(playerMaxHp * UnityEngine.Random.Range(ratio.x, ratio.y)));
+        // 총량
+        int total = Mathf.Max(1, Mathf.RoundToInt(playerMaxHp * UnityEngine.Random.Range(data.minRatio, data.maxRatio)));
 
-        // 서서히 효과: 횟수를 3~6 사이에서 무작위로 정하고, 총량을 횟수로 나눈다 (나눈 값 × 횟수가 실제 총량)
-        Turns = IsOverTime ? UnityEngine.Random.Range(turnsRange.x, turnsRange.y + 1) : 0;
+        // 횟수
+        Turns = IsOverTime ? UnityEngine.Random.Range(data.minTurns, data.maxTurns + 1) : 0;
         if (Turns > 0)
         {
             PerTurn = Mathf.Max(1, Mathf.RoundToInt((float)total / Turns));
@@ -67,7 +51,7 @@ public class Card_Potion : Card
         // 최대 체력의 절반 이상이면 큰 포션
         bool large = Total >= playerMaxHp / 2f;
         string title = (large ? "큰 " : "작은 ") + Current.name;
-        Sprite sprite = large && Current.large != null ? Current.large : Current.small;
+        Sprite sprite = large && Current.largeSprite != null ? Current.largeSprite : Current.sprite;
 
         Init(index, title, sprite, hp: PerTurn, dmg: Turns);   // main: 수치, sub: 횟수
 
@@ -82,8 +66,6 @@ public class Card_Potion : Card
         if (IsOverTime) Turns = Dmg;
         Total = Turns > 0 ? PerTurn * Turns : PerTurn;   // 즉시 효과는 Total = PerTurn
     }
-    // 포션 종류를 하나 무작위로 뽑는다 (모두 같은 확률)
-    Kind PickKind() => kinds[UnityEngine.Random.Range(0, kinds.Count)];
 
     public override IEnumerator OnInteract(Card_Player player, CardManager board)
     {

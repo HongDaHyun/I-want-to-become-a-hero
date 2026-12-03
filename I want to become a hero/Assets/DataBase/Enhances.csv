@@ -1,0 +1,3 @@
+name,target,minLevel,maxLevel,chance,sprite
+황금 모루,Weapon,1,3,0.6,Anvil_Gold
+황금 망치,Shield,1,3,0.6,Hammer_Gold

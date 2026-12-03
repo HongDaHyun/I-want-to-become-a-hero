@@ -12,16 +12,7 @@ public class Card_Enhance : Card
 {
     public override CardType Type => CardType.Item;
 
-    [Title("강화")]
-    [SerializeField, Range(0f, 1f)] float baseChance = 0.6f;          // 레벨 1일 때 성공 확률
-    [SerializeField] Vector2Int levelRange = new Vector2Int(1, 3);    // 무기 기준 상승폭 범위 (둘 다 포함)
     [SerializeField] float shieldMul = 1.5f;                          // 방패 상승폭 = 레벨 × 이 값 (올림)
-
-    [Title("황금 모루 (무기 강화)")]
-    [SerializeField] Sprite anvilPortrait;
-
-    [Title("황금 망치 (방패 강화)")]
-    [SerializeField] Sprite hammerPortrait;
 
     [Title("두근두근 연출")]
     [SerializeField] float suspense = 0.45f;   // 결과 전에 카드가 떨리는 시간
@@ -31,17 +22,16 @@ public class Card_Enhance : Card
     public int Percent { get; private set; }   // 성공 확률 (%)
     bool IsWeapon => Target == RepairTarget.Weapon;
 
-    public void Setup(int index)
+    public void Setup(int index, EnhanceData data)
     {
-        Target = Random.Range(0, 2) == 0 ? RepairTarget.Weapon : RepairTarget.Shield;
+        Target = data.target;
 
-        int level = Random.Range(levelRange.x, levelRange.y + 1);
+        int level = Random.Range(data.minLevel, data.maxLevel + 1);
         Amount = IsWeapon ? level : Mathf.CeilToInt(level * shieldMul);   // 방패는 1.5배
-        Percent = Mathf.RoundToInt(baseChance * 100f / level);             // 상승폭에 반비례
+        Percent = Mathf.RoundToInt(data.chance * 100f / level);           // 상승폭에 반비례
 
-        Init(index, IsWeapon ? "황금 모루" : "황금 망치", IsWeapon ? anvilPortrait : hammerPortrait,
-             hp: Amount, dmg: Percent);                       // main: 상승폭, sub: 확률
-        subValueTxt.text = $"{Percent}<size=70%>%</size>";   // sub 칸에 60% 표시
+        Init(index, data.name, data.sprite, hp: Amount, dmg: Percent);    // main: 상승폭, sub: 확률
+        subValueTxt.text = $"{Percent}<size=70%>%</size>";
     }
 
     // 피격으로 숫자가 깎이면 실제 상승폭도 맞춘다 (main = 상승폭)

@@ -110,6 +110,7 @@ public class GameOverCutscene : MonoBehaviour
         zoomIn.Join(dim.DOFade(dimAlpha, zoomDuration));
         zoomIn.Join(cardRt.DOMove(focus.position, zoomDuration).SetEase(Ease.OutCubic));
         zoomIn.Join(cardRt.DOScale(zoomScale, zoomDuration).SetEase(Ease.OutBack));
+        zoomIn.Join(cardRt.DOLocalRotate(Vector3.zero, zoomDuration).SetEase(Ease.OutCubic));   // 기울어져 있었으면 줌인하며 똑바로
         yield return zoomIn.WaitForCompletion();
 
         // ── 2. 서서히 흑백 ──
@@ -247,6 +248,7 @@ public class GameOverCutscene : MonoBehaviour
         if (restarting) return;
         restarting = true;
 
+        if (PerkManager.HasInstance) PerkManager.Instance.Deposit(GameManager.Instance.coin);   // 그 판의 코인 전부 → 통장
         GameManager.Instance.ResetRun();
         DOTween.KillAll();
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);

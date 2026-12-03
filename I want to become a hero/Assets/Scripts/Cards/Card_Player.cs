@@ -44,13 +44,13 @@ public class Card_Player : Card
 
     public void Setup(int index, PlayerData data)
     {
-        Init(index, data.job, data.sprite, data.hurtSprite, hp: data.hp);
+        Init(index, data.job, data.sprite, data.hurtSprite, hp: data.hp + PerkManager.MaxHpBonus);
     }
 
     // 승진: 직급 이름, 그림, 최대 체력을 새 직급으로 + 체력 최대 회복 (장비, 버프는 유지)
     public void Promote(PlayerData data)
     {
-        Init(Index, data.job, data.sprite, data.hurtSprite, hp: data.hp);   // Init이 체력을 최대치로 채움
+        Init(Index, data.job, data.sprite, data.hurtSprite, hp: data.hp + PerkManager.MaxHpBonus);   // Init이 체력을 최대치로 채움
         RecalcDmg();             // Init이 공격력을 0으로 바꾸니 무기 공격력을 다시 반영
     }
 

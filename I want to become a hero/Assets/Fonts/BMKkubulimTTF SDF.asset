@@ -189,7 +189,17 @@ MonoBehaviour:
     m_Height: 1023
   m_FontFeatureTable:
     m_MultipleSubstitutionRecords: []
-    m_LigatureSubstitutionRecords: []
+    m_LigatureSubstitutionRecords:
+    - m_ComponentGlyphIDs: 49000000490000004c000000u
+      m_LigatureGlyphID: 3005
+    - m_ComponentGlyphIDs: 49000000490000004f000000u
+      m_LigatureGlyphID: 3006
+    - m_ComponentGlyphIDs: 4900000049000000u
+      m_LigatureGlyphID: 3002
+    - m_ComponentGlyphIDs: 490000004c000000u
+      m_LigatureGlyphID: 3003
+    - m_ComponentGlyphIDs: 490000004f000000u
+      m_LigatureGlyphID: 3004
     m_GlyphPairAdjustmentRecords: []
     m_MarkToBaseAdjustmentRecords: []
     m_MarkToMarkAdjustmentRecords: []

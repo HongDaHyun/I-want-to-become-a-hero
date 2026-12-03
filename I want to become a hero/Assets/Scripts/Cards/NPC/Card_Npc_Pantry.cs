@@ -70,12 +70,16 @@ public class Card_Npc_Pantry : Card_Npc_Choice
 
     Outcome Roll()
     {
-        int total = successWeight + failWeight + nothingWeight;
+        float luck = Mathf.Clamp01(PerkManager.Stat(PerkStat.CoffeeLuck));   // 인맥: 실패 일부를 성공으로
+        int fail = Mathf.RoundToInt(failWeight * (1f - luck));
+        int success = successWeight + (failWeight - fail);
+
+        int total = success + fail + nothingWeight;
         if (total <= 0) return Outcome.Nothing;
 
         int r = Random.Range(0, total);
-        if (r < successWeight) return Outcome.Success;
-        if (r < successWeight + failWeight) return Outcome.Fail;
+        if (r < success) return Outcome.Success;
+        if (r < success + fail) return Outcome.Fail;
         return Outcome.Nothing;
     }
 }

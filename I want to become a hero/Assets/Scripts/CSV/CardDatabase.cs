@@ -18,11 +18,16 @@ public class CardDatabase : ScriptableObject
     [Title("게임씬 DB")]
     public CsvSet<PlayerData> players = new CsvSet<PlayerData>();
     public CsvSet<MonsterData> monsters = new CsvSet<MonsterData>();
-    public CsvSet<TrapData> traps = new CsvSet<TrapData>();
-    public CsvSet<ItemData> items = new CsvSet<ItemData>();
+    public CsvSet<CountTrapData> countTraps = new CsvSet<CountTrapData>();
+    public CsvSet<RotateTrapData> rotateTraps = new CsvSet<RotateTrapData>();
+    public CsvSet<TimerTrapData> timerTraps = new CsvSet<TimerTrapData>();
+    public CsvSet<PotionData> potions = new CsvSet<PotionData>();
+    public CsvSet<RepairData> repairs = new CsvSet<RepairData>();
+    public CsvSet<EnhanceData> enhances = new CsvSet<EnhanceData>();
 
     [Title("전역 DB")]
     public CsvSet<EquipmentData> equipments = new CsvSet<EquipmentData>();
+    public CsvSet<PerkData> perks = new CsvSet<PerkData>();
 
     // CSV 파일을 저장하면 에디터가 자동으로 호출한다(CardDatabaseAutoImport). 수동으로 눌러도 된다.
     [Button("CSV 모두 불러오기")]

@@ -13,26 +13,26 @@ public class Card_Trap_Rotate : Card_Trap
 {
     public enum Dir { Up, Right, Down, Left }
 
-    [Serializable]
-    public class Variant
-    {
-        public string name;          // 트랩 이름
-        public Sprite sprite;        // 회전 0도일 때 그림
-        public List<Dir> dirs;       // 회전 0도일 때 발사구 방향
-    }
-
-    [Title("회전형")]
-    [SerializeField] List<Variant> variants = new List<Variant>();
     [SerializeField] float rotateDuration = 0.3f;
 
-    Variant current;
     int step;                                     // 시계방향으로 몇 번 돌았는지 (0~3)
     readonly List<Card> dead = new List<Card>();
 
+    RotateTrapData data;
+    readonly List<Dir> dirs = new List<Dir>();   // CSV의 dirs를 읽어 둔 발사 방향
+
+    public void Setup(int index, bool skipFirstTick, RotateTrapData data)
+    {
+        this.data = data;
+        SetupTrap(index, skipFirstTick, data.minDmg, data.maxDmg);
+    }
+
     protected override void OnSetup(int index)
     {
-        current = variants[UnityEngine.Random.Range(0, variants.Count)];
-        Init(index, current.name, current.sprite, hp: Power);   // main: 공격력, 카운트 없음
+        dirs.Clear();
+        foreach (string s in (data.dirs ?? "").Split(';'))   // "Left;Right" → Left, Right
+            if (Enum.TryParse(s.Trim(), true, out Dir d)) dirs.Add(d);
+        Init(index, data.name, data.sprite, hp: Power);   // main: 공격력, 카운트 없음
 
         step = UnityEngine.Random.Range(0, 4);                   // 처음 방향도 무작위
         portraitRect.DOKill();
@@ -65,7 +65,7 @@ public class Card_Trap_Rotate : Card_Trap
     {
         dead.Clear();
         Tween last = null;
-        foreach (Dir d in current.dirs)
+        foreach (Dir d in dirs)
         {
             Vector2Int v = Rotate(ToVector(d), step);
             last = board.ShootArrow(Index, v, () =>                 // 화살이 도착하는 순간 피해

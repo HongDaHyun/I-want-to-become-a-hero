@@ -51,6 +51,16 @@ public class CardManager : Singleton<CardManager>
     [Title("카드 생성")]
     [SerializeField] CardSpawnTable spawnTable;
 
+    [Title("트랩 종류 비율")]
+    [SerializeField, Min(0)] int countTrapWeight = 1;
+    [SerializeField, Min(0)] int rotateTrapWeight = 1;
+    [SerializeField, Min(0)] int timerTrapWeight = 1;
+
+    [Title("아이템 종류 비율")]
+    [SerializeField, Min(0)] int potionWeight = 1;
+    [SerializeField, Min(0)] int repairWeight = 1;
+    [SerializeField, Min(0)] int enhanceWeight = 1;
+
     [Title("카드 DB")]
     [SerializeField, Required] CardDatabase cardDB;
 
@@ -222,8 +232,7 @@ public class CardManager : Singleton<CardManager>
 
     Card SpawnEquipment(int idx)
     {
-        // TODO: 메인화면에서 해금한 장비만 후보
-        if (!cardDB.equipments.TryPickRandom(out EquipmentData data))
+        if (!cardDB.equipments.TryPickRandom(e => PerkManager.EquipmentAvailable(e.ID), out EquipmentData data))
         {
             Debug.LogWarning("[CardManager] 해금된 장비가 없어서 몬스터를 생성합니다.");
             return null;
@@ -254,44 +263,78 @@ public class CardManager : Singleton<CardManager>
         return card;
     }
 
+    // a : b : c 비율로 0, 1, 2 중 하나 (모두 0이면 0)
+    static int PickWeighted(int a, int b, int c)
+    {
+        int total = a + b + c;
+        if (total <= 0) return 0;
+        int r = Random.Range(0, total);
+        return r < a ? 0 : r < a + b ? 1 : 2;
+    }
+
     // 아이템: 종류별 카드 중 하나를 생성 (지금은 포션만)
     // 모루, 고철, 폭탄을 만들면 여기서 무작위로 고르게 늘리면 된다
+    // 아이템: 종류는 인스펙터 비율로, 그 종류 안에서는 CSV의 줄 중 무작위
     Card SpawnItem(int idx)
     {
-        switch (Random.Range(0, 3))   // 0: 포션, 1: 수리
+        switch (PickWeighted(potionWeight, repairWeight, enhanceWeight))
         {
             case 0:
+                if (!cardDB.potions.TryPickRandom(out PotionData potionData)) break;
                 Card_Potion potion = Spawn<Card_Potion>("Potion", idx);
-                potion.Setup(idx, player.MaxHp);   // 포션 종류와 수치는 생성할 때 무작위
+                potion.Setup(idx, player.MaxHp, potionData);   // 수치는 최대 체력 기준
                 return potion;
 
             case 1:
+                if (!cardDB.repairs.TryPickRandom(out RepairData repairData)) break;
                 Card_Repair repair = Spawn<Card_Repair>("Repair", idx);
-                repair.Setup(idx);
+                repair.Setup(idx, repairData);
                 return repair;
 
             default:
+                if (!cardDB.enhances.TryPickRandom(out EnhanceData enhanceData)) break;
                 Card_Enhance enhance = Spawn<Card_Enhance>("Enhance", idx);
-                enhance.Setup(idx);
+                enhance.Setup(idx, enhanceData);
                 return enhance;
         }
+
+        Debug.LogWarning("[CardManager] 아이템 CSV가 비어 있어 몬스터를 생성합니다.");
+        return SpawnMonster(idx);
     }
 
+    // 트랩: 종류는 인스펙터 비율로, 그 종류 안에서는 CSV의 줄 중 무작위 (질문 카드 제외)
+    // built = false(보드를 처음 깔 때)면 첫 카운트를 건너뛰지 않음
     Card SpawnTrap(int idx)
     {
-        Card_Trap trap;
-        switch (Random.Range(0, 3))
+        switch (PickWeighted(countTrapWeight, rotateTrapWeight, timerTrapWeight))
         {
-            case 0: trap = Spawn<Card_Trap_Count>("TrapCount", idx); break;    // 턴제형
-            case 1: trap = Spawn<Card_Trap_Rotate>("TrapRotate", idx); break;  // 회전형
-            default: trap = Spawn<Card_Trap_Timer>("TrapTimer", idx); break;    // 타이머형
+            case 0:
+                if (!cardDB.countTraps.TryPickRandom(out CountTrapData countData)) break;
+                Card_Trap_Count count = Spawn<Card_Trap_Count>("TrapCount", idx);
+                count.Setup(idx, built, countData);
+                return count;
+
+            case 1:
+                if (!cardDB.rotateTraps.TryPickRandom(out RotateTrapData rotateData)) break;
+                Card_Trap_Rotate rotate = Spawn<Card_Trap_Rotate>("TrapRotate", idx);
+                rotate.Setup(idx, built, rotateData);
+                return rotate;
+
+            default:
+                if (!cardDB.timerTraps.TryPickRandom(t => !t.playerOnly, out TimerTrapData timerData)) break;
+                Card_Trap_Timer timer = Spawn<Card_Trap_Timer>("TrapTimer", idx);
+                timer.Setup(idx, built, timerData);
+                return timer;
         }
-        trap.Setup(idx, built);   // 보드를 처음 만들 때(built = false)는 건너뛰지 않음
-        return trap;
+
+        Debug.LogWarning("[CardManager] 트랩 CSV가 비어 있어 몬스터를 생성합니다.");
+        return SpawnMonster(idx);
     }
 
     Card_Coin SpawnCoin(int idx, int amount)
     {
+        amount = Mathf.RoundToInt(amount * (1f + PerkManager.Stat(PerkStat.CoinMul)));   // 재테크
+
         Card_Coin coin = Spawn<Card_Coin>("Coin", idx);
         coin.Setup(idx, amount);
         return coin;
@@ -322,8 +365,11 @@ public class CardManager : Singleton<CardManager>
 
     public Card SpawnQuestion(int idx)
     {
+        if (!cardDB.timerTraps.TryPickRandom(t => t.playerOnly, out TimerTrapData data))
+            Debug.LogError("[CardManager] TimerTraps.csv에 playerOnly가 true인 줄(질문)이 없습니다.");
+
         Card_Trap_Timer q = Spawn<Card_Trap_Timer>("Question", idx);
-        q.Setup(idx, true);   // 생긴 턴에는 카운트가 줄지 않음
+        q.Setup(idx, true, data);   // 생긴 턴에는 카운트가 줄지 않음
         return q;
     }
 
@@ -476,6 +522,8 @@ public class CardManager : Singleton<CardManager>
     // 몬스터 처치: 카드 자리에서 경험치 젬이 흩어져 나와 레벨 별로 빨려 들어간다
     public void PlayExpGems(Card from, int count)
     {
+        count = Mathf.RoundToInt(count * (1f + PerkManager.Stat(PerkStat.ExpMul)));   // 야근
+
         if (xpBar == null || count <= 0) return;
         xpBar.PlayGems(from.transform.position, count, cardSize.x * 0.45f);   // 카드 크기에 맞춰 흩어지는 범위
     }
@@ -760,11 +808,15 @@ public class CardManager : Singleton<CardManager>
         StartCoroutine(gameOverCutscene.Play(player, data));
     }
 
+    readonly HashSet<Card> replacing = new HashSet<Card>();   // 지금 사라지는 중인 카드 (두 번 처리 방지)
+
     // 카드를 그 자리에서 다른 카드로 바꾼다 (상자 열기 등). 플레이어는 이동하지 않음
     // spawn: 그 자리에 놓을 카드를 직접 정할 때 (비우면 SpawnAfter 규칙)
     public IEnumerator ReplaceCard(Card old, System.Func<int, Card> spawn = null)
     {
         int idx = old.Index;
+        // 이미 보드에서 빠졌거나(다른 카드로 바뀜), 지금 사라지는 중이면 무시
+        if (cards[idx] != old || !replacing.Add(old)) yield break;
         if (old is Card_Monster dead && dead.IsDead) GameManager.Instance.kills++;   // 보스 포함, 트랩으로 죽어도 집계
 
         Sequence seq = DOTween.Sequence().SetLink(gameObject);
@@ -781,6 +833,7 @@ public class CardManager : Singleton<CardManager>
         // 사라진 카드는 풀에 반납
         old.Clicked -= OnCardClicked;
         PoolManager.Instance.TakeToPool<Card>(old.name, old);
+        replacing.Remove(old);   // 풀에 돌아갔으니 다음에 다시 나와도 처리되게
         // 보스가 쓰러지면 남은 질문 카드도 모두 다른 카드로
         if (old is Card_Boss) yield return ClearQuestions();
     }

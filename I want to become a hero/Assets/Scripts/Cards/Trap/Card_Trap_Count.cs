@@ -11,29 +11,24 @@ using System.Collections.Generic;
 public class Card_Trap_Count : Card_Trap
 {
     [Title("턴제형")]
-    [SerializeField] Vector2Int countRange = new Vector2Int(2, 4);
     [SerializeField] Sprite atkOnIcon;    // 활성: 기본 공격력 아이콘
     [SerializeField] Sprite atkOffIcon;   // 비활성: 회색 공격력 아이콘
-
-    [Serializable]
-    public class Variant
-    {
-        public string name;        // 트랩 이름 (예: 곰 덫, 가시 함정)
-        public Sprite active;      // 활성 그림
-        public Sprite inactive;    // 비활성 그림
-    }
-    [SerializeField] List<Variant> variants = new List<Variant>();
-
-    Variant current;
 
     int maxCount;
     public bool Active => Count > 0;
 
+    CountTrapData data;
+
+    public void Setup(int index, bool skipFirstTick, CountTrapData data)
+    {
+        this.data = data;
+        SetupTrap(index, skipFirstTick, data.minDmg, data.maxDmg);
+    }
+
     protected override void OnSetup(int index)
     {
-        current = variants[UnityEngine.Random.Range(0, variants.Count)];   // 곰 덫 / 가시 중 무작위
-        maxCount = UnityEngine.Random.Range(countRange.x, countRange.y + 1);
-        Init(index, current.name, current.active, hp: Power, dmg: maxCount);   // main: 공격력, sub: 카운트
+        maxCount = UnityEngine.Random.Range(data.minCount, data.maxCount + 1);
+        Init(index, data.name, data.sprite, hp: Power, dmg: maxCount);   // main: 공격력, sub: 카운트
         SetCount(maxCount);
     }
 
@@ -53,12 +48,12 @@ public class Card_Trap_Count : Card_Trap
         if (Active)
         {
             SetCount(Count - 1);
-            if (!Active) ChangePortrait(current.inactive);   // 0 → 비활성
+            if (!Active) ChangePortrait(data.offSprite);   // 0 → 비활성
         }
         else
         {
             SetCount(maxCount);                            // 못 밟고 지나감 → 다시 활성
-            ChangePortrait(current.active);
+            ChangePortrait(data.sprite);
         }
         yield return PlayTick().WaitForCompletion();
     }
