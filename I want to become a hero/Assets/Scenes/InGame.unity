@@ -19440,7 +19440,6 @@ MonoBehaviour:
   grayMaterial: {fileID: 2100000, guid: 63976dbf1e957ed4396f1453278e04a9, type: 2}
   grayDuration: 0.4
   grayHold: 0.3
-  quitText: "\uD1F4\uC0AC"
   inkAlpha: 0.85
   quitBoxSprite: {fileID: 21300000, guid: 430b02a376b24754e91e0760af2a4a36, type: 3}
   walkDuration: 1.5
