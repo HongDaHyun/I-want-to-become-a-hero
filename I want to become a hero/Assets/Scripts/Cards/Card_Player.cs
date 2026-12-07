@@ -6,12 +6,20 @@ using System.Collections;
 // 무기 상태가 바뀐 이유 (UI 연출 구분용)
 public enum EquipmentEvent { Equip, Swap, Use, Break, Repair, Enhance, Destroy }
 // 마지막으로 피해를 준 원인 (게임 오버 사유)
-public enum DeathCause { Monster, Boss, Trap, Poison, Question, Npc }
+public enum DeathCause { Monster, Boss, Trap, Poison, Question, Npc, None }
 
 public class Card_Player : Card
 {
     public override CardType Type => CardType.Player;
-    public DeathCause LastHit { get; set; }
+    public DeathCause LastHit { get; private set; }   // 마지막으로 피해를 준 원인
+    public string LastHitBy { get; private set; }     // 마지막으로 피해를 준 카드 이름 (없으면 빈칸)
+
+    // 피해 직전에 호출: 원인 + 누가 (엔딩 판정에 사용)
+    public void SetLastHit(DeathCause cause, Card by = null)
+    {
+        LastHit = cause;
+        LastHitBy = by != null ? by.CardName : "";
+    }
 
     // 착용 중인 무기
     public bool HasWeapon { get; private set; }
@@ -44,13 +52,13 @@ public class Card_Player : Card
 
     public void Setup(int index, PlayerData data)
     {
-        Init(index, data.job, data.sprite, data.hurtSprite, hp: data.hp + PerkManager.MaxHpBonus);
+        Init(index, data.JobName, data.sprite, data.hurtSprite, hp: data.hp + PerkManager.MaxHpBonus);
     }
 
     // 승진: 직급 이름, 그림, 최대 체력을 새 직급으로 + 체력 최대 회복 (장비, 버프는 유지)
     public void Promote(PlayerData data)
     {
-        Init(Index, data.job, data.sprite, data.hurtSprite, hp: data.hp + PerkManager.MaxHpBonus);   // Init이 체력을 최대치로 채움
+        Init(Index, data.JobName, data.sprite, data.hurtSprite, hp: data.hp + PerkManager.MaxHpBonus);   // Init이 체력을 최대치로 채움
         RecalcDmg();             // Init이 공격력을 0으로 바꾸니 무기 공격력을 다시 반영
     }
 
@@ -296,7 +304,7 @@ public class Card_Player : Card
 
         if (PoisonTurns > 0)
         {
-            LastHit = DeathCause.Poison;
+            SetLastHit(DeathCause.Poison);   // 서서히 퍼진 독: 누구인지는 비움
             TakeDmg(PoisonAmount);                 // 독은 방패로 막을 수 없다
             board.PlayPoisonFx(this, PoisonAmount);
             PoisonTurns--;

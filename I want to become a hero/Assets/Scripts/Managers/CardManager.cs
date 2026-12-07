@@ -5,6 +5,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.LowLevel;
+using static Unity.VisualScripting.Member;
 
 public class CardManager : Singleton<CardManager>
 {
@@ -39,8 +40,10 @@ public class CardManager : Singleton<CardManager>
     [SerializeField] string[] npcPools = { "Npc_Pantry", "Npc_Cleaner" };   // 무작위로 나올 NPC 풀 이름들
     [SerializeField] PromotionCutscene promotionCutscene;
     [SerializeField] GameOverCutscene gameOverCutscene;
-    [SerializeField] int[] examinerLevels = { 5, 10, 15 };      // 이 레벨들에 도달할 때마다 인사 담당 등장
-    int examinerCount;      // 지금까지 등장한 횟수 (다음 등장 레벨 = examinerLevels[examinerCount])
+    [SerializeField, Range(0f, 1f)] float promotionChance = 0.5f;   // 기본 승진 확률
+    [SerializeField, ReadOnly] int exp;   // 지금 경험치 (Inspector에서 확인용)
+    public int Exp => exp;                // 밖에서는 읽기만 (XPBar 표시용)
+    bool examRunning;   // 진급 시험 진행 중 (인사 담당이 또 나오지 않게)
 
     [Title("코인")]
     [SerializeField] int monsterCoinMul = 5;                               // 몬스터 코인 = 최대 체력 × 이 값
@@ -88,12 +91,17 @@ public class CardManager : Singleton<CardManager>
 
     private void Start()
     {
+        if (EndingManager.HasInstance) EndingManager.Instance.Changed += OnEndingsChanged;   // 새 엔딩 → 탭·뱃지 바로 갱신
         BuildBoard();
     }
+
+    void OnEndingsChanged() => PromotionChanged?.Invoke();
 
     protected override void OnDestroy()
     {
         base.OnDestroy();   // 싱글톤의 Instance 정리
+
+        if (EndingManager.HasInstance) EndingManager.Instance.Changed -= OnEndingsChanged;
 
         if (areaNotifier != null) areaNotifier.SizeChanged -= OnBoardAreaChanged;
 
@@ -137,11 +145,10 @@ public class CardManager : Singleton<CardManager>
     // exclude: 이번엔 뽑지 않을 종류 (상자 자리에 상자가 또 나오지 않게)
     Card SpawnRandom(int idx, CardType? exclude = null)
     {
-        // 다음 등장 레벨에 도달하면 다음 빈 칸은 무조건 인사 담당
-        if (built && examinerCount < examinerLevels.Length
-                  && GameManager.Instance.lv >= examinerLevels[examinerCount])
+        // 경험치 바가 가득 차면 다음 빈 칸은 무조건 인사 담당 (진급 시험)
+        if (built && !examRunning && ExamReady)
         {
-            examinerCount++;
+            examRunning = true;
             return SpawnExaminer(idx, Card_Examiner.Phase.Intro);
         }
 
@@ -195,28 +202,28 @@ public class CardManager : Singleton<CardManager>
         PlayerData data;
         if (cardDB.players.Count > 0)
         {
-            int rank = Mathf.Clamp(GameManager.Instance.rank, 0, cardDB.players.Count - 1);
-            data = cardDB.players.rows[rank];
+            data = cardDB.PlayerOf(GameManager.Instance.rank);
         }
         else
         {
             Debug.LogError("[CardManager] 플레이어 데이터가 비어 있습니다.");
-            data = new PlayerData { job = "???", hp = 10 };
+            data = new PlayerData { job = Rank.인턴, hp = 10 };
         }
 
         Card_Player card = Spawn<Card_Player>("Player", idx);
         card.Setup(idx, data);
+        if (xpBar != null) xpBar.SetRank(data, false);   // 사원증 (연출 없이)
         return card;
     }
 
     Card_Monster SpawnMonster(int idx)
     {
-        int level = GameManager.Instance.lv;
+        Rank rank = GameManager.Instance.rank;
 
-        // 플레이어 레벨이 minLv 이상, maxLv 이하인 몬스터만 후보
-        if (!cardDB.monsters.TryPickRandom(m => level >= m.minLv && level <= m.maxLv, out MonsterData data))
+        // 지금 직급이 minRank ~ maxRank 사이인 몬스터만 후보
+        if (!cardDB.monsters.TryPickRandom(m => rank >= m.minRank && rank <= m.maxRank, out MonsterData data))
         {
-            Debug.LogWarning($"[CardManager] 레벨 {level}에 맞는 몬스터가 없습니다. 제한 없이 뽑습니다.");
+            Debug.LogWarning($"[CardManager] 직급 {rank}에 맞는 몬스터가 없습니다. 제한 없이 뽑습니다.");
 
             if (!cardDB.monsters.TryPickRandom(out data))
             {
@@ -494,8 +501,47 @@ public class CardManager : Singleton<CardManager>
         yield return choiceBubble.Ask((RectTransform)player.transform);
     }
 
-    // 다음 직급이 있는지 (마지막 직급이면 더 승진할 수 없음)
-    public bool HasNextRank => GameManager.Instance.rank + 1 < cardDB.players.Count;
+    // ───────── 경험치 / 진급 (경험치는 여기, 직급·추가 확률은 GameManager) ─────────
+
+    public event System.Action ExpChanged;          // 경험치가 바뀔 때 (XPBar가 구독)
+    public event System.Action PromotionChanged;    // 승진 확률이 바뀔 때 (PromotionChanceUI가 구독)
+
+    // 지금 직급의 진급 필요 경험치 (Player.txt promoteExp)
+    public int ExpToPromote => cardDB.PlayerOf(GameManager.Instance.rank).promoteExp;
+
+    // 바가 가득 참 → 진급 시험 (끝날 때까지 경험치 고정)
+    public bool ExamReady => ExpToPromote > 0 && exp >= ExpToPromote;
+
+    public void AddExp(int amount)
+    {
+        if (ExamReady) return;   // 시험이 끝날 때까지 바는 1.0에 고정
+        exp = Mathf.Min(exp + amount, ExpToPromote);   // 넘친 경험치는 버림
+        ExpChanged?.Invoke();
+    }
+
+    // 진급 시험이 끝나면 (합격·불합격 모두) 0부터 다시
+    public void ResetExp()
+    {
+        exp = 0;
+        ExpChanged?.Invoke();
+    }
+
+    // 승진 확률 = 기본 + 추가(NPC 등) + 엔딩 수집 + 퍽
+    public float PromotionChance =>
+        Mathf.Clamp01(promotionChance + GameManager.Instance.promotionBonus + EndingManager.Bonus + PerkManager.Stat(PerkStat.PromotionChance));
+
+    // 엔딩 수집 보너스: 모은 즉시 반영 (사원증 뱃지에 표시)
+    public float EndingBonus => EndingManager.Bonus;
+
+    // 진급 시험 판정: 다음 직급이 있고, 확률에 당첨되면 합격 (마지막 직급이면 항상 불합격)
+    public bool RollPromotion() => cardDB.HasNextRank(GameManager.Instance.rank) && Random.value < PromotionChance;
+
+    public void AddPromotionBonus(float amount)
+    {
+        GameManager gm = GameManager.Instance;
+        gm.promotionBonus = Mathf.Clamp01(gm.promotionBonus + amount);
+        PromotionChanged?.Invoke();
+    }
 
     // 시험 결과 연출: 도장(합격/불합격). 합격이면 연기에 가려진 순간 다음 직급으로 바뀜
     public IEnumerator PlayExamResult(bool pass)
@@ -504,7 +550,7 @@ public class CardManager : Singleton<CardManager>
         if (pass)
         {
             GameManager.Instance.rank++;
-            next = cardDB.players.rows[GameManager.Instance.rank];
+            next = cardDB.PlayerOf(GameManager.Instance.rank);
         }
 
         if (promotionCutscene != null)
@@ -517,11 +563,18 @@ public class CardManager : Singleton<CardManager>
             player.Promote(next);
             yield return new WaitForSeconds(0.4f);
         }
+
+        // 시험 끝: 합격·불합격 모두 바를 0부터 (합격이면 rank가 이미 올라 있어 새 직급의 필요 경험치로 표시됨)
+        ResetExp();
+        if (pass && xpBar != null) xpBar.SetRank(next, true);   // 사원증 뒤집기 → 새 밴드 색 + 직급
+        examRunning = false;
     }
 
-    // 몬스터 처치: 카드 자리에서 경험치 젬이 흩어져 나와 레벨 별로 빨려 들어간다
+    // 몬스터 처치: 카드 자리에서 경험치 젬이 흩어져 나와 사원증으로 빨려 들어간다
     public void PlayExpGems(Card from, int count)
     {
+        if (from is Card_Boss) return;   // 보스는 경험치 없음
+
         count = Mathf.RoundToInt(count * (1f + PerkManager.Stat(PerkStat.ExpMul)));   // 야근
 
         if (xpBar == null || count <= 0) return;
@@ -712,11 +765,11 @@ public class CardManager : Singleton<CardManager>
 
     // 카드에 피해를 준다. 카드가 부서지면 true (호출한 쪽이 RemoveCards로 정리)
     // 플레이어: 방패가 먼저 막음 / 그 외: hpIcon 숫자가 깎임 (hpIcon이 없으면 무시)
-    public bool HitCard(Card target, int dmg, DeathCause cause = DeathCause.Trap)
+    public bool HitCard(Card target, int dmg, DeathCause cause = DeathCause.Trap, Card source = null)
     {
         if (target is Card_Player p)
         {
-            p.LastHit = cause;
+            p.SetLastHit(cause, source);   // source: 피해를 준 카드 (트랩 등)
             p.TakeHit(dmg, out _, out int hpLoss);
             if (hpLoss > 0) { PlayHitFx(p, hpLoss); p.PlayHit(); }
             return false;
@@ -802,10 +855,19 @@ public class CardManager : Singleton<CardManager>
     void OnPlayerDead()
     {
         inputLocked = true;
+
+        // 순직 엔딩 판정 → 이번 판에 모은 엔딩 전부(판 도중 + 방금)를 영수증으로
+        var newEndings = new List<EndingData>();
+        if (EndingManager.HasInstance)
+        {
+            EndingManager.Instance.ReportDeath(player.LastHit, player.LastHitBy);
+            newEndings.AddRange(EndingManager.Instance.RunUnlocked);
+        }
+
         if (gameOverCutscene == null) { Debug.Log("Player Dead"); return; }
 
-        PlayerData data = cardDB.players.rows[GameManager.Instance.rank];
-        StartCoroutine(gameOverCutscene.Play(player, data));
+        PlayerData data = cardDB.PlayerOf(GameManager.Instance.rank);
+        StartCoroutine(gameOverCutscene.Play(player, data, newEndings));
     }
 
     readonly HashSet<Card> replacing = new HashSet<Card>();   // 지금 사라지는 중인 카드 (두 번 처리 방지)

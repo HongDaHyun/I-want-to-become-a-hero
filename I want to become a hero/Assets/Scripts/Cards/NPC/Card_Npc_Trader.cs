@@ -50,6 +50,7 @@ public class Card_Npc_Trader : Card_Npc_Choice
         else
         {
             yield return board.Say(this, failLines);
+            if (EndingManager.HasInstance) EndingManager.Instance.AddCount("toad");   // 투자 실패
         }
     }
 }

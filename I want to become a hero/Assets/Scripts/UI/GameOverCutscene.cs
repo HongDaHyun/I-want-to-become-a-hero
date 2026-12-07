@@ -40,7 +40,6 @@ public class GameOverCutscene : MonoBehaviour
     [SerializeField] float grayHold = 0.3f;
 
     [Title("도장")]
-    [SerializeField] string quitText = "퇴사";
     [SerializeField, Range(0f, 1f)] float inkAlpha = 0.85f;
 
     [Title("퇴사 박스")]
@@ -54,47 +53,44 @@ public class GameOverCutscene : MonoBehaviour
     [Title("인사기록카드")]
     [SerializeField, Required] CanvasGroup panelGroup;   // 패널 전체 (자체 Canvas Sort 80 + Graphic Raycaster)
     [SerializeField, Required] RectTransform panel;
-    [SerializeField, Required] Button specUpButton;      // 스펙업 하러 가기 (메인화면이 생기기 전까지는 재시작)
+    [SerializeField, Required] Button specUpButton;      // 스펙업 하러 가기 -> 퍽트리 씬
     [SerializeField] Image photo;                         // 사진 칸: 최종 직급의 모습
-    [SerializeField] TMP_Text rankTxt, nameTxt, promoteTxt;              // 사진 옆 3줄
+    [SerializeField] TMP_Text rankTxt, nameTxt, severanceTxt;              // 사진 옆 3줄 (직급, 이름, 퇴직금)
     [SerializeField] TMP_Text turnTxt, killTxt, coinTxt, reasonTxt;      // 아래 4줄
     [SerializeField] Image panelStamp;                    // 왼쪽 아래 도장 (흰색 틀, 빨간 잉크)
     [SerializeField] TMP_Text panelStampText;
     [SerializeField] float panelFade = 0.3f;
     [SerializeField, Range(0f, 1f)] float panelDimAlpha = 0.8f;
+    [SerializeField] EndingReceipt receipt;              // 새로 모은 엔딩 영수증 (비우면 생략)
 
     [Title("인사기록카드 글자")]
-    [SerializeField] string heroName = "용사";
-    [SerializeField] string promoteFormat = "{0}번";
     [SerializeField] string turnFormat = "{0}턴";
     [SerializeField] string killFormat = "{0}마리";
-    [SerializeField] string panelStampWord = "권고사직";
-
-    [Title("사유 (마지막으로 피해를 준 원인)")]
-    [SerializeField] string reasonMonster = "업무상 재해";
-    [SerializeField] string reasonBoss = "상사와의 갈등";
-    [SerializeField] string reasonTrap = "안전사고";
-    [SerializeField] string reasonPoison = "과로";
-    [SerializeField] string reasonQuestion = "면접 탈락";
-    [SerializeField] string reasonNpc = "카페인 과다";
+    [SerializeField] string perkTreeScene = "PerkTree";   // 스펙업 하러 가기로 넘어갈 씬 (Build Profiles의 Scene List에 있어야 함)
 
     readonly List<Image> cardImages = new List<Image>();
     Material grayInstance;
     bool restarting;
+    int severance;
+    EndingTab endTab;   // 이번 퇴사의 종류 (도장 글자와 색)
 
     void OnDestroy()
     {
         if (grayInstance != null) Destroy(grayInstance);
     }
 
-    public IEnumerator Play(Card_Player card, PlayerData data)
+    // tab: 체력 0으로 끝나면 순직 (나중에 죽지 않고 끝나는 퇴사 엔딩이 생기면 퇴사를 넘김)
+    public IEnumerator Play(Card_Player card, PlayerData data, IReadOnlyList<EndingData> newEndings = null, EndingTab tab = EndingTab.순직)
     {
+        endTab = tab;
+
         yield return new WaitForSeconds(startDelay);
 
         gameObject.SetActive(true);
         transform.SetAsLastSibling();
         mark.gameObject.SetActive(false);
         panelGroup.gameObject.SetActive(false);
+        if (receipt != null) receipt.Hide();
         SetAlpha(dim, 0f);
 
         RectTransform cardRt = (RectTransform)card.transform;
@@ -113,18 +109,22 @@ public class GameOverCutscene : MonoBehaviour
         zoomIn.Join(cardRt.DOLocalRotate(Vector3.zero, zoomDuration).SetEase(Ease.OutCubic));   // 기울어져 있었으면 줌인하며 똑바로
         yield return zoomIn.WaitForCompletion();
 
-        // ── 2. 서서히 흑백 ──
+        // ── 2. 도장 쾅! (퇴사 종류 + 그 탭 색. 인사기록카드 도장과 같음) ──
+        Color ink = EndingPanel.TabColor(endTab);
+        ink.a = inkAlpha;
+        yield return promotion.Stamp(cardRt, endTab.ToString(), ink);
+
+        // ── 3. 카드와 도장이 함께 서서히 흑백 ──
         grayInstance = new Material(grayMaterial);
         grayInstance.SetFloat("_GrayAmount", 0f);
         card.GetComponentsInChildren(true, cardImages);
         foreach (Image img in cardImages) img.material = grayInstance;
-        yield return grayInstance.DOFloat(1f, "_GrayAmount", grayDuration).SetLink(gameObject).WaitForCompletion();
-        yield return new WaitForSeconds(grayHold);
 
-        // ── 3. 도장 쾅! ──
-        Color ink = GameColors.I.outline;
-        ink.a = inkAlpha;
-        yield return promotion.Stamp(cardRt, quitText, ink);
+        Sequence gray = DOTween.Sequence().SetLink(gameObject);
+        gray.Join(grayInstance.DOFloat(1f, "_GrayAmount", grayDuration));
+        gray.Join(promotion.GrayMark(grayDuration));
+        yield return gray.WaitForCompletion();
+        yield return new WaitForSeconds(grayHold);
 
         RectTransform markRt = mark.rectTransform;
         RectTransform portraitRt = card.Portrait.rectTransform;
@@ -198,9 +198,13 @@ public class GameOverCutscene : MonoBehaviour
         show.Join(dim.DOFade(panelDimAlpha, panelFade));
         yield return show.WaitForCompletion();
 
+        // 새 엔딩이 있으면 영수증이 쭉 (다 나온 뒤에 버튼을 누를 수 있음)
+        if (receipt != null && newEndings != null && newEndings.Count > 0)
+            yield return receipt.Play(newEndings);
+
         panelGroup.interactable = true;
         specUpButton.onClick.RemoveAllListeners();
-        specUpButton.onClick.AddListener(Restart);
+        specUpButton.onClick.AddListener(GoSpecUp);
     }
 
     void FillPanel(PlayerData data, DeathCause cause)
@@ -209,49 +213,37 @@ public class GameOverCutscene : MonoBehaviour
 
         // 사진 + 사진 옆 3줄
         if (photo != null) photo.sprite = data.sprite;
-        if (rankTxt != null) rankTxt.text = data.job;
-        if (nameTxt != null) nameTxt.text = heroName;
-        if (promoteTxt != null) promoteTxt.text = string.Format(promoteFormat, gm.rank);   // 직급 번호 = 승진한 횟수
+        if (rankTxt != null) rankTxt.text = data.JobName;
+        if (nameTxt != null) nameTxt.text = gm.heroName;
+        severance = data.severance;   // 죽은 시점의 직급 퇴직금
+        if (severanceTxt != null) severanceTxt.text = severance.ToString();
 
         // 아래 4줄
         if (turnTxt != null) turnTxt.text = string.Format(turnFormat, gm.turns);
         if (killTxt != null) killTxt.text = string.Format(killFormat, gm.kills);
         if (coinTxt != null) coinTxt.text = gm.coinsEarned.ToString();
-        if (reasonTxt != null) reasonTxt.text = ReasonOf(cause);
+        if (reasonTxt != null) reasonTxt.text = EndingManager.TypeOf(cause);   // 유형 (EndingManager에서 관리)
 
-        // 도장 (빨간 잉크)
-        Color ink = GameColors.I.red;
+        // 도장: 퇴사 종류 (순직 / 퇴사) + 그 탭 색 (퇴사 기록부·증명서와 같은 규칙)
+        Color ink = EndingPanel.TabColor(endTab);
         if (panelStamp != null) panelStamp.color = ink;
         if (panelStampText != null)
         {
             panelStampText.color = ink;
-            panelStampText.text = panelStampWord;
+            panelStampText.text = endTab.ToString();
         }
     }
 
-    string ReasonOf(DeathCause cause)
+    // 스펙업 하러 가기: 그 판의 코인 + 퇴직금을 통장에 넣고 퍽트리 씬으로
+    // (기록 초기화는 퍽트리의 "구인하기"에서 → 퍽트리 배지에 마지막 직급이 보임)
+    void GoSpecUp()
     {
-        switch (cause)
-        {
-            case DeathCause.Boss: return reasonBoss;
-            case DeathCause.Trap: return reasonTrap;
-            case DeathCause.Poison: return reasonPoison;
-            case DeathCause.Question: return reasonQuestion;
-            case DeathCause.Npc: return reasonNpc;
-            default: return reasonMonster;
-        }
-    }
-
-    // 스펙업 하러 가기: 지금은 기록을 초기화하고 씬을 처음부터 다시
-    void Restart()
-    {
-        if (restarting) return;
+        if (restarting) return;   // 연타 방지
         restarting = true;
 
-        if (PerkManager.HasInstance) PerkManager.Instance.Deposit(GameManager.Instance.coin);   // 그 판의 코인 전부 → 통장
-        GameManager.Instance.ResetRun();
+        if (PerkManager.HasInstance) PerkManager.Instance.Deposit(GameManager.Instance.coin + severance);
         DOTween.KillAll();
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        SceneManager.LoadScene(perkTreeScene);
     }
 
     static void SetAlpha(Graphic g, float a)

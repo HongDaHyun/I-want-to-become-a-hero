@@ -5,13 +5,23 @@ using UnityEngine;
 // 항목을 추가하려면: 여기에 필드를 쓰고 → 해당 CSV에 같은 이름의 열을 추가하면 끝.
 // Sprite 필드는 CSV에 스프라이트 "이름"을 적으면 불러올 때 자동으로 연결된다. (빈 칸이면 없음)
 
+// 직급 (순서 = Player.txt의 줄 순서. 직급을 추가하면 둘 다 같은 자리에 추가)
+public enum Rank
+{ 인턴, 사원 }
+
 [Serializable]
 public struct PlayerData
 {
-    public string job;
+    public Rank job;
     public int hp;
+    public int promoteExp;      // 진급 시험까지 필요한 경험치
+    public string band;         // 사원증 밴드 색 (16진수, 예: 4D9BE6)
+    public int severance;       // 퇴직금 (이 직급에서 퇴사하면 통장에 들어가는 코인)
     public Sprite sprite;
     public Sprite hurtSprite;
+
+    public Color BandColor => ColorUtility.TryParseHtmlString("#" + band, out Color c) ? c : Color.white;
+    public string JobName => job.ToString();
 }
 
 [Serializable]
@@ -19,8 +29,8 @@ public struct MonsterData
 {
     public string name;
     public int hp;
-    public int minLv;
-    public int maxLv;
+    public Rank minRank;   // 이 직급부터 등장 (비우면 처음부터)
+    public Rank maxRank;   // 이 직급까지 등장 (비우면 끝까지)
     public Sprite sprite;
     public Sprite hurtSprite;
 }
@@ -168,4 +178,36 @@ public enum PerkState
     Locked,      // 선행 노드가 없음
     Available,   // 살 수 있음 (선행 노드 중 하나라도 보유)
     Owned,       // 보유
+}
+
+// 엔딩 수집 탭 (밴드 색도 이걸로 정함)
+public enum EndingTab
+{
+    순직,   // 체력 0
+    퇴사,   // 체력이 남아 있는데 끝남 (예: 오래 버티다 권고사직)
+    특수    // 엔딩이 아닌 경험·업적 (예: 커피 10번 마시기)
+}
+// 엔딩 보안 등급 (값 = 승진 확률 증가량 %)
+public enum Security
+{
+    일반 = 1,
+    대외비 = 2,
+    극비 = 3
+}
+
+[Serializable]
+public struct EndingData
+{
+    public string id;           // 고유 이름 (저장에 사용. 엔딩마다 다르게, 한 번 정하면 바꾸지 않기)
+    public string name;         // 이름 (카드에 표시)
+    public EndingTab tab;
+    public DeathCause cause;    // 순직: 사망 원인 / 퇴사·특수: None
+    public string target;       // 순직 전용: 누구에게 죽었나 (비우면 그 원인 전체). 퇴사·특수는 비움
+    public int count;           // 조건 횟수 (순직은 1)
+    public string reason;       // 사유
+    public string note;         // 비고 (/ = 줄바꿈)
+    public Security security;   // 보안 등급 (일반 +1% / 대외비 +2% / 극비 +3%)
+    public Sprite sprite;       // 카드 가운데 그림 (비우면 없음)
+
+    public float Bonus => (int)security / 100f;   // 승진 확률 증가량 (보안 등급에서 계산, 0.01 = +1%)
 }

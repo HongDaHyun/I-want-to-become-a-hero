@@ -15,11 +15,11 @@ public class PerkBadgeUI : MonoBehaviour
     {
         if (db.players.Count == 0) return;
 
-        int rank = GameManager.HasInstance ? GameManager.Instance.rank : 0;
+        int rank = GameManager.HasInstance ? (int)GameManager.Instance.rank : 0;
         rank = Mathf.Clamp(rank, 0, db.players.Count - 1);
 
         PlayerData data = db.players.rows[rank];
         portrait.sprite = data.sprite;
-        jobTxt.text = data.job;
+        jobTxt.text = data.JobName;
     }
 }

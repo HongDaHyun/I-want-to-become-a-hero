@@ -24,10 +24,20 @@ public class CardDatabase : ScriptableObject
     public CsvSet<PotionData> potions = new CsvSet<PotionData>();
     public CsvSet<RepairData> repairs = new CsvSet<RepairData>();
     public CsvSet<EnhanceData> enhances = new CsvSet<EnhanceData>();
+    public CsvSet<EndingData> endings = new CsvSet<EndingData>();
 
     [Title("전역 DB")]
     public CsvSet<EquipmentData> equipments = new CsvSet<EquipmentData>();
     public CsvSet<PerkData> perks = new CsvSet<PerkData>();
+
+
+    // ───────── 직급 (Rank 순서 = Player.txt 줄 순서) ─────────
+
+    // 직급 → Player.txt 데이터 (범위를 벗어나면 가장 가까운 줄)
+    public PlayerData PlayerOf(Rank r) => players.rows[Mathf.Clamp((int)r, 0, players.Count - 1)];
+
+    // 다음 직급이 Player.txt에 있는지 (마지막 직급이면 더 승진할 수 없음)
+    public bool HasNextRank(Rank r) => (int)r + 1 < players.Count;
 
     // CSV 파일을 저장하면 에디터가 자동으로 호출한다(CardDatabaseAutoImport). 수동으로 눌러도 된다.
     [Button("CSV 모두 불러오기")]

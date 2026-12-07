@@ -61,7 +61,7 @@ public class Card_Trap_Count : Card_Trap
     public override IEnumerator OnInteract(Card_Player player, CardManager board)
     {
         if (!Active) yield break;          // 비활성: 피해 없이 해체
-        board.HitCard(player, Power);      // 활성: 피해를 입고 트랩은 사라짐
+        board.HitCard(player, Power, DeathCause.Trap, this);      // 활성: 피해를 입고 트랩은 사라짐
         yield return new WaitForSeconds(0.35f);
     }
 

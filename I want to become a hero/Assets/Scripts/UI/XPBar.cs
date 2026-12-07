@@ -6,22 +6,33 @@ using UnityEngine.UI;
 using Redcode.Pools;
 
 // 경험치 바: 판 아래에 붙어 판 크기에 맞춰 커지고 작아진다
-// 채움(Filled) + 채움 오른쪽 끝을 따라다니며 출렁이는 물결(4프레임) + 레벨/수치 텍스트
-// 사용: xpBar.SetExp(레벨, 현재 경험치, 필요 경험치)
+// 채움(Filled) + 채움 오른쪽 끝을 따라다니며 출렁이는 물결(4프레임) + 수치 텍스트 + 사원증(직급)
+// 사용: CardManager가 경험치·직급을 알려 줌 (ExpChanged, SetRank)
 public class XPBar : MonoBehaviour
 {
     [Title("구성")]
     [SerializeField, Required] Image fill;              // Image Type: Filled / Horizontal / Origin Left
     [SerializeField, Required] Image wave;              // Fill의 자식, 채움 끝에 붙는 물결
     [SerializeField, Required] Sprite[] waveFrames;     // XP_Wave_0 ~ 3
-    [SerializeField, Required] TMP_Text levelTxt;
     [SerializeField, Required] TMP_Text expTxt;
-    [SerializeField, Required] RectTransform star;      // 레벨 별 (젬이 빨려 들어가는 곳)
+
+    [Title("사원증")]
+    [SerializeField, Required] RectTransform nameTag;   // 사원증 전체 (젬이 빨려 드는 곳, 승진 때 뒤집힘)
+    [SerializeField, Required] Image band;              // 밴드 (Icon_NameTag_Fill, 직급 색)
+    [SerializeField, Required] TMP_Text rankTxt;        // 직급 이름
+    [SerializeField] GameObject badge;                  // 승진 확률 보너스 뱃지 (0이면 숨김)
+    [SerializeField] TMP_Text badgeTxt;
+    [SerializeField] string promotePop = "Effect_Pop2";  // 승진 때 터지는 이펙트 풀 이름
+    [SerializeField] float popSize = 1.4f;              // 이펙트 크기 (사원증 폭 대비)
+
+    [Title("승진 확률 탭")]
+    [SerializeField, Required] TMP_Text promotionTxt;           // PromotionTab 안의 글자
+    [SerializeField] string promotionFormat = "승진 확률: {0}%";
 
     [Title("경험치 젬")]
     [SerializeField, Required] RectTransform fxLayer;   // 젬이 날아다닐 부모 (최상위 Canvas)
     [SerializeField] float gemInterval = 0.07f;          // 젬이 하나씩 도착하는 간격
-    [SerializeField] float gemFlyDuration = 0.4f;        // 별까지 날아가는 시간
+    [SerializeField] float gemFlyDuration = 0.4f;        // 사원증까지 날아가는 시간
 
     [Title("연출")]
     [SerializeField] float idleFps = 6f;                // 평소 출렁임 속도 (초당 프레임)
@@ -30,36 +41,42 @@ public class XPBar : MonoBehaviour
 
     RectTransform waveRect;
     float shown;          // 지금 화면에 보이는 비율 (0~1)
-    int shownLevel = -1;
+    Sequence tagSeq;
     float frameTimer;
     int frame;
     bool rising;
     Sequence seq;
-    GameManager gm;
+    CardManager cm;
+    int shownPercent = -1;   // 지금 탭에 보이는 승진 확률 (처음엔 튀지 않게 -1)
 
     void Awake()
     {
         waveRect = wave.rectTransform;
         fill.raycastTarget = wave.raycastTarget = false;
         Apply(0f);
+        SetBadge(0f);   // 뱃지는 처음엔 숨김 (값은 엔딩 패널이 넣어 줌)
     }
 
     void Start()
     {
-        gm = GameManager.Instance;
-        gm.ExpChanged += OnExpChanged;
-        SetExp(gm.lv, gm.exp, gm.ExpToNext, false);   // 처음엔 연출 없이
+        cm = CardManager.Instance;
+        cm.ExpChanged += OnExpChanged;
+        cm.PromotionChanged += RefreshPromotion;
+        SetExp(cm.Exp, cm.ExpToPromote, false);
+        RefreshPromotion();
     }
 
     void OnDestroy()
     {
-        if (gm != null) gm.ExpChanged -= OnExpChanged;
+        if (cm == null) return;
+        cm.ExpChanged -= OnExpChanged;
+        cm.PromotionChanged -= RefreshPromotion;
     }
 
-    void OnExpChanged() => SetExp(gm.lv, gm.exp, gm.ExpToNext);
+    void OnExpChanged() => SetExp(cm.Exp, cm.ExpToPromote);
 
-    // 경험치 젬 연출: worldFrom에서 count개가 흩어져 나와, 하나씩 별로 빨려 들어간다
-    // 젬이 별에 닿을 때마다 경험치 +1 → 숫자와 바가 하나씩 오른다
+    // 경험치 젬 연출: worldFrom에서 count개가 흩어져 나와, 하나씩 사원증으로 빨려 들어간다
+    // 젬이 사원증에 닿을 때마다 경험치 +1 → 숫자와 바가 하나씩 오른다
     public void PlayGems(Vector3 worldFrom, int count, float spread)
     {
         Vector2 from = (Vector2)fxLayer.InverseTransformPoint(worldFrom) - fxLayer.rect.center;
@@ -68,17 +85,17 @@ public class XPBar : MonoBehaviour
             Gem gem = PoolManager.Instance.GetFromPool<Gem>("ExpGem");
             gem.transform.SetParent(fxLayer, false);
             Vector2 scatter = from + UnityEngine.Random.insideUnitCircle * spread;
-            gem.Play(from, scatter, star, 0.1f + i * gemInterval, gemFlyDuration, OnGemArrive);
+            gem.Play(from, scatter, nameTag, 0.1f + i * gemInterval, gemFlyDuration, OnGemArrive);
         }
     }
 
-    // 젬 하나가 별에 닿음: 경험치 +1, 별이 통통
     void OnGemArrive()
     {
-        gm.AddExp(1);
-        star.DOKill(true);
-        star.localScale = Vector3.one;
-        star.DOPunchScale(Vector3.one * 0.25f, 0.18f, 4, 0.5f).SetLink(gameObject);
+        cm.AddExp(1);
+        if (tagSeq != null && tagSeq.IsActive()) return;   // 뒤집히는 중이면 통통 생략
+        nameTag.DOKill(true);
+        nameTag.localScale = Vector3.one;
+        nameTag.DOPunchScale(Vector3.one * 0.15f, 0.18f, 4, 0.5f).SetLink(gameObject);
     }
 
     void Update()
@@ -93,40 +110,89 @@ public class XPBar : MonoBehaviour
         }
     }
 
-    // 레벨과 경험치 표시. 레벨이 올랐으면 끝까지 찼다가 비우고 다시 차오른다
-    public void SetExp(int level, int cur, int max, bool animate = true)
+    // 경험치 표시. 시험이 끝나 0이 되면 가득 찬 바가 쭉 내려감
+    public void SetExp(int cur, int max, bool animate = true)
     {
         float target = max > 0 ? Mathf.Clamp01((float)cur / max) : 0f;
         expTxt.text = $"{cur}/{max}";
 
         seq?.Kill();
-
-        if (!animate || shownLevel < 0)
+        if (!animate)
         {
-            shownLevel = level;
-            levelTxt.text = level.ToString();
             Apply(target);
             return;
         }
 
         rising = true;
-        seq = DOTween.Sequence().SetLink(gameObject);
+        seq = DOTween.Sequence().SetLink(gameObject)
+            .Append(DOTween.To(() => shown, Apply, target, riseDuration).SetEase(Ease.OutCubic))
+            .OnComplete(() => rising = false)
+            .OnKill(() => rising = false);
+    }
 
-        if (level > shownLevel)   // 레벨업: 끝까지 채우기 → 레벨 숫자 갱신 → 비우고 새 비율까지
+    // 직급 표시: 밴드 색 + 이름. animate면 pop2가 터지면서 바뀜 (승진)
+    public void SetRank(PlayerData data, bool animate)
+    {
+        Color c = data.BandColor;
+        tagSeq?.Kill();
+        nameTag.DOKill(true);              // 통통 튀던 연출도 끝내고
+        nameTag.localScale = Vector3.one;  // 원래 크기에서 시작
+
+        if (!animate)
         {
-            seq.Append(DOTween.To(() => shown, Apply, 1f, riseDuration).SetEase(Ease.OutCubic));
-            seq.AppendCallback(() =>
-            {
-                shownLevel = level;
-                levelTxt.text = level.ToString();
-                levelTxt.transform.DOPunchScale(Vector3.one * 0.4f, 0.3f, 6, 0.5f).SetLink(gameObject);
-                Apply(0f);
-            });
+            rankTxt.text = data.JobName;
+            band.color = c;
+            return;
         }
 
-        seq.Append(DOTween.To(() => shown, Apply, target, riseDuration).SetEase(Ease.OutCubic));
-        seq.OnComplete(() => rising = false);
-        seq.OnKill(() => rising = false);
+        tagSeq = DOTween.Sequence().SetLink(gameObject)
+            .Append(nameTag.DOScale(0.85f, 0.1f).SetEase(Ease.InQuad))   // 살짝 움츠렸다가
+            .AppendCallback(() =>
+            {
+                PlayPromotePop();                                         // 뿅!
+                rankTxt.text = data.JobName;                              // 터지는 순간 새 직급으로
+                band.color = c;
+            })
+            .Append(nameTag.DOScale(1.2f, 0.1f).SetEase(Ease.OutQuad))   // 톡 커졌다가
+            .Append(nameTag.DOScale(1f, 0.25f).SetEase(Ease.OutBack));   // 제자리로
+    }
+
+    // 사원증 가운데에서 이펙트 (젬과 같은 fxLayer 위에)
+    void PlayPromotePop()
+    {
+        Effect fx = PoolManager.Instance.GetFromPool<Effect>(promotePop);
+        fx.transform.SetParent(fxLayer, false);
+
+        // NameTag의 Pivot이 오른쪽 끝(1, 0.5)이라 position 대신 사각형의 가운데를 씀
+        Vector3 center = nameTag.TransformPoint(nameTag.rect.center);
+        Vector2 pos = (Vector2)fxLayer.InverseTransformPoint(center) - fxLayer.rect.center;
+        fx.Play(pos, nameTag.rect.width * popSize);
+    }
+
+    // 승진 확률 보너스 뱃지 (0.09 → "+9%")
+    void SetBadge(float bonus)
+    {
+        if (badge == null) return;
+        badge.SetActive(bonus > 0f);
+        if (badgeTxt != null) badgeTxt.text = $"+{bonus * 100f:0}%";
+    }
+
+    // 승진 확률 탭: 숫자가 바뀌면 통통 (처음 표시할 때는 튀지 않음)
+    void RefreshPromotion()
+    {
+        SetBadge(cm.EndingBonus);   // 뱃지도 데이터 기준으로
+
+        int percent = Mathf.RoundToInt(cm.PromotionChance * 100f);
+        promotionTxt.text = string.Format(promotionFormat, percent);
+
+        if (shownPercent >= 0 && percent != shownPercent)
+        {
+            RectTransform rt = promotionTxt.rectTransform;
+            rt.DOKill(true);
+            rt.localScale = Vector3.one;
+            rt.DOPunchScale(Vector3.one * 0.25f, 0.3f, 6, 0.5f).SetLink(gameObject);
+        }
+        shownPercent = percent;
     }
 
     // 채움 비율 적용: 채움 길이 + 물결 위치 (0이면 물결 숨김)

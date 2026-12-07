@@ -83,7 +83,7 @@ public class Card_Potion : Card
         }
         else              // 즉시 피해 (방패로 막을 수 없다)
         {
-            player.LastHit = DeathCause.Poison;
+            player.SetLastHit(DeathCause.Poison, this);
             player.TakeDmg(Total);
             board.PlayPoisonFx(player, Total);
             yield return player.PlayHit().WaitForCompletion();

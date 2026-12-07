@@ -32,6 +32,8 @@ public class Card_Npc_Pantry : Card_Npc_Choice
 
     protected override IEnumerator OnYes(Card_Player player, CardManager board)
     {
+        if (EndingManager.HasInstance) EndingManager.Instance.AddCount("coffee");   // 결과와 상관없이 마신 횟수
+
         switch (Roll())
         {
             case Outcome.Success:
@@ -54,7 +56,7 @@ public class Card_Npc_Pantry : Card_Npc_Choice
             case Outcome.Fail:
                 int dmg = Random.Range(failDamage.x, failDamage.y + 1);
                 int before = player.Hp;
-                player.LastHit = DeathCause.Npc;
+                player.SetLastHit(DeathCause.Npc, this);
                 player.TakeDmg(dmg);
                 board.PlayHitFx(player, before - player.Hp);
                 yield return player.PlayHit().WaitForCompletion();

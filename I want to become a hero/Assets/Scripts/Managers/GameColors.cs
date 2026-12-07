@@ -28,6 +28,7 @@ public class GameColors : ScriptableObject
     public Color paleYellow = Hex(0xFBFF86);
     public Color apricot = Hex(0xFBB954);
     public Color lavender = Hex(0xA884F3);
+    public Color mint = Hex(0xC7DCD0);   // 못 모은 엔딩 카드 몸통, 빈 막대
 
     static Color Hex(uint rgb) => new Color32((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb, 255);
 }

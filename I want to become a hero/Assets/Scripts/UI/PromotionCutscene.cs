@@ -185,6 +185,25 @@ public class PromotionCutscene : MonoBehaviour
         yield return new WaitForSeconds(markHold);
     }
 
+    // 찍힌 도장을 흑백으로 (게임 오버: 카드와 함께 색이 빠짐)
+    // 바깥 Sequence에 Join해서 쓰므로 여기서는 SetLink를 붙이지 않음
+    public Sequence GrayMark(float duration)
+    {
+        Color markGray = ToGray(mark.color);
+        Color textGray = ToGray(markText.color);
+
+        return DOTween.Sequence()
+            .Join(mark.DOColor(markGray, duration))
+            .Join(DOTween.To(() => markText.color, c => markText.color = c, textGray, duration));
+    }
+
+    // 같은 밝기의 회색 (알파는 그대로)
+    static Color ToGray(Color c)
+    {
+        float g = c.r * 0.299f + c.g * 0.587f + c.b * 0.114f;
+        return new Color(g, g, g, c.a);
+    }
+
     // 자국을 다시 Front 층으로 돌려놓고 숨긴다 (다음 연출 때 처음 상태로)
     void DetachMark()
     {

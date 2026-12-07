@@ -107,6 +107,7 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
 
     // 모든 카드 공통 초기화 (하위 클래스의 Setup에서만 호출)
     // hp, dmg는 수치가 있는 카드만 넘긴다 (없으면 0)
+    public string CardName { get; private set; }   // 카드 이름 (엔딩 target 비교용, 예: 풀슬라임)
     protected void Init(int index, string name, Sprite sprite, Sprite hurtSprite = null, int hp = 0, int dmg = 0)
     {
         Index = index;
@@ -114,6 +115,7 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
         Hp = hp;
         Dmg = dmg;
 
+        CardName = name;
         SetName(name);
         SetPortrait(sprite, hurtSprite);
         RefreshStatsUI();

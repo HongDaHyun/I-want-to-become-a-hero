@@ -71,7 +71,7 @@ public class Card_Trap_Rotate : Card_Trap
             last = board.ShootArrow(Index, v, () =>                 // 화살이 도착하는 순간 피해
             {
                 Card c = board.GetNeighbor(Index, v.x, v.y);
-                if (c != null && board.HitCard(c, Power)) dead.Add(c);
+                if (c != null && board.HitCard(c, Power, DeathCause.Trap, this)) dead.Add(c);
             });
         }
 

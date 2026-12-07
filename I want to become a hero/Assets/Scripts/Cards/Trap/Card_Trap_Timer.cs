@@ -68,7 +68,7 @@ public class Card_Trap_Timer : Card_Trap
         {
             if (c == null || c == this) continue;
             if (PlayerOnly && !(c is Card_Player)) continue;   // 질문 카드는 플레이어만
-            if (board.HitCard(c, Power, PlayerOnly ? DeathCause.Question : DeathCause.Trap)) removeList.Add(c);
+            if (board.HitCard(c, Power, PlayerOnly ? DeathCause.Question : DeathCause.Trap, this)) removeList.Add(c);
         }
 
         yield return new WaitForSeconds(0.35f);
