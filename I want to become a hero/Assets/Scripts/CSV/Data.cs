@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using System.Collections.Generic;   // 추가
 
 // 카드 타입별 원본 데이터. CSV 헤더의 열 이름 = 필드 이름 (대소문자 무시).
 // 항목을 추가하려면: 여기에 필드를 쓰고 → 해당 CSV에 같은 이름의 열을 추가하면 끝.
@@ -22,6 +23,36 @@ public struct PlayerData
 
     public Color BandColor => ColorUtility.TryParseHtmlString("#" + band, out Color c) ? c : Color.white;
     public string JobName => job.ToString();
+}
+
+// 던전 (Dungeons.csv). 직급마다 하나: 진급하면 엘리베이터로 다음 던전 층까지 내려감
+[Serializable]
+public struct DungeonData
+{
+    public Rank rank;        // 이 직급일 때의 던전
+    public string name;      // 던전 이름
+    public string color;     // 바탕색 (16진수, 예: 3E3546)
+    public int floor;        // 층 번호 (양수 = 지상 1F, 2F… / 음수 = 지하 B1, B2… / 0은 없음)
+
+    public Color BgColor => ColorUtility.TryParseHtmlString("#" + color, out Color c) ? c : Color.black;
+    public string FloorName => FloorLabel(floor);
+
+    // 층 번호 → 표시 글자 (3 → "3F", -2 → "B2")
+    public static string FloorLabel(int f) => f > 0 ? $"{f}F" : $"B{-f}";
+
+    // from층에서 to층까지 지나가는 층 글자 목록 (출발 층은 빼고 도착 층은 포함, 0층은 건너뜀)
+    // 예: 3 → -3 = 2F, 1F, B1, B2, B3   /   같은 층이면 빈 목록
+    public static List<string> FloorsBetween(int from, int to)
+    {
+        List<string> list = new List<string>();
+        int dir = to < from ? -1 : 1;
+        for (int f = from + dir; f != to + dir; f += dir)
+        {
+            if (f == 0) continue;
+            list.Add(FloorLabel(f));
+        }
+        return list;
+    }
 }
 
 [Serializable]
@@ -207,7 +238,8 @@ public struct EndingData
     public string reason;       // 사유
     public string note;         // 비고 (/ = 줄바꿈)
     public Security security;   // 보안 등급 (일반 +1% / 대외비 +2% / 극비 +3%)
-    public Sprite sprite;       // 카드 가운데 그림 (비우면 없음)
+    public Sprite iconSprite;      // 퇴사 기록부 카드의 작은 그림 (비우면 없음)
+    public Sprite portraitSprite;  // 퇴직 증명서의 큰 그림 (비우면 없음)
 
     public float Bonus => (int)security / 100f;   // 승진 확률 증가량 (보안 등급에서 계산, 0.01 = +1%)
 }

@@ -4,7 +4,7 @@ using UnityEngine;
 
 // 인사 담당(시험 감독관) NPC: 플레이어 레벨이 일정 이상이 되면 다음 빈 칸에 반드시 등장 (CardManager가 판단)
 // Intro  : 말을 걸면 정규직 전환 시험 안내 → 그 자리에 보스(면접관 골렘) 등장 → 보스 등장 패턴
-// Result : 보스를 쓰러뜨리면 다시 나타남 → 말을 걸면 시험 결과 (지금은 무작위 성공/실패를 Debug.Log로) → 사라짐
+// Result : 보스를 쓰러뜨리면 다시 나타남 → 말을 걸면 시험 결과 → 도장 → 축하/불합격 대사 → (합격) 엘리베이터로 새 층 / (불합격) 사라짐
 public class Card_Examiner : Card_Npc
 {
     public enum Phase { Intro, Result }
@@ -44,7 +44,14 @@ public class Card_Examiner : Card_Npc
             yield return board.Say(this, resultLines);                // 1. 수고하셨습니다 → 결과 알려드리겠습니다
             yield return board.PlayExamResult(pass);                  // 2~6. 줌인 → 도장 쾅 → (합격) 연기 펑 + 승진
             yield return board.Say(this, pass ? passLines : failLines);   // 7. 축하 / 불합격 대사
-            yield return board.ReplaceCard(this);                     // 8. 인사 담당 사라짐
+
+            // 8. 합격(엘리베이터): 감독관은 지금 층에 남고 판째로 떠나감 → 새 층
+            if (board.RidePending)
+            {
+                yield return board.RidePendingElevator();
+                yield break;
+            }
+            yield return board.ReplaceCard(this);                     // 8. 인사 담당 사라짐 (불합격 / 엘리베이터 끔)
         }
     }
 }

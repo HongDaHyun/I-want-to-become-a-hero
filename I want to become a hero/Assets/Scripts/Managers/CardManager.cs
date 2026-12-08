@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.LowLevel;
 using static Unity.VisualScripting.Member;
+using UnityEngine.UI;
 
 public class CardManager : Singleton<CardManager>
 {
@@ -44,6 +45,27 @@ public class CardManager : Singleton<CardManager>
     [SerializeField, ReadOnly] int exp;   // 지금 경험치 (Inspector에서 확인용)
     public int Exp => exp;                // 밖에서는 읽기만 (XPBar 표시용)
     bool examRunning;   // 진급 시험 진행 중 (인사 담당이 또 나오지 않게)
+
+    [Title("엘리베이터 (진급)")]
+    [SerializeField] bool useElevator = true;                      // 끄면 예전처럼 연기 펑
+    [SerializeField] ElevatorShaft shaft;                          // 지나가는 빈 층
+    [SerializeField] RectMask2D boardMask;                         // boardArea의 RectMask2D (평소엔 꺼 둠)
+    [SerializeField, Range(0.3f, 1f)] float floorMoveRatio = 0.8f; // 층 간격 중 판이 움직이는 비율 (나머지는 멈춤)
+    [SerializeField] Camera bgCamera;                              // 바탕색을 정하는 카메라 (Main Camera)
+    Color bgFrom;                                                  // 내려가기 시작할 때의 바탕색
+    Color bgTo;                                                    // 도착할 던전의 바탕색 (Dungeons.csv)
+    readonly List<Card> leaving = new List<Card>();                // 떠나는 지금 층 카드
+    float floorH;                                                  // 한 층 높이 (판 높이 + 간격)
+    ElevatorRide ride;                                             // 플레이어 카드의 엘리베이터
+    // 합격 후 "엘리베이터 탈 차례" (감독관이 축하 대사를 마친 뒤 RidePendingElevator로 출발)
+    bool ridePending;
+    [SerializeField] float revealDuration = 0.35f;                 // 문이 열릴 때 새 층 카드가 실루엣 → 원래 색으로 돌아오는 시간
+    readonly List<Graphic> silGraphics = new List<Graphic>();      // 실루엣으로 칠한 그림들
+    readonly List<Color> silColors = new List<Color>();            // 그 그림들의 원래 색
+    PlayerData pendingNext;
+    int pendingFrom, pendingTo;
+    Color pendingBg;
+    public bool RidePending => ridePending;
 
     [Title("코인")]
     [SerializeField] int monsterCoinMul = 5;                               // 몬스터 코인 = 최대 체력 × 이 값
@@ -93,6 +115,7 @@ public class CardManager : Singleton<CardManager>
     {
         if (EndingManager.HasInstance) EndingManager.Instance.Changed += OnEndingsChanged;   // 새 엔딩 → 탭·뱃지 바로 갱신
         BuildBoard();
+        if (bgCamera != null) bgCamera.backgroundColor = cardDB.DungeonOf(GameManager.Instance.rank).BgColor;   // 지금 직급의 던전 색
     }
 
     void OnEndingsChanged() => PromotionChanged?.Invoke();
@@ -543,31 +566,182 @@ public class CardManager : Singleton<CardManager>
         PromotionChanged?.Invoke();
     }
 
-    // 시험 결과 연출: 도장(합격/불합격). 합격이면 연기에 가려진 순간 다음 직급으로 바뀜
+    // 시험 결과 연출: 도장(합격/불합격). 합격이면 엘리베이터를 타고 새 층으로 (직급은 문이 닫힌 동안 바뀜)
     public IEnumerator PlayExamResult(bool pass)
     {
         PlayerData next = default;
+        DungeonData fromDungeon = cardDB.DungeonOf(GameManager.Instance.rank);   // 진급 전 던전
         if (pass)
         {
             GameManager.Instance.rank++;
             next = cardDB.PlayerOf(GameManager.Instance.rank);
         }
+        DungeonData toDungeon = cardDB.DungeonOf(GameManager.Instance.rank);     // 진급 후 던전
+
+        bool ride = pass && useElevator;
 
         if (promotionCutscene != null)
         {
-            yield return promotionCutscene.Play(player, pass, () => player.Promote(next));
+            yield return promotionCutscene.Play(player, pass, ride ? null : () => player.Promote(next));
         }
-        else if (pass)   // 연출이 없으면 바로 변경
+        else if (pass && !ride)   // 연출이 없으면 바로 변경
         {
             PlayPop(1, playerIdx, 1.3f);
             player.Promote(next);
             yield return new WaitForSeconds(0.4f);
         }
 
-        // 시험 끝: 합격·불합격 모두 바를 0부터 (합격이면 rank가 이미 올라 있어 새 직급의 필요 경험치로 표시됨)
+        // 시험 끝: 합격·불합격 모두 바를 0으로 (합격이면 rank가 이미 올라 있어 새 직급의 필요 경험치로 표시됨)
         ResetExp();
-        if (pass && xpBar != null) xpBar.SetRank(next, true);   // 사원증 뒤집기 → 새 밴드 색 + 직급
+
+        // 엘리베이터는 바로 타지 않고 기억만 (감독관이 축하 대사를 한 뒤 RidePendingElevator로 출발)
+        if (ride)
+        {
+            ridePending = true;
+            pendingNext = next;
+            pendingFrom = fromDungeon.floor;
+            pendingTo = toDungeon.floor;
+            pendingBg = toDungeon.BgColor;
+            yield break;   // 이름표·examRunning 정리는 엘리베이터가 끝난 뒤에
+        }
+
+        if (pass && xpBar != null) xpBar.SetRank(next, true);   // 이름표 팝 + 변경
         examRunning = false;
+    }
+
+    // 기억해 둔 엘리베이터 출발 (감독관이 부름). 탈 차례가 아니면 아무것도 안 함
+    public IEnumerator RidePendingElevator()
+    {
+        if (!ridePending) yield break;
+        ridePending = false;
+
+        // 새 판은 ResetExp 뒤 + examRunning이 켜진 동안 뽑혀서 시험관이 다시 안 나옴
+        yield return ElevatorRoutine(pendingNext, pendingFrom, pendingTo, pendingBg);
+
+        if (xpBar != null) xpBar.SetRank(pendingNext, true);   // 문이 열린 뒤 이름표 팝 + 변경
+        examRunning = false;
+    }
+
+    // ─────────── 엘리베이터 ───────────
+
+    // fromFloor층 → toFloor층으로 엘리베이터 이동하며 판 교체 + 바탕색을 bg로 (내려가기 / 올라가기 둘 다)
+    IEnumerator ElevatorRoutine(PlayerData next, int fromFloor, int toFloor, Color bg)
+    {
+        floorH = BoardRect.height + space.y;
+
+        // 지금 층 카드들을 판에서 떼어 둔다 (올라가며 사라진 뒤 풀로)
+        leaving.Clear();
+        silGraphics.Clear();   // 혹시 지난번에 드러나지 못한 게 남아 있으면 비움
+        silColors.Clear();
+        for (int i = 0; i < cards.Length; i++)
+        {
+            if (i == playerIdx || cards[i] == null) continue;
+            leaving.Add(cards[i]);
+            cards[i] = null;
+        }
+
+        // 지나갈 빈 층 준비 (반드시 Ride보다 먼저: 여기서 실루엣 층이 만들어짐)
+        if (shaft != null) shaft.Prepare(slotPos, playerIdx, cardSize, floorH);
+        if (boardMask != null) boardMask.enabled = true;   // 판 밖으로 나간 카드는 잘려 보이게
+        if (bgCamera != null) bgFrom = bgCamera.backgroundColor;   // 지금 바탕색에서 출발
+        bgTo = bg;
+        player.transform.SetAsLastSibling();
+
+        // 엘리베이터 타기 (층마다 MoveFloor가 불림, 도착하면 직급 변경)
+        ride = player.GetComponent<ElevatorRide>();
+        if (ride != null) yield return ride.Ride(fromFloor, toFloor, () => { player.Promote(next); RevealNewFloor(); }, MoveFloor);
+        else player.Promote(next);   // 엘리베이터가 없으면 바로 변경
+
+        // 층 수가 0이라 새 판이 안 뽑혔으면 채운다 (같은 층으로 이동 등)
+        for (int i = 0; i < cards.Length; i++)
+            if (i != playerIdx && cards[i] == null) cards[i] = SpawnRandom(i);
+
+        if (bgCamera != null) { bgCamera.DOKill(); bgCamera.backgroundColor = bgTo; }   // 마지막 색 확정
+        if (shaft != null) shaft.Hide();
+        if (boardMask != null) boardMask.enabled = false;
+    }
+
+    // ElevatorRide가 층마다 부름: 지금 보이는 층은 지나가고, 다음 층이 들어옴
+    //   내려갈 때: 판이 위로 흘러감 (다음 층은 아래에서) / 올라갈 때: 판이 아래로 흘러감 (다음 층은 위에서)
+    void MoveFloor(int step)
+    {
+        bool last = step == ride.FloorCount - 1;
+        bool goingUp = ride.GoingUp;
+        float dur = ride.FloorInterval * floorMoveRatio;
+        Ease ease = last ? Ease.OutQuad : Ease.InOutQuad;   // 마지막(도착)은 부드럽게 감속하며 멈춤
+        Vector2 shift = new Vector2(0f, goingUp ? -floorH : floorH);   // 지금 층이 지나가는 방향
+
+        // 1) 나가는 층
+        if (step == 0)
+        {
+            foreach (Card c in leaving)
+            {
+                Card leave = c;
+                leave.MoveTo(slotPos[leave.Index] + shift, dur).SetEase(ease)
+                     .OnComplete(() =>
+                     {
+                         leave.Clicked -= OnCardClicked;
+                         PoolManager.Instance.TakeToPool<Card>(leave.name, leave);
+                     });
+            }
+        }
+        else if (shaft != null) shaft.Leave(step - 1, dur, ease, goingUp);
+
+        // 2) 들어오는 층
+        if (last) SpawnNewFloor(shift, dur, ease);
+        else if (shaft != null) shaft.Enter(step, dur, ease, goingUp);
+
+        // 3) 바탕색: 층마다 도착 던전 색에 한 단계씩 가까워짐 (마지막 층에서 딱 그 색)
+        if (bgCamera != null)
+        {
+            float t = (step + 1f) / ride.FloorCount;
+            bgCamera.DOKill();
+            bgCamera.DOColor(Color.Lerp(bgFrom, bgTo, t), dur)
+                    .SetEase(Ease.InOutQuad)
+                    .SetLink(gameObject);
+        }
+    }
+
+    // 새 층: 판을 전부 새로 뽑아 아래에서 올라오게
+    void SpawnNewFloor(Vector2 up, float dur, Ease ease)
+    {
+        for (int i = 0; i < cards.Length; i++)
+        {
+            if (i == playerIdx) continue;
+
+            Card c = SpawnRandom(i);
+            cards[i] = c;
+            ((RectTransform)c.transform).anchoredPosition = slotPos[i] - up;
+            c.MoveTo(slotPos[i], dur).SetEase(ease);
+            Silhouette(c);   // 문이 열릴 때까지 실루엣
+        }
+        player.transform.SetAsLastSibling();
+    }
+
+    // 카드 전체를 어두운 색으로 칠함 (모양만 보이는 실루엣). 원래 색은 기억해 둠
+    void Silhouette(Card c)
+    {
+        Color dark = GameColors.I.outline;
+        foreach (Graphic g in c.GetComponentsInChildren<Graphic>())   // 켜져 있는 그림·글자만
+        {
+            silGraphics.Add(g);
+            silColors.Add(g.color);
+            g.color = new Color(dark.r, dark.g, dark.b, g.color.a);   // 투명도는 그대로 (숨겨 둔 그림이 보이지 않게)
+        }
+    }
+
+    // 문이 열릴 때: 실루엣 카드들을 원래 색으로
+    void RevealNewFloor()
+    {
+        for (int i = 0; i < silGraphics.Count; i++)
+        {
+            Graphic g = silGraphics[i];
+            if (g == null) continue;
+            g.DOKill();
+            g.DOColor(silColors[i], revealDuration).SetEase(Ease.OutQuad).SetLink(g.gameObject);
+        }
+        silGraphics.Clear();
+        silColors.Clear();
     }
 
     // 몬스터 처치: 카드 자리에서 경험치 젬이 흩어져 나와 사원증으로 빨려 들어간다
@@ -992,6 +1166,23 @@ public class CardManager : Singleton<CardManager>
     {
         if (inputLocked) return;   // 연출 중에는 무시
         StartCoroutine(TestHitAllMonstersRoutine());
+    }
+
+    // 버튼 옆 ▶를 펼쳐 층을 입력하고 누르면 판과 함께 from층 → to층 (직급은 그대로, 바탕색은 다음 직급 던전 색)
+    [Button("엘리베이터 테스트 (같은 직급)"), EnableIf("@UnityEngine.Application.isPlaying")]
+    void TestDescend(int from = 3, int to = -3)
+    {
+        if (inputLocked) return;
+        StartCoroutine(TestElevatorRoutine(from, to));
+    }
+
+    IEnumerator TestElevatorRoutine(int from, int to)
+    {
+        inputLocked = true;
+        Rank r = GameManager.Instance.rank;
+        Color bg = cardDB.DungeonOf((Rank)((int)r + 1)).BgColor;   // 다음 직급 던전 색 (없으면 지금 던전 색)
+        yield return ElevatorRoutine(cardDB.PlayerOf(r), from, to, bg);
+        inputLocked = false;
     }
 
     IEnumerator TestHitAllMonstersRoutine()

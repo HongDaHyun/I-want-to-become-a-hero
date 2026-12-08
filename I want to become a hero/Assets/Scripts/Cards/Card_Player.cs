@@ -1,7 +1,10 @@
 using System;
-using DG.Tweening;
-using UnityEngine;
 using System.Collections;
+using System.Collections.Generic;
+using DG.Tweening;
+using Sirenix.OdinInspector;
+using UnityEngine;
+using UnityEngine.UI;
 
 // 무기 상태가 바뀐 이유 (UI 연출 구분용)
 public enum EquipmentEvent { Equip, Swap, Use, Break, Repair, Enhance, Destroy }
@@ -71,7 +74,7 @@ public class Card_Player : Card
         WeaponBonus = 0;
         WeaponBaseDmg = 0;
         WeaponChanged = null;
-        
+
         // 실드 장착 상태 초기화
         HasShield = false;
         Shield = default;

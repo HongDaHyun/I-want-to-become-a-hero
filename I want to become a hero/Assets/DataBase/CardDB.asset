@@ -182,7 +182,8 @@ MonoBehaviour:
       reason: "\uC2AC\uB77C\uC784\uACFC \uB300\uBA74 \uC5C5\uBB34 \uC911 \uBD80\uC0C1"
       note: "\uB9D0\uB791\uD574 \uBCF4\uC5EC\uC11C \uBC29\uC2EC\uD588\uB2E4./\uC2AC\uB77C\uC784\uC740 \uC0DD\uAC01\uBCF4\uB2E4 \uC544\uD504\uB2E4."
       security: 1
-      sprite: {fileID: 0}
+      iconSprite: {fileID: 21300000, guid: 78fc1a24e93791243a33628d2727881e, type: 3}
+      portraitSprite: {fileID: 21300000, guid: 91215856f72991440be99621357775e8, type: 3}
     - id: golem
       name: "\uBA74\uC811 \uACE8\uB818 \uD0C8\uB77D"
       tab: 0
@@ -192,7 +193,8 @@ MonoBehaviour:
       reason: "\uC815\uADDC\uC9C1 \uC804\uD658 \uBA74\uC811 \uC911 \uBB3C\uB9AC\uC801 \uD0C8\uB77D"
       note: "\uC9C8\uBB38\uBCF4\uB2E4 \uC8FC\uBA39\uC774 \uBA3C\uC800 \uB098\uC654\uB2E4./\uBA74\uC811\uAD00\uC740 \uB05D\uAE4C\uC9C0 \uC6C3\uACE0 \uC788\uC5C8\uB2E4."
       security: 2
-      sprite: {fileID: 0}
+      iconSprite: {fileID: 21300000, guid: 0d51d530cdae954409acbce5f59f2a1c, type: 3}
+      portraitSprite: {fileID: 21300000, guid: 87a210971aecb38498410b9273b4bf8b, type: 3}
     - id: overwork
       name: "\uC57C\uADFC \uC911 \uACFC\uB85C"
       tab: 0
@@ -202,7 +204,8 @@ MonoBehaviour:
       reason: "\uC57C\uADFC \uC911 \uC4F0\uB7EC\uC9D0"
       note: "\uD1F4\uADFC \uBC84\uD2BC\uC740 \uB05D\uB0B4 \uCC3E\uC9C0 \uBABB\uD588\uB2E4./\uCC45\uC0C1 \uC704\uC5D4 \uC2DD\uC740 \uCEE4\uD53C\uB9CC \uB0A8\uC558\uB2E4."
       security: 1
-      sprite: {fileID: 0}
+      iconSprite: {fileID: 21300000, guid: 53f854e7102c8da48894ab637fb105c5, type: 3}
+      portraitSprite: {fileID: 21300000, guid: 2e5eda12df76e424ca7522333ab51e13, type: 3}
     - id: dismissal
       name: "\uAD8C\uACE0\uC0AC\uC9C1"
       tab: 1
@@ -212,7 +215,8 @@ MonoBehaviour:
       reason: "\uC7A5\uAE30 \uADFC\uC18D \uB300\uBE44 \uC131\uACFC \uBBF8\uB2EC"
       note: "\uC624\uB798 \uBC84\uD2F4 \uAC83\uB3C4 \uB2A5\uB825\uC774\uB77C \uBBFF\uC5C8\uB2E4./\uD68C\uC0AC\uB294 \uADF8\uB807\uAC8C \uC0DD\uAC01\uD558\uC9C0 \uC54A\uC558\uB2E4."
       security: 1
-      sprite: {fileID: 0}
+      iconSprite: {fileID: 21300000, guid: 7028c79e8bc8c85499431257e91dddbe, type: 3}
+      portraitSprite: {fileID: 21300000, guid: 3c2dbaf3f96e3624bb721bc39c013117, type: 3}
     - id: resign
       name: "\uC790\uC9C4 \uD1F4\uC0AC"
       tab: 1
@@ -222,7 +226,8 @@ MonoBehaviour:
       reason: "\uC77C\uC2E0\uC0C1\uC758 \uC0AC\uC720"
       note: "\uC0AC\uC9C1\uC11C\uB294 \uC0DD\uAC01\uBCF4\uB2E4 \uAC00\uBCBC\uC6E0\uB2E4./\uB4A4\uB3CC\uC544\uBCF4\uC9C0 \uC54A\uC558\uB2E4."
       security: 1
-      sprite: {fileID: 0}
+      iconSprite: {fileID: 21300000, guid: afa682aade2c8f0489f21dd1d5f4da80, type: 3}
+      portraitSprite: {fileID: 21300000, guid: c95a7118828af2c41901e2534a8952e9, type: 3}
     - id: toad
       name: "\uAE08\uB450\uAEBC\uBE44 \uD22C\uC790 \uC2E4\uD328"
       tab: 2
@@ -232,7 +237,8 @@ MonoBehaviour:
       reason: "\uAE08\uB450\uAEBC\uBE44 \uD22C\uC790 \uC2E4\uD328"
       note: "\uB450 \uBC30\uAC00 \uB420 \uAC70\uB77C\uACE0 \uD588\uB2E4./\uB450\uAEBC\uBE44\uB294 \uC6C3\uACE0\uB9CC \uC788\uC5C8\uB2E4."
       security: 3
-      sprite: {fileID: 0}
+      iconSprite: {fileID: 21300000, guid: 454e0404618324745b34a19b6a607098, type: 3}
+      portraitSprite: {fileID: 21300000, guid: 3ec3dfc1777f4c7439c383f7f4a07930, type: 3}
     - id: coffee
       name: "\uCEE4\uD53C \uACFC\uB2E4 \uBCF5\uC6A9"
       tab: 2
@@ -242,7 +248,19 @@ MonoBehaviour:
       reason: "\uD0D5\uBE44\uC2E4 \uCEE4\uD53C \uACFC\uB2E4 \uC12D\uCDE8"
       note: "\uC2EC\uC7A5\uC774 \uD0A4\uBCF4\uB4DC\uBCF4\uB2E4 \uBE68\uB9AC \uB6F4\uB2E4./\uD0D5\uBE44\uC2E4 \uC694\uC815\uC740 \uC190\uC744 \uD754\uB4E4\uC5C8\uB2E4."
       security: 1
-      sprite: {fileID: 0}
+      iconSprite: {fileID: 21300000, guid: bbc75bbb46c8ba14296e59027e74459f, type: 3}
+      portraitSprite: {fileID: 21300000, guid: bbff10289599f7d4d9c224f7c4bae677, type: 3}
+  dungeons:
+    csv: {fileID: 4900000, guid: 52c3dc952dfc8164395bb25b0177e443, type: 3}
+    rows:
+    - rank: 0
+      name: "\uC9C0\uC0C1 \uC0AC\uBB34\uC2E4"
+      color: D9D9D9
+      floor: 3
+    - rank: 1
+      name: "\uC9C0\uD558 \uCC3D\uACE0"
+      color: 3E3546
+      floor: -3
   equipments:
     csv: {fileID: 4900000, guid: ce1fea5bb764acb4d888f35bb8dc7566, type: 3}
     rows:

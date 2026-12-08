@@ -94,7 +94,7 @@ public class PromotionCutscene : MonoBehaviour
 
         yield return Stamp(cardRt, pass ? passText : failText, pass ? GameColors.I.red : GameColors.I.navy);
 
-        if (pass)
+        if (pass && onChange != null)
         {
             // ── 연기 펑 + 새 직급으로 변경 ──
             Effect smoke = PoolManager.Instance.GetFromPool<Effect>(smokePool);
@@ -105,14 +105,14 @@ public class PromotionCutscene : MonoBehaviour
             yield return new WaitForSeconds(0.08f);   // 연기가 카드를 덮은 순간 바꿔치기
             DetachMark();
             cardRt.localScale = Vector3.one * zoomScale;
-            onChange?.Invoke();
+            onChange.Invoke();
             cardRt.DOPunchScale(Vector3.one * 0.15f, 0.35f, 6, 0.5f).SetLink(gameObject);
             yield return new WaitForSeconds(0.8f);   // 새 모습을 보여 주기
         }
         else
         {
-            // ── 불합격: 카드가 시무룩하게 흔들림, 자국은 사라짐 ──
-            cardRt.DOShakeRotation(0.4f, new Vector3(0f, 0f, 6f), 12, 90f, true).SetLink(gameObject);
+            // 불합격: 시무룩하게 흔들림 / 합격(엘리베이터): 흔들림 없이 자국만 사라짐 → 엘리베이터에서 직급 변경
+            if (!pass) cardRt.DOShakeRotation(0.4f, new Vector3(0f, 0f, 6f), 12, 90f, true).SetLink(gameObject);
             yield return markGroup.DOFade(0f, 0.4f).SetLink(gameObject).WaitForCompletion();   // 틀과 글자 함께
             DetachMark();
         }

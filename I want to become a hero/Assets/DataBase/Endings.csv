@@ -1,8 +1,8 @@
-id,name,tab,cause,target,count,reason,note,security,sprite
-slime,슬라임에 순직,순직,Monster,풀슬라임,1,슬라임과 대면 업무 중 부상,말랑해 보여서 방심했다./슬라임은 생각보다 아프다.,일반,
-golem,면접 골렘 탈락,순직,Boss,,1,정규직 전환 면접 중 물리적 탈락,질문보다 주먹이 먼저 나왔다./면접관은 끝까지 웃고 있었다.,대외비,
-overwork,야근 중 과로,순직,None,,1,야근 중 쓰러짐,퇴근 버튼은 끝내 찾지 못했다./책상 위엔 식은 커피만 남았다.,일반,
-dismissal,권고사직,퇴사,None,,1,장기 근속 대비 성과 미달,오래 버틴 것도 능력이라 믿었다./회사는 그렇게 생각하지 않았다.,일반,
-resign,자진 퇴사,퇴사,None,,1,일신상의 사유,사직서는 생각보다 가벼웠다./뒤돌아보지 않았다.,일반,
-toad,금두꺼비 투자 실패,특수,None,,1,금두꺼비 투자 실패,두 배가 될 거라고 했다./두꺼비는 웃고만 있었다.,극비,
-coffee,커피 과다 복용,특수,None,,10,탕비실 커피 과다 섭취,심장이 키보드보다 빨리 뛴다./탕비실 요정은 손을 흔들었다.,일반,
+id,name,tab,cause,target,count,reason,note,security,iconSprite,portraitSprite
+slime,슬라임에 순직,순직,Monster,풀슬라임,1,슬라임과 대면 업무 중 부상,말랑해 보여서 방심했다./슬라임은 생각보다 아프다.,일반,EndIcon_slime,EndPortrait_slime
+golem,면접 골렘 탈락,순직,Boss,,1,정규직 전환 면접 중 물리적 탈락,질문보다 주먹이 먼저 나왔다./면접관은 끝까지 웃고 있었다.,대외비,EndIcon_golem,EndPortrait_golem
+overwork,야근 중 과로,순직,None,,1,야근 중 쓰러짐,퇴근 버튼은 끝내 찾지 못했다./책상 위엔 식은 커피만 남았다.,일반,EndIcon_overwork,EndPortrait_overwork
+dismissal,권고사직,퇴사,None,,1,장기 근속 대비 성과 미달,오래 버틴 것도 능력이라 믿었다./회사는 그렇게 생각하지 않았다.,일반,EndIcon_dismissal,EndPortrait_dismissal
+resign,자진 퇴사,퇴사,None,,1,일신상의 사유,사직서는 생각보다 가벼웠다./뒤돌아보지 않았다.,일반,EndIcon_resign,EndPortrait_resign
+toad,금두꺼비 투자 실패,특수,None,,1,금두꺼비 투자 실패,두 배가 될 거라고 했다./두꺼비는 웃고만 있었다.,극비,EndIcon_toad,EndPortrait_toad
+coffee,커피 과다 복용,특수,None,,10,탕비실 커피 과다 섭취,심장이 키보드보다 빨리 뛴다./탕비실 요정은 손을 흔들었다.,일반,EndIcon_coffee,EndPortrait_coffee

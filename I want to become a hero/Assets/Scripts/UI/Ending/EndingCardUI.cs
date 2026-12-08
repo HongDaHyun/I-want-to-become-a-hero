@@ -37,8 +37,8 @@ public class EndingCardUI : MonoBehaviour
         baseImage.color = owned ? Color.white : c.mint;
         band.color = owned ? tabColor : c.gray;
 
-        icon.sprite = e.sprite;
-        icon.gameObject.SetActive(owned && e.sprite != null);
+        icon.sprite = e.iconSprite;
+        icon.gameObject.SetActive(owned && e.iconSprite != null);   // 못 모은 카드는 그림 대신 "?"
         nameTxt.text = e.name;
         nameTxt.gameObject.SetActive(owned);
         questionTxt.gameObject.SetActive(!owned);

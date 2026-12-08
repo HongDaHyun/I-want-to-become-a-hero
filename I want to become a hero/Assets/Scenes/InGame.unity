@@ -3171,7 +3171,7 @@ GameObject:
   - component: {fileID: 285846744}
   - component: {fileID: 285846743}
   m_Layer: 5
-  m_Name: Icon
+  m_Name: Portrait
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3194,7 +3194,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: -80, y: -80}
+  m_SizeDelta: {x: -10, y: -10}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &285846743
 MonoBehaviour:
@@ -8286,7 +8286,7 @@ MonoBehaviour:
   m_MinWidth: -1
   m_MinHeight: -1
   m_PreferredWidth: -1
-  m_PreferredHeight: 432
+  m_PreferredHeight: 376
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
@@ -12007,7 +12007,7 @@ MonoBehaviour:
   dim: {fileID: 720348802}
   paper: {fileID: 2083524433}
   band: {fileID: 580799241}
-  icon: {fileID: 285846743}
+  portrait: {fileID: 285846743}
   securityTxt: {fileID: 826285193}
   typeTxt: {fileID: 1775249794}
   reasonTxt: {fileID: 1381485484}
@@ -15425,6 +15425,12 @@ MonoBehaviour:
   gameOverCutscene: {fileID: 1721147404}
   promotionChance: 0.5
   exp: 0
+  useElevator: 1
+  shaft: {fileID: 2134587774}
+  boardMask: {fileID: 1434800245}
+  floorMoveRatio: 0.8
+  bgCamera: {fileID: 519420031}
+  revealDuration: 0.5
   monsterCoinMul: 2
   chestCoinChance: 0.3
   chestCoinRange: {x: 1, y: 5}
@@ -16607,6 +16613,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1434800244}
+  - component: {fileID: 1434800245}
   m_Layer: 5
   m_Name: Board
   m_TagString: Untagged
@@ -16625,7 +16632,8 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 2134587773}
   m_Father: {fileID: 1212192221}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -16633,6 +16641,20 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 200}
   m_SizeDelta: {x: -100, y: -600}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1434800245
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1434800243}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3312d7739989d2b4e91e6319e9a96d76, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.RectMask2D
+  m_Padding: {x: 0, y: 0, z: 0, w: 0}
+  m_Softness: {x: 0, y: 0}
 --- !u!1 &1434988280
 GameObject:
   m_ObjectHideFlags: 0
@@ -23124,6 +23146,57 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2127889451}
   m_CullTransparentMesh: 1
+--- !u!1 &2134587772
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2134587773}
+  - component: {fileID: 2134587774}
+  m_Layer: 5
+  m_Name: ElevatorShaft
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &2134587773
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2134587772}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1434800244}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &2134587774
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2134587772}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9bec90f6f2472e4abec55096e7f3706, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ElevatorShaft
+  silhouettes:
+  - {fileID: 21300000, guid: 4c85f645f5da163498c546dd8c54d538, type: 3}
+  - {fileID: 21300000, guid: 487c604a45d56864e9d048ecc0f68646, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

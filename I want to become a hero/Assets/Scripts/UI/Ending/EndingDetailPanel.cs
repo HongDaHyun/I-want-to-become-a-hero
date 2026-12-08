@@ -17,7 +17,7 @@ public class EndingDetailPanel : MonoBehaviour
 
     [Title("내용")]
     [SerializeField, Required] Image band;           // 머리 띠 (탭 색)
-    [SerializeField, Required] Image icon;           // 엔딩 그림
+    [SerializeField, Required] Image portrait;           // 엔딩 그림
     [SerializeField, Required] TMP_Text securityTxt; // 보안 등급
     [SerializeField, Required] TMP_Text typeTxt;     // 유형
     [SerializeField, Required] TMP_Text reasonTxt;   // 사유
@@ -80,9 +80,9 @@ public class EndingDetailPanel : MonoBehaviour
 
         band.color = tabColor;
 
-        icon.sprite = e.sprite;
-        icon.preserveAspect = true;
-        icon.gameObject.SetActive(e.sprite != null);
+        portrait.sprite = e.portraitSprite;
+        portrait.preserveAspect = true;
+        portrait.gameObject.SetActive(e.portraitSprite != null);
 
         securityTxt.text = e.security.ToString();
         typeTxt.text = EndingManager.TypeOf(e.cause);
