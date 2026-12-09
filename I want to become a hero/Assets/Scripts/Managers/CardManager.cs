@@ -41,7 +41,6 @@ public class CardManager : Singleton<CardManager>
     [SerializeField] string[] npcPools = { "Npc_Pantry", "Npc_Cleaner" };   // 무작위로 나올 NPC 풀 이름들
     [SerializeField] PromotionCutscene promotionCutscene;
     [SerializeField] GameOverCutscene gameOverCutscene;
-    [SerializeField, Range(0f, 1f)] float promotionChance = 0.5f;   // 기본 승진 확률
     [SerializeField, ReadOnly] int exp;   // 지금 경험치 (Inspector에서 확인용)
     public int Exp => exp;                // 밖에서는 읽기만 (XPBar 표시용)
     bool examRunning;   // 진급 시험 진행 중 (인사 담당이 또 나오지 않게)
@@ -52,11 +51,14 @@ public class CardManager : Singleton<CardManager>
     [SerializeField] RectMask2D boardMask;                         // boardArea의 RectMask2D (평소엔 꺼 둠)
     [SerializeField, Range(0.3f, 1f)] float floorMoveRatio = 0.8f; // 층 간격 중 판이 움직이는 비율 (나머지는 멈춤)
     [SerializeField] Camera bgCamera;                              // 바탕색을 정하는 카메라 (Main Camera)
+    [SerializeField] FogOfWar fog;                                 // 보스가 뿌리는 안개 (Canvas의 Fog)
+    public FogOfWar Fog => fog;
     Color bgFrom;                                                  // 내려가기 시작할 때의 바탕색
     Color bgTo;                                                    // 도착할 던전의 바탕색 (Dungeons.csv)
     readonly List<Card> leaving = new List<Card>();                // 떠나는 지금 층 카드
     float floorH;                                                  // 한 층 높이 (판 높이 + 간격)
     ElevatorRide ride;                                             // 플레이어 카드의 엘리베이터
+
     // 합격 후 "엘리베이터 탈 차례" (감독관이 축하 대사를 마친 뒤 RidePendingElevator로 출발)
     bool ridePending;
     [SerializeField] float revealDuration = 0.35f;                 // 문이 열릴 때 새 층 카드가 실루엣 → 원래 색으로 돌아오는 시간
@@ -66,6 +68,11 @@ public class CardManager : Singleton<CardManager>
     int pendingFrom, pendingTo;
     Color pendingBg;
     public bool RidePending => ridePending;
+
+    // 재시험: 직급별 기회(Player.txt의 examTries)를 다 쓰면 인사담당 대사 뒤 해고(PlayFired)
+    bool firedPending;
+    public bool FiredPending => firedPending;
+    public int ExamTriesLeft => Mathf.Max(0, cardDB.PlayerOf(GameManager.Instance.rank).examTries - GameManager.Instance.examFails);
 
     [Title("코인")]
     [SerializeField] int monsterCoinMul = 5;                               // 몬스터 코인 = 최대 체력 × 이 값
@@ -105,6 +112,18 @@ public class CardManager : Singleton<CardManager>
     public RectTransform BoardArea => boardArea;
     public Rect BoardRect { get; private set; }
     public bool HasLayout { get; private set; }
+    public Vector2 CellPitch => cardSize + space;          // 한 칸 간격 (카드 + 사이 간격). 안개 크기 맞추기용
+    public Vector2 PlayerSlot => slotPos[playerIdx];       // 플레이어 칸 위치 (Board 기준). 안개 구멍 위치용
+    public DungeonData Dungeon => cardDB.DungeonOf(GameManager.Instance.rank);   // 지금 던전 (안개 색 등)
+    // 안개 속에서도 보이는 칸인지 (플레이어 칸 + 상하좌우)
+    public bool InSight(int idx)
+    {
+        int px = playerIdx % width, py = playerIdx / width;
+        int x = idx % width, y = idx / width;
+        return Mathf.Abs(x - px) + Mathf.Abs(y - py) <= 1;
+    }
+    // 두 칸 사이 거리 (가로 칸 수 + 세로 칸 수). 1이면 상하좌우로 붙어 있음
+    public int Distance(int a, int b) => Mathf.Abs(a % width - b % width) + Mathf.Abs(a / width - b / width);
     public event System.Action<Rect> BoardLaidOut;
 
     bool built;
@@ -386,10 +405,24 @@ public class CardManager : Singleton<CardManager>
         return npc;
     }
 
+    // 지금 던전의 보스 데이터 (Dungeons.txt의 boss → Bosses.csv의 id). 못 찾으면 골렘
+    public BossData DungeonBoss
+    {
+        get
+        {
+            if (cardDB.TryGetBoss(Dungeon.boss, out BossData data) || cardDB.TryGetBoss("Boss_Golem", out data))
+                return data;
+            Debug.LogError($"[CardManager] Bosses.csv에 '{Dungeon.boss}'도 Boss_Golem도 없습니다.");
+            return default;
+        }
+    }
+
+    // 지금 던전의 보스 소환 (풀 이름 = 보스 id)
     public Card SpawnBoss(int idx)
     {
-        Card_Boss_Golem boss = Spawn<Card_Boss_Golem>("Boss_Golem", idx);
-        boss.Setup(idx);
+        BossData data = DungeonBoss;
+        Card_Boss boss = Spawn<Card_Boss>(data.id, idx);
+        boss.Setup(idx, data);
         return boss;
     }
 
@@ -430,6 +463,11 @@ public class CardManager : Singleton<CardManager>
         rt.sizeDelta = cardSize;
 
         card.SnapTo(slotPos[idx]);
+
+        // 캐릭터 카드(몬스터·보스·NPC·상자 등): 처음 나올 때 플레이어 쪽을 바라봄 (그림은 기본 오른쪽 → 플레이어가 왼쪽 열이면 뒤집기)
+        if (card.IsCharacter)
+            card.SetFacing(!(playerIdx % width < idx % width));
+
         card.Clicked += OnCardClicked;
         return card;
     }
@@ -551,7 +589,8 @@ public class CardManager : Singleton<CardManager>
 
     // 승진 확률 = 기본 + 추가(NPC 등) + 엔딩 수집 + 퍽
     public float PromotionChance =>
-        Mathf.Clamp01(promotionChance + GameManager.Instance.promotionBonus + EndingManager.Bonus + PerkManager.Stat(PerkStat.PromotionChance));
+        Mathf.Clamp01(cardDB.PlayerOf(GameManager.Instance.rank).PromoteChance   // 직급별 기본 (Player.txt)
+                      + GameManager.Instance.promotionBonus + EndingManager.Bonus + PerkManager.Stat(PerkStat.PromotionChance));
 
     // 엔딩 수집 보너스: 모은 즉시 반영 (사원증 뱃지에 표시)
     public float EndingBonus => EndingManager.Bonus;
@@ -575,6 +614,14 @@ public class CardManager : Singleton<CardManager>
         {
             GameManager.Instance.rank++;
             next = cardDB.PlayerOf(GameManager.Instance.rank);
+            GameManager.Instance.promotionBonus = 0f;   // NPC로 쌓은 보너스는 직급마다 새로
+            GameManager.Instance.examFails = 0;         // 재시험 횟수도 직급마다 새로
+            PromotionChanged?.Invoke();                 // 승진 확률 표시 갱신 (새 직급 기본 확률)
+        }
+        else
+        {
+            GameManager.Instance.examFails++;
+            if (ExamTriesLeft <= 0) firedPending = true;   // 기회 소진 → 인사담당 대사 뒤 해고
         }
         DungeonData toDungeon = cardDB.DungeonOf(GameManager.Instance.rank);     // 진급 후 던전
 
@@ -996,7 +1043,7 @@ public class CardManager : Singleton<CardManager>
         yield return ReplaceCard(c, SpawnFresh);
     }
 
-    Card SpawnFresh(int idx) => SpawnRandom(idx);   // 스폰 테이블대로 새 카드
+    public Card SpawnFresh(int idx) => SpawnRandom(idx);
 
     // fromIdx 카드에서 dir 방향(보드 기준, y는 아래가 +)으로 화살 발사. 옆 칸에 도착하면 onHit
     public Tween ShootArrow(int fromIdx, Vector2Int dir, System.Action onHit)
@@ -1042,6 +1089,27 @@ public class CardManager : Singleton<CardManager>
 
         PlayerData data = cardDB.PlayerOf(GameManager.Instance.rank);
         StartCoroutine(gameOverCutscene.Play(player, data, newEndings));
+    }
+
+
+    // 승진 시험 기회를 다 써서 해고: 죽지 않고 끝나는 게임 오버 (도장 = 퇴사)
+    public IEnumerator PlayFired()
+    {
+        firedPending = false;
+        inputLocked = true;
+
+        var newEndings = new List<EndingData>();
+        if (EndingManager.HasInstance)
+        {
+            EndingManager.Instance.Report(EndingTab.퇴사, DeathCause.Exam);   // Endings.csv에서 퇴사 탭 + cause Exam인 엔딩 (지금은 dismissal)
+            newEndings.AddRange(EndingManager.Instance.RunUnlocked);
+        }
+
+        player.SetLastHit(DeathCause.Exam, null);   // 패널의 유형 칸 = 시험 탈락
+
+        if (gameOverCutscene == null) { Debug.Log("Fired"); yield break; }
+        PlayerData data = cardDB.PlayerOf(GameManager.Instance.rank);
+        StartCoroutine(gameOverCutscene.Play(player, data, newEndings, EndingTab.퇴사));
     }
 
     readonly HashSet<Card> replacing = new HashSet<Card>();   // 지금 사라지는 중인 카드 (두 번 처리 방지)
@@ -1199,4 +1267,9 @@ public class CardManager : Singleton<CardManager>
 
         inputLocked = false;
     }
+
+
+    // 경험치 바를 가득 채움 → 다음에 새 카드가 생길 때 인사담당 등장 (진급 시험 흐름 테스트)
+    [Button("경험치 가득 채우기"), EnableIf("@UnityEngine.Application.isPlaying")]
+    void TestFillExp() => AddExp(ExpToPromote);
 }

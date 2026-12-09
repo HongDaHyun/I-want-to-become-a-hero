@@ -16,6 +16,8 @@ public struct PlayerData
     public Rank job;
     public int hp;
     public int promoteExp;      // 진급 시험까지 필요한 경험치
+    public int promoteChance;   // 이 직급의 기본 승진 확률 (%, 예: 50)
+    public int examTries;       // 이 직급에서 승진 시험을 볼 수 있는 횟수 (다 떨어지면 해고)
     public string band;         // 사원증 밴드 색 (16진수, 예: 4D9BE6)
     public int severance;       // 퇴직금 (이 직급에서 퇴사하면 통장에 들어가는 코인)
     public Sprite sprite;
@@ -23,6 +25,7 @@ public struct PlayerData
 
     public Color BandColor => ColorUtility.TryParseHtmlString("#" + band, out Color c) ? c : Color.white;
     public string JobName => job.ToString();
+    public float PromoteChance => promoteChance / 100f;   // 0 ~ 1
 }
 
 // 던전 (Dungeons.csv). 직급마다 하나: 진급하면 엘리베이터로 다음 던전 층까지 내려감
@@ -33,6 +36,7 @@ public struct DungeonData
     public string name;      // 던전 이름
     public string color;     // 바탕색 (16진수, 예: 3E3546)
     public int floor;        // 층 번호 (양수 = 지상 1F, 2F… / 음수 = 지하 B1, B2… / 0은 없음)
+    public string boss;      // 이 던전의 진급 시험 보스 (PoolManager의 풀 이름, 예: Boss_Golem)
 
     public Color BgColor => ColorUtility.TryParseHtmlString("#" + color, out Color c) ? c : Color.black;
     public string FloorName => FloorLabel(floor);
@@ -64,6 +68,31 @@ public struct MonsterData
     public Rank maxRank;   // 이 직급까지 등장 (비우면 끝까지)
     public Sprite sprite;
     public Sprite hurtSprite;
+}
+
+
+// 보스 (Bosses.csv). id = PoolManager의 풀 이름 = Dungeons.txt의 boss 칸
+[Serializable]
+public struct BossData
+{
+    public string id;
+    public string name;          // 화면 이름 (순직 엔딩의 target과 같아야 함)
+    public int hp;
+    public int skillCooldown;    // 스킬 주기 (턴)
+    public bool skillOnAppear;   // 등장하자마자 스킬
+    public int skillValue;       // 보스별 스킬 숫자 (골렘: 질문 카드 수, 파쇄기: 안개 턴 수)
+    public string appearLines;   // 등장 대사 ( | = 다음 말풍선, / = 줄 바꿈 )
+    public string skillLines;    // 스킬 대사 후보 ( | 로 구분, 쓸 때 하나 무작위 )
+    public string examinerLines; // 보스전 전 인사담당 안내 대사 ( | = 다음 말풍선, / = 줄 바꿈 )
+    public Sprite sprite;
+    public Sprite hurtSprite;
+
+    public string[] AppearLines => Lines(appearLines);
+    public string[] SkillLines => Lines(skillLines);
+    public string[] ExaminerLines => Lines(examinerLines);
+
+    // "가/나|다" → { "가\n나", "다" }
+    static string[] Lines(string s) => string.IsNullOrEmpty(s) ? new string[0] : s.Replace('/', '\n').Split('|');
 }
 
 // ───────── 트랩 (종류별 CSV) ─────────

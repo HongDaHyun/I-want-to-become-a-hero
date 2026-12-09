@@ -1,3 +1,0 @@
-job,hp,promoteExp,band,severance,sprite,hurtSprite
-인턴,6,30,4D9BE6,0,intern,intern_hurt
-사원,8,50,1EBC73,200,staff,staff_hurt

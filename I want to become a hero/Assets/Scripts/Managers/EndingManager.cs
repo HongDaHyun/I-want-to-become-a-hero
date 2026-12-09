@@ -23,6 +23,7 @@ public class EndingManager : PersistentSingleton<EndingManager>
     [SerializeField] string typePoison = "과로";
     [SerializeField] string typeQuestion = "면접 탈락";
     [SerializeField] string typeNpc = "카페인 과다";
+    [SerializeField] string typeExam = "시험 탈락";
     [SerializeField] string typeNone = "기타";   // 죽지 않은 엔딩 (퇴사, 특수)
 
     // 엔딩을 처음 모았을 때의 기록 (상세 패널의 성명: "인턴 용사")
@@ -74,6 +75,7 @@ public class EndingManager : PersistentSingleton<EndingManager>
             case DeathCause.Poison: return typePoison;
             case DeathCause.Question: return typeQuestion;
             case DeathCause.Npc: return typeNpc;
+            case DeathCause.Exam: return typeExam;
             default: return typeNone;
         }
     }
@@ -91,13 +93,16 @@ public class EndingManager : PersistentSingleton<EndingManager>
 
     // ───────── 수집 ─────────
 
-    // 순직: 체력이 0이 됐을 때. 돌려주는 목록 = 이번에 새로 모은 엔딩 (게임 오버 연출용, 필요하면 복사해서 사용)
-    public IReadOnlyList<EndingData> ReportDeath(DeathCause cause, string target)
+    public IReadOnlyList<EndingData> ReportDeath(DeathCause cause, string target) => Report(EndingTab.순직, cause, target);
+
+    // tab + cause가 맞고 target이 맞는(비어 있으면 아무나) 엔딩 해금
+    //   순직: ReportDeath / 승진 시험 기회 소진 해고: Report(EndingTab.퇴사, DeathCause.Exam)
+    public IReadOnlyList<EndingData> Report(EndingTab tab, DeathCause cause, string target = null)
     {
         justUnlocked.Clear();
         foreach (EndingData e in byId.Values)
         {
-            if (e.tab != EndingTab.순직 || e.cause != cause) continue;
+            if (e.tab != tab || e.cause != cause) continue;
             if (!string.IsNullOrEmpty(e.target) && e.target != target) continue;   // target이 비어 있으면 그 원인 전체
             TryAdd(e);
         }

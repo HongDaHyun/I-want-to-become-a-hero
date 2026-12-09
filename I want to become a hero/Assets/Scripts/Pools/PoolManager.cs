@@ -44,6 +44,7 @@ namespace Redcode.Pools
     /// </summary>
     public class PoolManager : Singleton<PoolManager>
     {
+        [Sirenix.OdinInspector.ListDrawerSettings(NumberOfItemsPerPage = 50)]
         [SerializeField]
         private List<PoolData> _pools;
 

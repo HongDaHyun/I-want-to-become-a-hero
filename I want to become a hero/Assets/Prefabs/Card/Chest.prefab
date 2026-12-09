@@ -384,10 +384,8 @@ MonoBehaviour:
   nameTxt: {fileID: 2489846744868601538}
   mainValueTxt: {fileID: 5358293712960950225}
   subValueTxt: {fileID: 0}
-  mainValueIcon: {fileID: 2451276080686088177}
-  subValueIcon: {fileID: 0}
   hpIcon: {fileID: 2451276080686088177}
-  hitColor: {r: 0.965, g: 0.506, b: 0.506, a: 1}
+  isCharacter: 1
   hp: 3
   shadow: {fileID: 1975210781628804596}
   liftRatio: 0.1

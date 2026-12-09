@@ -4187,7 +4187,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "<noparse><</noparse> <u>\uAD6C\uC778\uD558\uAE30</u>"
+  m_text: "<noparse><</noparse> <u>\uAD6C\uC9C1\uD558\uAE30</u>"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 425dc9270b0e57147a9cc4a0780ec0a8, type: 2}
   m_sharedMaterial: {fileID: -6709901173260049962, guid: 425dc9270b0e57147a9cc4a0780ec0a8, type: 2}

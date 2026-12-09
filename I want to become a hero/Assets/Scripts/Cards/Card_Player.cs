@@ -9,7 +9,7 @@ using UnityEngine.UI;
 // 무기 상태가 바뀐 이유 (UI 연출 구분용)
 public enum EquipmentEvent { Equip, Swap, Use, Break, Repair, Enhance, Destroy }
 // 마지막으로 피해를 준 원인 (게임 오버 사유)
-public enum DeathCause { Monster, Boss, Trap, Poison, Question, Npc, None }
+public enum DeathCause { Monster, Boss, Trap, Poison, Question, Npc, None, Exam }
 
 public class Card_Player : Card
 {

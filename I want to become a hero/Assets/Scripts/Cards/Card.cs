@@ -46,9 +46,8 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
 
     [Title("피격")]
     [SerializeField] RectTransform hpIcon;       // 피격 시 숫자가 깎이는 아이콘 (main 또는 sub 아이콘). 비우면 피격되지 않음
-    [SerializeField] bool hitMotion = true;      // 그림이 찌그러졌다 늘어나며 뒤로 밀리고 기울어짐
-    [SerializeField] bool hitTint = true;        // 그림이 빨갛게 번쩍
-    [SerializeField] bool hitShake = true;       // 카드 전체가 흔들림
+    [SerializeField] bool isCharacter = true;   // 캐릭터 카드: 맞으면 그림이 찌그러졌다 밀리며 기울어짐 + 처음 생성될 때 플레이어 쪽을 바라봄 (아이템·트랩·코인 등은 끔)
+    public bool IsCharacter => isCharacter;
 
     protected RectTransform portraitRect;
     // 카드 중심 → 그림 영역 중심까지의 거리 (카드 기준 좌표). 화살 발사 위치 등에 사용
@@ -255,6 +254,14 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
             .SetLink(gameObject);
     }
 
+    // 바라보는 방향을 애니메이션 없이 바로 (생성할 때 등)
+    public void SetFacing(bool right)
+    {
+        FaceRight = right;
+        portraitRect.DOKill();
+        portraitRect.localScale = new Vector3(FacingSign, 1f, 1f);
+    }
+
     // 사라지는 연출 (크기 1 -> 0)
     public Tween Vanish(float duration)
     {
@@ -272,7 +279,7 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
             .SetLink(gameObject);
     }
 
-    // 피격: 체크박스(hitMotion, hitTint, hitShake)에 따라 카드마다 다른 연출
+    // 피격: 모든 카드는 빨갛게 번쩍 + 흔들림. 캐릭터 카드(isCharacter)는 그림이 찌그러졌다 밀리는 동작까지
     public Tween PlayHit()
     {
         hitSeq?.Kill();   // 이전 피격 연출이 아직 돌고 있으면 멈추고 처음부터 (흔들림이 겹쳐 각도가 남는 것 방지)
@@ -290,12 +297,12 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
         // ── 1. 메인 동작 (0 ~ 0.34초) ──
         // 0.00 ~ 0.05: 납작하게 눌림 + 빨개짐
         hitSeq.AppendInterval(0.05f);
-        if (hitMotion) hitSeq.Join(portraitRect.DOScale(new Vector3(1.14f * f, 0.86f, 1f), 0.05f));
-        if (hitTint) hitSeq.Join(portrait.DOColor(GameColors.I.pink, 0.05f));
+        if (isCharacter) hitSeq.Join(portraitRect.DOScale(new Vector3(1.14f * f, 0.86f, 1f), 0.05f));
+         hitSeq.Join(portrait.DOColor(GameColors.I.pink, 0.05f));
 
         // 0.05 ~ 0.12: 반동으로 늘어나며 뒤로 밀리고 기울어짐
         hitSeq.AppendInterval(0.07f);
-        if (hitMotion)
+        if (isCharacter)
         {
             hitSeq.Join(portraitRect.DOScale(new Vector3(0.94f * f, 1.07f, 1f), 0.07f));
             hitSeq.Join(portraitRect.DOLocalRotate(new Vector3(0f, 0f, lean), 0.07f));
@@ -304,17 +311,17 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
 
         // 0.12 ~ 0.34: 탄력 있게 원래대로 + 빨강이 빠짐
         hitSeq.AppendInterval(0.22f);
-        if (hitMotion)
+        if (isCharacter)
         {
             hitSeq.Join(portraitRect.DOScale(new Vector3(f, 1f, 1f), 0.22f).SetEase(Ease.OutBack));
             hitSeq.Join(portraitRect.DOLocalRotate(Vector3.zero, 0.22f).SetEase(Ease.OutBack));
             hitSeq.Join(portraitRect.DOAnchorPos(portraitPos, 0.22f).SetEase(Ease.OutBack));
         }
-        if (hitTint) hitSeq.Join(portrait.DOColor(portraitColor, 0.18f));
+         hitSeq.Join(portrait.DOColor(portraitColor, 0.18f));
 
         // ── 2. 곁들이는 동작 (0초에 동시 시작) ──
         hitSeq.InsertCallback(0f, () => { if (hurtSprite != null) portrait.sprite = hurtSprite; });   // 아픈 표정
-        if (hitShake) hitSeq.Insert(0f, rect.DOPunchRotation(new Vector3(0f, 0f, 4f), 0.3f, 10, 1f));
+         hitSeq.Insert(0f, rect.DOPunchRotation(new Vector3(0f, 0f, 4f), 0.3f, 10, 1f));
         if (heart != null) hitSeq.Insert(0f, heart.DOPunchScale(Vector3.one * 0.3f, 0.3f, 6, 0.5f));
 
         // ── 3. 끝 (0.34 ~ 0.44초) ──
@@ -337,7 +344,7 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
 
     void ResetHitVisual()
     {
-        if (hitMotion)   // 모양 연출을 끈 카드(회전형 트랩)는 그림의 크기, 회전, 위치를 건드리지 않음
+        if (isCharacter)   // 모양 연출을 끈 카드(회전형 트랩)는 그림의 크기, 회전, 위치를 건드리지 않음
         {
             portraitRect.localScale = new Vector3(FacingSign, 1f, 1f);
             portraitRect.localRotation = Quaternion.identity;

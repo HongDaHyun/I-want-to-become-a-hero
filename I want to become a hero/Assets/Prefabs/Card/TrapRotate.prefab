@@ -521,20 +521,7 @@ MonoBehaviour:
   mainValueTxt: {fileID: 825350708722426296}
   subValueTxt: {fileID: 0}
   hpIcon: {fileID: 4126007636788735617}
-  hitMotion: 0
-  hitTint: 1
-  hitShake: 1
-  hitColor: {r: 0.965, g: 0.506, b: 0.506, a: 1}
+  isCharacter: 0
   trapName: "\uD654\uC0B4 \uBC1C\uC0AC\uAE30"
   dmgRange: {x: 2, y: 4}
-  variants:
-  - name: "\uC678\uBC1C \uD654\uC0B4 \uBC1C\uC0AC\uAE30"
-    sprite: {fileID: 21300000, guid: d6d2dda5d837e3f46be988a1e43717ce, type: 3}
-    dirs: 01000000i
-  - name: "\uC591\uBC1C \uD654\uC0B4 \uBC1C\uC0AC\uAE30"
-    sprite: {fileID: 21300000, guid: 45f61fc38b70fba4985931b33c7f00fb, type: 3}
-    dirs: 0300000001000000i
-  - name: "\uC138\uBC1C \uD654\uC0B4 \uBC1C\uC0AC\uAE30"
-    sprite: {fileID: 21300000, guid: f6583bac191b3de49b25372222194509, type: 3}
-    dirs: 030000000100000002000000i
   rotateDuration: 0.3

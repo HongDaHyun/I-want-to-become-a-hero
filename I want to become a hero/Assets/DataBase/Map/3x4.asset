@@ -20,7 +20,7 @@ MonoBehaviour:
   - type: 3
     targetCount: 1
   - type: 4
-    targetCount: 3
+    targetCount: 1
   - type: 5
     targetCount: 3
   - type: 6

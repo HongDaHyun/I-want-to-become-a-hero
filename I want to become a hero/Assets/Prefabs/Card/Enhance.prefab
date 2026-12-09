@@ -614,15 +614,8 @@ MonoBehaviour:
   mainValueTxt: {fileID: 825350708722426296}
   subValueTxt: {fileID: 5358293712960950225}
   hpIcon: {fileID: 4126007636788735617}
-  hitMotion: 0
-  hitTint: 1
-  hitShake: 1
-  hitColor: {r: 0.965, g: 0.506, b: 0.506, a: 1}
-  baseChance: 0.6
-  levelRange: {x: 1, y: 3}
+  isCharacter: 0
   shieldMul: 1.5
-  anvilPortrait: {fileID: 21300000, guid: 20dc6b9501761c74cbe5af034798e377, type: 3}
-  hammerPortrait: {fileID: 21300000, guid: 0bcf4b95d72a92d43893cd175affe7eb, type: 3}
   suspense: 0.45
 --- !u!1 &7030063200873733837
 GameObject:

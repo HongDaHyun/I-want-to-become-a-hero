@@ -1,39 +1,36 @@
 using System.Collections;
 using DG.Tweening;
-using Sirenix.OdinInspector;
 using UnityEngine;
 
 // TODO: 회식부장 오우거
 
 // 보스 공통: 전투는 몬스터와 같다 (무기 공격 / 맨손이면 보스 체력만큼 피해)
-// 데이터 대신 프리팹 인스펙터에서 이름, 그림, 체력을 정한다
+// 이름, 그림, 체력, 스킬 주기, 대사는 Bosses.csv에서 (SpawnBoss가 Setup으로 넣어 줌). 프리팹에는 스크립트와 카드 모양만
 // 스킬: sub 칸(시계)에 남은 턴을 보여 주고, 턴이 끝날 때마다 -1 → 0이 되면 스킬 사용 후 다시 쿨타임부터
-//   등장할 때도 한 번 스킬을 쓰고, 등장한 턴에는 시계가 줄지 않는다
-// 보스마다 UseSkill만 재정의하면 된다
+//   등장할 때도(skillOnAppear) 한 번 스킬을 쓰고, 등장한 턴에는 시계가 줄지 않는다
+// 보스마다 UseSkill만 재정의하면 된다. 보스별 숫자는 SkillValue (Bosses.csv의 skillValue)
 public abstract class Card_Boss : Card_Monster
 {
     public override CardType Type => CardType.Boss;
 
-    [Title("보스")]
-    [SerializeField] protected string bossName = "보스";
-    [SerializeField] protected Sprite bossSprite;
-    [SerializeField] protected Sprite bossHurtSprite;
-    [SerializeField] protected int bossHp = 20;
-    [SerializeField, TextArea] protected string[] appearLines;
+    protected BossData data;                        // Bosses.csv 한 줄
+    protected int SkillValue => data.skillValue;    // 보스별 스킬 숫자 (골렘: 질문 카드 수, 파쇄기: 안개 턴 수)
+    int Cooldown => Mathf.Max(1, data.skillCooldown);
 
-    [Title("스킬")]
-    [SerializeField, Min(1)] protected int skillCooldown = 3;   // 스킬 주기 (턴)
-    [SerializeField] protected bool skillOnAppear = true;       // 등장하자마자 한 번 사용
-    [SerializeField, TextArea] protected string[] skillLines;   // 스킬 쓸 때 이 중 하나를 무작위로 말함
-    readonly string[] oneLine = new string[1];                  // 고른 대사 하나를 담아 말풍선에 넘기는 용도
+    string[] appearLines, skillLines;               // CSV 대사를 말풍선 단위로 나눠 둔 것
+    readonly string[] oneLine = new string[1];      // 고른 대사 하나를 담아 말풍선에 넘기는 용도
 
     public int SkillTimer { get; private set; }
     bool skipTick;   // 등장한 턴에는 시계가 줄지 않게
 
-    public void Setup(int index)
+    public void Setup(int index, BossData d)
     {
-        Init(index, bossName, bossSprite, bossHurtSprite, hp: bossHp, dmg: skillCooldown);   // main: 체력, sub: 남은 턴
-        SkillTimer = skillCooldown;
+        data = d;
+        appearLines = d.AppearLines;
+        skillLines = d.SkillLines;
+
+        Init(index, d.name, d.sprite, d.hurtSprite, hp: d.hp, dmg: Cooldown);   // main: 체력, sub: 남은 턴
+        SkillTimer = Cooldown;
         skipTick = true;
     }
 
@@ -41,7 +38,7 @@ public abstract class Card_Boss : Card_Monster
     public virtual IEnumerator OnAppear(CardManager board)
     {
         yield return board.Say(this, appearLines);
-        if (skillOnAppear) yield return CastSkill(board);
+        if (data.skillOnAppear) yield return CastSkill(board);
     }
 
     // 턴 끝: 시계 -1 → 0이면 스킬
@@ -70,7 +67,7 @@ public abstract class Card_Boss : Card_Monster
         yield return transform.DOPunchScale(Vector3.one * 0.15f, 0.35f, 6, 0.5f).SetLink(gameObject).WaitForCompletion();
 
         yield return UseSkill(board);
-        SetTimer(skillCooldown);   // 다시 쿨타임부터
+        SetTimer(Cooldown);   // 다시 쿨타임부터
         PunchTimer();
     }
 

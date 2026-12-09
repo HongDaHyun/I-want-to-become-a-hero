@@ -19,6 +19,8 @@ MonoBehaviour:
     - job: 0
       hp: 6
       promoteExp: 30
+      promoteChance: 50
+      examTries: 2
       band: 4D9BE6
       severance: 0
       sprite: {fileID: 21300000, guid: 89e2fc6cdebaab94aaa79da3d4e9bf43, type: 3}
@@ -26,6 +28,8 @@ MonoBehaviour:
     - job: 1
       hp: 8
       promoteExp: 50
+      promoteChance: 0
+      examTries: 3
       band: 1EBC73
       severance: 200
       sprite: {fileID: 21300000, guid: 78e5d1df91deaca46b62874865971477, type: 3}
@@ -36,26 +40,69 @@ MonoBehaviour:
     - name: "\uACE0\uBE14\uB9B0"
       hp: 4
       minRank: 0
-      maxRank: 1
+      maxRank: 0
       sprite: {fileID: 21300000, guid: ff89d06096fc5e448a31fa32214a1036, type: 3}
       hurtSprite: {fileID: 0}
     - name: "\uD480\uC2AC\uB77C\uC784"
       hp: 5
       minRank: 0
-      maxRank: 1
+      maxRank: 0
       sprite: {fileID: 21300000, guid: c845b0a31c5fd5c4eacd77ff3a0cb099, type: 3}
       hurtSprite: {fileID: 0}
     - name: "\uBC84\uC12F"
       hp: 8
       minRank: 0
-      maxRank: 1
+      maxRank: 0
       sprite: {fileID: 21300000, guid: deec9065ca793f44385c220e245549f0, type: 3}
       hurtSprite: {fileID: 0}
     - name: "\uC591"
       hp: 3
       minRank: 0
-      maxRank: 1
+      maxRank: 0
       sprite: {fileID: 21300000, guid: f1dc1df6ff41e964fb1cf98bf686b2d9, type: 3}
+      hurtSprite: {fileID: 0}
+    - name: "\uBA3C\uC9C0 \uBB49\uCE58"
+      hp: 6
+      minRank: 1
+      maxRank: 1
+      sprite: {fileID: 21300000, guid: 66b9015438237564c84672452d080d94, type: 3}
+      hurtSprite: {fileID: 0}
+    - name: "\uD574\uACE8"
+      hp: 9
+      minRank: 1
+      maxRank: 1
+      sprite: {fileID: 21300000, guid: 7dad6864a957a084783bf88490427c4f, type: 3}
+      hurtSprite: {fileID: 0}
+    - name: "\uC950"
+      hp: 4
+      minRank: 1
+      maxRank: 1
+      sprite: {fileID: 21300000, guid: cd1d8492f4577fd45a9574d855a9c745, type: 3}
+      hurtSprite: {fileID: 0}
+  bosses:
+    csv: {fileID: 4900000, guid: 65516a73de6fe16439569225b43406dc, type: 3}
+    rows:
+    - id: Boss_Golem
+      name: "\uBA74\uC811\uAD00 \uACE8\uB818"
+      hp: 30
+      skillCooldown: 5
+      skillOnAppear: 1
+      skillValue: 1
+      appearLines: "\uBC18\uAC11\uC2B5\uB2C8\uB2E4./\uC815\uADDC\uC9C1 \uC804\uD658 \uC2DC\uD5D8/\uBA74\uC811\uAD00\uC744 \uB9E1\uAC8C\uB41C..|\uAE30\uD68D1\uD300 \uD300\uC7A5.../\uBC15\uACE8\uB818 \uD300\uC7A5\uC785\uB2C8\uB2E4.|\uADF8\uB7FC../\uBA74\uC811 \uC2DC\uC791\uD558\uACA0\uC2B5\uB2C8\uB2E4!"
+      skillLines: "\uC790\uAE30\uC18C\uAC1C\uB97C \uD574.../\uBCF4\uC138\uC694.|\uC6B0\uB9AC \uD68C\uC0AC\uC5D0.../\uC9C0\uC6D0\uD55C \uC774\uC720\uAC00 \uBB50\uC8E0?|\uBCF8\uC778\uC758 \uB2E8\uC810\uC740!!?|5\uB144 \uB4A4 \uC790\uC2E0\uC758 \uBAA8\uC2B5\uC744/\uB9D0\uD574 \uBCF4\uC138\uC694.|\uB9C8\uC9C0\uB9C9\uC73C\uB85C \uD558\uACE0 \uC2F6\uC740/\uB9D0\uC774 \uC788\uB098\uC694?"
+      examinerLines: "\uC815\uADDC\uC9C1 \uC804\uD658 \uC2DC\uD5D8\uC744/\uC9C4\uD589\uD558\uACA0\uC2B5\uB2C8\uB2E4.|\uBA74\uC811\uAD00\uB2D8\uC744/\uBAA8\uC154 \uC624\uACA0\uC2B5\uB2C8\uB2E4."
+      sprite: {fileID: 21300000, guid: a1e92a87d310e2b46ad7b9e7811bf805, type: 3}
+      hurtSprite: {fileID: 0}
+    - id: Boss_Crusher
+      name: "\uD30C\uC1C4\uAE30"
+      hp: 50
+      skillCooldown: 5
+      skillOnAppear: 1
+      skillValue: 2
+      appearLines: "\uC704\uC789... \uC704\uC789.../\uCE68\uC785\uC790 \uAC10\uC9C0.|\uBCF4\uC548 \uBB38\uC11C\uB294.../\uC804\uBD80 \uD30C\uC1C4\uD55C\uB2E4!"
+      skillLines: "\uD30C\uC1C4!|\uAC08\uC544 \uBC84\uB824!|\uAE30\uBC00 \uC720\uC9C0!"
+      examinerLines: "\uC774\uBC88 \uC2DC\uD5D8\uC740/\uC9C0\uD558 \uCC3D\uACE0\uC5D0\uC11C \uC9C4\uD589\uD569\uB2C8\uB2E4.|\uD30C\uC1C4\uAE30\uB97C.../\uAC00\uB3D9\uD558\uACA0\uC2B5\uB2C8\uB2E4."
+      sprite: {fileID: 21300000, guid: f7554fa5fb0e9954aa4671c68aad8cae, type: 3}
       hurtSprite: {fileID: 0}
   countTraps:
     csv: {fileID: 4900000, guid: 1cdd24ec428ae4940a21ae48e0680061, type: 3}
@@ -209,7 +256,7 @@ MonoBehaviour:
     - id: dismissal
       name: "\uAD8C\uACE0\uC0AC\uC9C1"
       tab: 1
-      cause: 6
+      cause: 7
       target: 
       count: 1
       reason: "\uC7A5\uAE30 \uADFC\uC18D \uB300\uBE44 \uC131\uACFC \uBBF8\uB2EC"
@@ -257,10 +304,12 @@ MonoBehaviour:
       name: "\uC9C0\uC0C1 \uC0AC\uBB34\uC2E4"
       color: D9D9D9
       floor: 3
+      boss: Boss_Golem
     - rank: 1
       name: "\uC9C0\uD558 \uCC3D\uACE0"
       color: 3E3546
       floor: -3
+      boss: Boss_Crusher
   equipments:
     csv: {fileID: 4900000, guid: ce1fea5bb764acb4d888f35bb8dc7566, type: 3}
     rows:

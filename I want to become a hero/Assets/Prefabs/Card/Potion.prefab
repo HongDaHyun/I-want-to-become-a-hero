@@ -614,33 +614,7 @@ MonoBehaviour:
   mainValueTxt: {fileID: 825350708722426296}
   subValueTxt: {fileID: 5358293712960950225}
   hpIcon: {fileID: 2046614472537493491}
-  hitMotion: 0
-  hitTint: 1
-  hitShake: 1
-  hitColor: {r: 0.965, g: 0.506, b: 0.506, a: 1}
-  kinds:
-  - name: "\uD68C\uBCF5 \uD3EC\uC158"
-    effect: 0
-    overTime: 0
-    small: {fileID: 21300000, guid: 0a6986d6d27ba264890cb2ab16306125, type: 3}
-    large: {fileID: 21300000, guid: 28aeda07dcde11a4c816f7b42d74af41, type: 3}
-  - name: "\uC7AC\uC0DD \uD3EC\uC158"
-    effect: 0
-    overTime: 1
-    small: {fileID: 21300000, guid: f41060124098a8544b2b1350b31d909f, type: 3}
-    large: {fileID: 21300000, guid: b45b27dacfed38743900084da00f0d13, type: 3}
-  - name: "\uB3C5 \uD3EC\uC158"
-    effect: 1
-    overTime: 0
-    small: {fileID: 21300000, guid: f8c44e0415d48f9489cf3561987cf1f9, type: 3}
-    large: {fileID: 21300000, guid: e4cf217bc701ae049b54a2b78bbe2b6c, type: 3}
-  - name: "\uBD80\uD328 \uD3EC\uC158"
-    effect: 1
-    overTime: 1
-    small: {fileID: 21300000, guid: 1d356bdf98f84ba438442124b20ed25c, type: 3}
-    large: {fileID: 21300000, guid: 818fac6836161af41a1290801550e6af, type: 3}
-  ratio: {x: 0.3, y: 0.8}
-  turnsRange: {x: 2, y: 4}
+  isCharacter: 0
   healIcon: {fileID: 21300000, guid: a0ce6e1044386e34fb9abd51af2b9a2e, type: 3}
   poisonIcon: {fileID: 21300000, guid: 4d04d5201c671e04182f12f8a7f02b8b, type: 3}
 --- !u!1 &7030063200873733837
