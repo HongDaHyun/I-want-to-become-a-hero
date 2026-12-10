@@ -886,10 +886,10 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 4248712376907063813}
-  - {fileID: 6737364763878819005}
   - {fileID: 2345464436479231535}
   - {fileID: 2444482778908535125}
   - {fileID: 7957724706133219024}
+  - {fileID: 6737364763878819005}
   - {fileID: 2451276080686088177}
   - {fileID: 4126007636788735617}
   - {fileID: 3307669903201476839}
@@ -955,9 +955,7 @@ MonoBehaviour:
   mainValueTxt: {fileID: 5358293712960950225}
   subValueTxt: {fileID: 825350708722426296}
   hpIcon: {fileID: 2451276080686088177}
-  hitMotion: 1
-  hitTint: 1
-  hitShake: 1
+  isCharacter: 1
 --- !u!114 &4062383576480502565
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -975,14 +973,8 @@ MonoBehaviour:
   doorR: {fileID: 3711776121334227563}
   plate: {fileID: 3159625110824781795}
   nameText: {fileID: 2489846744868601538}
-  floors:
-  - 3F
-  - 2F
-  - 1F
-  - B1
-  - B2
-  - B3
   downArrow: "\u25BC "
+  upArrow: "\u25B2 "
   doorDuration: 0.35
   floorInterval: 0.5
   rattle: 10

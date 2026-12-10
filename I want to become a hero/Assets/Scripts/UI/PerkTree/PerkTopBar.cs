@@ -11,7 +11,7 @@ public class PerkTopBar : MonoBehaviour
 {
     [Title("구인하기")]
     [SerializeField, Required] Button hireLink;
-    [SerializeField] string gameScene = "SampleScene";   // 돌아갈 게임 씬 이름 (Build Profiles의 Scene List에 있어야 함)
+    [SerializeField] string gameScene = "JobBoard";   // 구직하기 → 구직 신문 씬 (Build Profiles의 Scene List에 있어야 함)
 
     [Title("통장")]
     [SerializeField] RectTransform bank;                  // 숫자가 바뀔 때 톡 튀게 할 묶음

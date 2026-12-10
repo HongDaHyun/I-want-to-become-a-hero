@@ -134,6 +134,7 @@ public class CardManager : Singleton<CardManager>
     {
         if (EndingManager.HasInstance) EndingManager.Instance.Changed += OnEndingsChanged;   // 새 엔딩 → 탭·뱃지 바로 갱신
         BuildBoard();
+        ApplyJobOffer();   // 구직 신문에서 고른 공고의 복지 (장비, 포션, 지원금)
         if (bgCamera != null) bgCamera.backgroundColor = cardDB.DungeonOf(GameManager.Instance.rank).BgColor;   // 지금 직급의 던전 색
     }
 
@@ -236,6 +237,46 @@ public class CardManager : Singleton<CardManager>
             typeCounts[(int)cards[i].Type]++;
         }
         return spawnTable.Pick(typeCounts);
+    }
+
+    // 구직 공고 복지: 장비는 바로 장착, 포션은 플레이어 주변 칸에, 지원금은 시작 코인
+    //   (직급은 구직 신문이 GameManager.rank에 넣어 두어 SpawnPlayer가 그대로 씀, 연봉은 GameManager.AddCoin이 곱함)
+    void ApplyJobOffer()
+    {
+        GameManager gm = GameManager.Instance;
+        if (!gm.hasOffer) return;
+        JobOffer o = gm.offer;
+
+        switch (o.welfare)
+        {
+            case WelfareType.장비:
+                if (!cardDB.equipments.TryPickRandom(e => e.name == o.welfareItem, out EquipmentData eq)) break;
+                if (eq.type == EquipmentType.Weapon) player.EquipWeapon(eq, eq.Durability, eq.Dmg);
+                else player.EquipShield(eq, eq.Def);
+                break;
+
+            case WelfareType.포션:
+                if (!cardDB.potions.TryPickRandom(p => p.name == o.welfareItem, out PotionData pd)) break;
+                int placed = 0;
+                for (int dist = 1; dist <= width + height && placed < o.welfareCount; dist++)   // 가까운 칸부터
+                    for (int i = 0; i < cards.Length && placed < o.welfareCount; i++)
+                    {
+                        if (i == playerIdx || Distance(i, playerIdx) != dist || cards[i] is Card_Potion) continue;
+                        Card old = cards[i];
+                        old.Clicked -= OnCardClicked;
+                        PoolManager.Instance.TakeToPool<Card>(old.name, old);
+
+                        Card_Potion potion = Spawn<Card_Potion>("Potion", i);
+                        potion.Setup(i, player.MaxHp, pd);
+                        cards[i] = potion;
+                        placed++;
+                    }
+                break;
+
+            case WelfareType.지원금:
+                gm.GiveCoin(o.welfareCount);
+                break;
+        }
     }
 
     // 플레이어: 지금 직급(GameManager.rank)에 해당하는 Player.txt 줄로 생성
@@ -616,6 +657,7 @@ public class CardManager : Singleton<CardManager>
             next = cardDB.PlayerOf(GameManager.Instance.rank);
             GameManager.Instance.promotionBonus = 0f;   // NPC로 쌓은 보너스는 직급마다 새로
             GameManager.Instance.examFails = 0;         // 재시험 횟수도 직급마다 새로
+            GameManager.Instance.ReachRank(GameManager.Instance.rank);   // 최고 직급 갱신
             PromotionChanged?.Invoke();                 // 승진 확률 표시 갱신 (새 직급 기본 확률)
         }
         else
@@ -1082,6 +1124,7 @@ public class CardManager : Singleton<CardManager>
         if (EndingManager.HasInstance)
         {
             EndingManager.Instance.ReportDeath(player.LastHit, player.LastHitBy);
+            GameManager.Instance.EndRun();   // 경력 기록 (근무 일수, 최고 직급)
             newEndings.AddRange(EndingManager.Instance.RunUnlocked);
         }
 
@@ -1102,6 +1145,7 @@ public class CardManager : Singleton<CardManager>
         if (EndingManager.HasInstance)
         {
             EndingManager.Instance.Report(EndingTab.퇴사, DeathCause.Exam);   // Endings.csv에서 퇴사 탭 + cause Exam인 엔딩 (지금은 dismissal)
+            GameManager.Instance.EndRun();   // 경력 기록 (근무 일수, 최고 직급)
             newEndings.AddRange(EndingManager.Instance.RunUnlocked);
         }
 

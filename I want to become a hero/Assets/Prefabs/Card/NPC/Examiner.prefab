@@ -384,6 +384,7 @@ MonoBehaviour:
   mainValueTxt: {fileID: 5358293712960950225}
   subValueTxt: {fileID: 0}
   hpIcon: {fileID: 2451276080686088177}
+  isCharacter: 1
   npcName: NPC
   npcSprite: {fileID: 21300000, guid: 416a6b69402abc04a8b13dd3ef8d4e53, type: 3}
   npcHurtSprite: {fileID: 0}

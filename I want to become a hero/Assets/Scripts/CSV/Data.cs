@@ -267,8 +267,79 @@ public struct EndingData
     public string reason;       // 사유
     public string note;         // 비고 (/ = 줄바꿈)
     public Security security;   // 보안 등급 (일반 +1% / 대외비 +2% / 극비 +3%)
-    public Sprite iconSprite;      // 퇴사 기록부 카드의 작은 그림 (비우면 없음)
+    public Sprite iconSprite;      // 퇴직증명서 카드의 작은 그림 (비우면 없음)
     public Sprite portraitSprite;  // 퇴직 증명서의 큰 그림 (비우면 없음)
 
     public float Bonus => (int)security / 100f;   // 승진 확률 증가량 (보안 등급에서 계산, 0.01 = +1%)
+}
+
+
+// ───────── 구직 (JobBoard) ─────────
+
+public enum WelfareType { 없음, 장비, 포션, 지원금 }
+public enum RequireType { 없음, 경력, 직급, 자격증, 퇴직증명서 }   // 경력 = 누적 근무 일수, 직급 = 최고 도달 직급, 자격증 = 산 퍽 수, 퇴직증명서 = 모은 엔딩 수
+
+// 회사 (Companies.csv): 이름과 로고만, 나머지 조건은 공고마다 무작위
+[Serializable]
+public struct CompanyData
+{
+    public string id;
+    public string name;
+    public Sprite logo;
+}
+
+// 복지 후보 (Welfares.csv)
+[Serializable]
+public struct WelfareData
+{
+    public WelfareType type;
+    public string item;      // 장비·포션 이름 (Equipments / Potions의 name). 지원금·없음은 빈칸
+    public string format;    // 화면 글자. {0} = 개수 (예: "회복 포션 {0}개")
+    public int min, max;     // 개수 범위
+    public int weight;       // 뽑힐 비중
+    public float value;      // 1개당 좋음 점수
+}
+
+// 지원 자격 후보 (Requirements.csv)
+[Serializable]
+public struct RequireData
+{
+    public RequireType type;
+    public string format;    // 화면 글자. {0} = 필요한 수 (직급이면 직급 이름. 예: "경력 {0}년 이상", "{0}급 이상")
+    public int min, max;     // 필요한 수 범위
+    public int scale;        // 숫자 1당 실제 값 (경력: 개월 30, 년 365 / 나머지 1)
+    public int tier;         // 0 = 쉬움 … 높을수록 좋은 공고에 붙음
+}
+
+// 공고 헤드라인 후보 (Headlines.csv)
+[Serializable]
+public struct HeadlineData
+{
+    public string text;
+}
+
+// 기본 기사 (Articles.csv)
+[Serializable]
+public struct ArticleData
+{
+    public string headline;
+    public string caption;
+    public Sprite photo;     // 비어 있으면 사진 없음
+}
+
+// 실제로 뽑힌 공고 한 장 (구직 씬 → 게임 씬으로 넘겨줌)
+[Serializable]
+public struct JobOffer
+{
+    public CompanyData company;
+    public string headline;
+    public float salary;          // 코인 배율 (0.7 ~ 2.0)
+    public Rank rank;             // 시작 직급
+    public WelfareType welfare;
+    public string welfareItem;
+    public int welfareCount;
+    public string welfareText;    // 화면 글자 (예: "회복 포션 2개")
+    public RequireType require;
+    public int requireNeed;       // 실제로 필요한 값 (경력이면 일수, 나머지는 개수·직급 번호)
+    public string requireText;    // 화면 글자 (예: "경력 3개월 이상")
 }

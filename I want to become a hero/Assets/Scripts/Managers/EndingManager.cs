@@ -4,7 +4,7 @@ using System.IO;
 using Sirenix.OdinInspector;
 using UnityEngine;
 
-// 엔딩 수집(퇴사 기록부) 관리: 모은 엔딩, 승진 확률 보너스 합계, 조건 횟수, 저장
+// 엔딩 수집(퇴직증명서) 관리: 모은 엔딩, 승진 확률 보너스 합계, 조건 횟수, 저장
 //   순직: ReportDeath(원인, 대상) → cause가 같고 target이 맞는(비어 있으면 아무나) 엔딩을 모두 수집
 //   퇴사·특수: AddCount(id) → 이번 판 횟수가 count 이상이면 수집 / 조건 없이 바로 주려면 Unlock(id)
 //   보너스: 모은 엔딩의 bonus 합 → CardManager.PromotionChance가 읽음
@@ -26,25 +26,14 @@ public class EndingManager : PersistentSingleton<EndingManager>
     [SerializeField] string typeExam = "시험 탈락";
     [SerializeField] string typeNone = "기타";   // 죽지 않은 엔딩 (퇴사, 특수)
 
-    // 엔딩을 처음 모았을 때의 기록 (상세 패널의 성명: "인턴 용사")
-    [Serializable]
-    public class Record
-    {
-        public string id;
-        public Rank rank;      // 그때 직급
-        public string hero;    // 그때 플레이어 이름
-    }
-
     [Serializable]
     class SaveData
     {
         public List<string> owned = new List<string>();
-        public List<Record> records = new List<Record>();
     }
 
     readonly Dictionary<string, EndingData> byId = new Dictionary<string, EndingData>();
     readonly HashSet<string> owned = new HashSet<string>();
-    readonly Dictionary<string, Record> records = new Dictionary<string, Record>();
     readonly Dictionary<string, int> runCounts = new Dictionary<string, int>();   // 이번 판 조건 횟수 (저장 안 함)
     readonly List<EndingData> justUnlocked = new List<EndingData>();             // 방금 모은 엔딩 (호출할 때마다 새로)
     readonly List<EndingData> runUnlocked = new List<EndingData>();   // 이번 판에 새로 모은 엔딩 (게임 오버 영수증용)
@@ -53,7 +42,6 @@ public class EndingManager : PersistentSingleton<EndingManager>
 
     public IReadOnlyList<EndingData> All => db.endings.rows;   // CSV 순서 그대로 (패널 표시 순서)
     public int OwnedCount => owned.Count;
-    public bool TryGetRecord(string id, out Record record) => records.TryGetValue(id, out record);
     public int TotalCount => byId.Count;
     public float TotalBonus { get; private set; }
     public bool IsOwned(string id) => owned.Contains(id);
@@ -155,15 +143,6 @@ public class EndingManager : PersistentSingleton<EndingManager>
     void TryAdd(EndingData e)
     {
         if (!owned.Add(e.id)) return;   // 이미 모은 엔딩
-
-        GameManager gm = GameManager.HasInstance ? GameManager.Instance : null;
-        records[e.id] = new Record
-        {
-            id = e.id,
-            rank = gm != null ? gm.rank : Rank.인턴,
-            hero = gm != null ? gm.heroName : "용사",
-        };
-
         justUnlocked.Add(e);
         runUnlocked.Add(e);
     }
@@ -208,11 +187,6 @@ public class EndingManager : PersistentSingleton<EndingManager>
         foreach (string id in save.owned)
             if (byId.ContainsKey(id)) owned.Add(id);   // CSV에서 지워진 엔딩은 무시
 
-
-        records.Clear();
-        foreach (Record r in save.records)
-            if (r != null && owned.Contains(r.id)) records[r.id] = r;   // 모은 엔딩의 기록만
-
         Recalc();
     }
 
@@ -221,7 +195,6 @@ public class EndingManager : PersistentSingleton<EndingManager>
         SaveData save = new SaveData
         {
             owned = new List<string>(owned),
-            records = new List<Record>(records.Values),
         };
         File.WriteAllText(SavePath, JsonUtility.ToJson(save, true));
     }
@@ -243,7 +216,6 @@ public class EndingManager : PersistentSingleton<EndingManager>
     void TestResetSave()
     {
         owned.Clear();
-        records.Clear();
         runCounts.Clear();
         runUnlocked.Clear();
         Recalc();

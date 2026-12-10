@@ -28,6 +28,13 @@ public class CardDatabase : ScriptableObject
     public CsvSet<EndingData> endings = new CsvSet<EndingData>();
     public CsvSet<DungeonData> dungeons = new CsvSet<DungeonData>();
 
+    [Title("구직 DB")]
+    public CsvSet<CompanyData> companies = new CsvSet<CompanyData>();
+    public CsvSet<WelfareData> welfares = new CsvSet<WelfareData>();
+    public CsvSet<RequireData> requirements = new CsvSet<RequireData>();
+    public CsvSet<HeadlineData> headlines = new CsvSet<HeadlineData>();
+    public CsvSet<ArticleData> articles = new CsvSet<ArticleData>();
+
     [Title("전역 DB")]
     public CsvSet<EquipmentData> equipments = new CsvSet<EquipmentData>();
     public CsvSet<PerkData> perks = new CsvSet<PerkData>();

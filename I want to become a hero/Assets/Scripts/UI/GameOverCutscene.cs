@@ -64,7 +64,7 @@ public class GameOverCutscene : MonoBehaviour
     [SerializeField] EndingReceipt receipt;              // 새로 모은 엔딩 영수증 (비우면 생략)
 
     [Title("인사기록카드 글자")]
-    [SerializeField] string turnFormat = "{0}턴";
+    [SerializeField] string turnFormat = "{0}일";
     [SerializeField] string killFormat = "{0}마리";
     [SerializeField] string perkTreeScene = "PerkTree";   // 스펙업 하러 가기로 넘어갈 씬 (Build Profiles의 Scene List에 있어야 함)
 
@@ -214,7 +214,6 @@ public class GameOverCutscene : MonoBehaviour
         // 사진 + 사진 옆 3줄
         if (photo != null) photo.sprite = data.sprite;
         if (rankTxt != null) rankTxt.text = data.JobName;
-        if (nameTxt != null) nameTxt.text = gm.heroName;
         severance = data.severance;   // 죽은 시점의 직급 퇴직금
         if (severanceTxt != null) severanceTxt.text = severance.ToString();
 
@@ -224,7 +223,7 @@ public class GameOverCutscene : MonoBehaviour
         if (coinTxt != null) coinTxt.text = gm.coinsEarned.ToString();
         if (reasonTxt != null) reasonTxt.text = EndingManager.TypeOf(cause);   // 유형 (EndingManager에서 관리)
 
-        // 도장: 퇴사 종류 (순직 / 퇴사) + 그 탭 색 (퇴사 기록부·증명서와 같은 규칙)
+        // 도장: 퇴사 종류 (순직 / 퇴사) + 그 탭 색 (퇴직증명서·증명서와 같은 규칙)
         Color ink = EndingPanel.TabColor(endTab);
         if (panelStamp != null) panelStamp.color = ink;
         if (panelStampText != null)
@@ -241,7 +240,7 @@ public class GameOverCutscene : MonoBehaviour
         if (restarting) return;   // 연타 방지
         restarting = true;
 
-        if (PerkManager.HasInstance) PerkManager.Instance.Deposit(GameManager.Instance.coin + severance);
+        GameManager.Instance.Deposit(GameManager.Instance.coin + severance);
         DOTween.KillAll();
         SceneManager.LoadScene(perkTreeScene);
     }

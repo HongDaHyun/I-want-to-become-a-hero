@@ -5649,7 +5649,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uC2B9\uC9C4 \uD69F\uC218"
+  m_text: "\uD1F4\uC9C1\uAE08"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 425dc9270b0e57147a9cc4a0780ec0a8, type: 2}
   m_sharedMaterial: {fileID: -6709901173260049962, guid: 425dc9270b0e57147a9cc4a0780ec0a8, type: 2}
@@ -17450,10 +17450,26 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   coin: 0
-  heroName: "\uC6A9\uC0AC"
-  rank: 1
+  saveFile: game.json
+  rank: 0
   promotionBonus: 0
   examFails: 0
+  hasOffer: 0
+  offer:
+    company:
+      id: 
+      name: 
+      logo: {fileID: 0}
+    headline: 
+    salary: 0
+    rank: 0
+    welfare: 0
+    welfareItem: 
+    welfareCount: 0
+    welfareText: 
+    require: 0
+    requireNeed: 0
+    requireText: 
   turns: 0
   kills: 0
   coinsEarned: 0
@@ -18839,7 +18855,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uD1F4\uC0AC \uAE30\uB85D\uBD80"
+  m_text: "\uD1F4\uC9C1\uC99D\uBA85\uC11C\uD568"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 425dc9270b0e57147a9cc4a0780ec0a8, type: 2}
   m_sharedMaterial: {fileID: -6709901173260049962, guid: 425dc9270b0e57147a9cc4a0780ec0a8, type: 2}
@@ -19589,7 +19605,7 @@ MonoBehaviour:
   panelFade: 0.3
   panelDimAlpha: 0.8
   receipt: {fileID: 733358298}
-  turnFormat: "{0}\uD134"
+  turnFormat: "{0}\uC77C"
   killFormat: "{0}\uB9C8\uB9AC"
   perkTreeScene: PerkTree
 --- !u!1 &1725339945
@@ -22157,7 +22173,7 @@ GameObject:
   - component: {fileID: 2031317544}
   - component: {fileID: 2031317545}
   m_Layer: 5
-  m_Name: GameObject
+  m_Name: Row_Severance
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

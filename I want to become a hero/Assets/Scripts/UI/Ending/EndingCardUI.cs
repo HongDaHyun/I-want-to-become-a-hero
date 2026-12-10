@@ -5,7 +5,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 퇴사 기록부의 엔딩 카드 한 장
+// 퇴직증명서의 엔딩 카드 한 장
 //   모음: 탭 색 밴드 + 그림 + 이름 + 초록 보너스 태그
 //   못 모음: 회색 밴드 + 연한 바탕 + "?" + 회색 보너스 태그 (보너스는 미리 보여 줌)
 public class EndingCardUI : MonoBehaviour

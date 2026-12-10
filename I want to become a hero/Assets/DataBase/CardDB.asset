@@ -310,6 +310,163 @@ MonoBehaviour:
       color: 3E3546
       floor: -3
       boss: Boss_Crusher
+  companies:
+    csv: {fileID: 4900000, guid: e6eb679ce40f702439de018c848f2ad5, type: 3}
+    rows:
+    - id: demon
+      name: "\uB9C8\uC655\uC131 \uC778\uB825\uC13C\uD130"
+      logo: {fileID: 21300000, guid: 17e69b92e9521fc4a9a038c84e3143cc, type: 3}
+    - id: dragon
+      name: "\uB4DC\uB798\uACE4 \uC7AC\uACE0\uAD00\uB9AC\uD300"
+      logo: {fileID: 21300000, guid: 8f6a178d49b6fc24eafc5a9471e7d097, type: 3}
+    - id: goblin
+      name: "\uACE0\uBE14\uB9B0 \uAC74\uC124"
+      logo: {fileID: 21300000, guid: dabac885a75f4f543ab3d97408f56228, type: 3}
+  welfares:
+    csv: {fileID: 4900000, guid: 7c2c6353f7655be419a412afcfd40aee, type: 3}
+    rows:
+    - type: 0
+      item: 
+      format: "\uC5C6\uC74C"
+      min: 0
+      max: 0
+      weight: 3
+      value: 0
+    - type: 1
+      item: "\uB179\uC2A8 \uAC80"
+      format: "\uB179\uC2A8 \uAC80"
+      min: 1
+      max: 1
+      weight: 2
+      value: 2
+    - type: 1
+      item: "\uD3C9\uBC94\uD55C \uBC29\uD328"
+      format: "\uD3C9\uBC94\uD55C \uBC29\uD328"
+      min: 1
+      max: 1
+      weight: 2
+      value: 2
+    - type: 1
+      item: "\uB871\uC18C\uB4DC"
+      format: "\uB871\uC18C\uB4DC"
+      min: 1
+      max: 1
+      weight: 1
+      value: 4
+    - type: 3
+      item: 
+      format: "\uC785\uC0AC\uC9C0\uC6D0\uAE08 {0}\uCF54\uC778"
+      min: 5
+      max: 20
+      weight: 2
+      value: 0.1
+  requirements:
+    csv: {fileID: 4900000, guid: d949a1c4d511177448c55eda80d64fc5, type: 3}
+    rows:
+    - type: 0
+      format: "\uD559\uB825 \uBB34\uAD00"
+      min: 0
+      max: 0
+      scale: 1
+      tier: 0
+    - type: 0
+      format: "\uC2E0\uC785 \uD658\uC601"
+      min: 0
+      max: 0
+      scale: 1
+      tier: 0
+    - type: 0
+      format: "\uB204\uAD6C\uB098 \uD658\uC601"
+      min: 0
+      max: 0
+      scale: 1
+      tier: 0
+    - type: 1
+      format: "\uACBD\uB825 {0}\uAC1C\uC6D4 \uC774\uC0C1"
+      min: 1
+      max: 6
+      scale: 30
+      tier: 1
+    - type: 3
+      format: "\uC790\uACA9\uC99D {0}\uAC1C \uC774\uC0C1"
+      min: 1
+      max: 3
+      scale: 1
+      tier: 1
+    - type: 4
+      format: "\uD1F4\uC9C1\uC99D\uBA85\uC11C {0}\uAC74 \uC774\uC0C1"
+      min: 1
+      max: 2
+      scale: 1
+      tier: 1
+    - type: 2
+      format: "{0}\uAE09 \uC774\uC0C1"
+      min: 1
+      max: 1
+      scale: 1
+      tier: 2
+    - type: 1
+      format: "\uACBD\uB825 {0}\uB144 \uC774\uC0C1"
+      min: 1
+      max: 3
+      scale: 365
+      tier: 2
+    - type: 3
+      format: "\uC790\uACA9\uC99D {0}\uAC1C \uC774\uC0C1"
+      min: 4
+      max: 6
+      scale: 1
+      tier: 2
+    - type: 4
+      format: "\uD1F4\uC9C1\uC99D\uBA85\uC11C {0}\uAC74 \uC774\uC0C1"
+      min: 3
+      max: 5
+      scale: 1
+      tier: 2
+  headlines:
+    csv: {fileID: 4900000, guid: 15135e2eceabbbc4b82b81c5431576dc, type: 3}
+    rows:
+    - text: "\uC2E0\uC785 \uC6A9\uC0AC \uBAA8\uC9D1"
+    - text: "\uACBD\uB825\uC9C1 \uC6B0\uB300"
+    - text: "\uAE09\uAD6C! \uB2F9\uC7A5 \uCD9C\uADFC"
+    - text: "\uAC00\uC871 \uAC19\uC740 \uBD84\uC704\uAE30"
+    - text: "\uC57C\uADFC \uC5C6\uC74C (\uC544\uB9C8\uB3C4)"
+  articles:
+    csv: {fileID: 4900000, guid: 74e4f0bdff765cc45a9d1a86e9c7fc16, type: 3}
+    rows:
+    - headline: "\uACE0\uBE14\uB9B0 \uB178\uC870 \uD30C\uC5C5 3\uC77C\uC9F8"
+      caption: "\uD604\uC7A5\uC758 \uACE0\uBE14\uB9B0"
+      photo: {fileID: 21300000, guid: ff89d06096fc5e448a31fa32214a1036, type: 3}
+    - headline: "\uB358\uC2A4\uD53C 3.8% \uD558\uB77D,4000 \uB4DC\uB514\uC5B4 \uBD95\uAD34\uB418\uB098"
+      caption: "\uD22C\uC790\uC790 G\uC528"
+      photo: {fileID: 21300000, guid: 1ec10fc104ec3c64db1a8fe1333cdfc1, type: 3}
+    - headline: "\uBC84\uC12F \uACFC\uB2E4 \uC12D\uCDE8 \uC8FC\uC758\uBCF4"
+      caption: "\uBB38\uC81C\uC758 \uBC84\uC12F"
+      photo: {fileID: 21300000, guid: deec9065ca793f44385c220e245549f0, type: 3}
+    - headline: "\uC6A9\uC0AC \uC9C0\uC6D0\uC790 \uAE09\uAC10\u2026 \uC6D0\uC778\uC740 \uC57C\uADFC?"
+      caption: "\uD145 \uBE48 \uBA74\uC811\uC7A5"
+      photo: {fileID: 21300000, guid: ab4a3e2e97db66846a05d388b02fc035, type: 3}
+    - headline: "\uBCF4\uBB3C\uC0C1\uC790 \uC0AC\uAE30 \uC8FC\uC758\uBCF4, \uC5F4\uC5B4 \uBCF4\uB2C8 \uBE48 \uC0C1\uC790"
+      caption: "\uBCF4\uBB3C \uC0C1\uC790(?)"
+      photo: {fileID: 21300000, guid: a45cc8524e8888443a8f6ff4ead76adb, type: 3}
+    - headline: "\uB358\uC804 \uC2DC\uD55C\uD3ED\uD0C4\uC774 \uB9C8\uC744\uC5D0? \uAD70 \uB2F9\uAD6D \uBC94\uC778 \uCD94\uC801\uC5D0 \uD608\uC548"
+      caption: "\uBB38\uC81C\uC758 \uD3ED\uD0C4"
+      photo: {fileID: 21300000, guid: e81a0ce50bcc3714bbac2a2094a7031e, type: 3}
+    - headline: "\uB300\uC7A5\uAC04 \uD30C\uC5C5, \uC7A5\uBE44\uAC12 \uD3ED\uB4F1"
+      caption: "\uB0A8\uACA8\uC9C4 \uBAA8\uB8E8"
+      photo: {fileID: 21300000, guid: a238fa385b1ade1478f541d04ed557aa, type: 3}
+    - headline: "\uC9C0\uD558 \uCC3D\uACE0 \uBBF8\uC138\uBA3C\uC9C0 \uB9E4\uC6B0 \uB098\uC068"
+      caption: "\uBA3C\uC9C0 \uBB49\uCE58 (\uC790\uB8CC \uC0AC\uC9C4)"
+      photo: {fileID: 21300000, guid: 66b9015438237564c84672452d080d94, type: 3}
+    - headline: "\uC9C0\uD558 \uCC3D\uACE0 \uC57C\uAC04 \uADFC\uBB34\uC790 \uC2E4\uC885"
+      caption: "\uB9C8\uC9C0\uB9C9 \uBAA9\uACA9\uC790"
+      photo: {fileID: 21300000, guid: 7dad6864a957a084783bf88490427c4f, type: 3}
+    - headline: "\uBC15\uACE8\uB818 \uD300\uC7A5 \uC778\uD130\uBDF0: \"\uC694\uC998 \uC2E0\uC785\uC740...\""
+      caption: "\uAE30\uD68D1\uD300 \uBC15\uACE8\uB818 \uD300\uC7A5"
+      photo: {fileID: 21300000, guid: a1e92a87d310e2b46ad7b9e7811bf805, type: 3}
+    - headline: "\uCCAD\uC18C\uBD80 \uC2AC\uB77C\uC784, \uC62C\uD574\uC758 \uC9C1\uC6D0 \uC120\uC815"
+      caption: "\uC218\uC0C1 \uC18C\uAC10 \uC911\uC778 \uC2AC\uB77C\uC784"
+      photo: {fileID: 21300000, guid: d7b2389e602f2d4459bb303b5a26390a, type: 3}
   equipments:
     csv: {fileID: 4900000, guid: ce1fea5bb764acb4d888f35bb8dc7566, type: 3}
     rows:

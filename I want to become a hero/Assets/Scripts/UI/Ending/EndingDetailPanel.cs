@@ -4,7 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 엔딩 상세 패널 (퇴직 증명서): 퇴사 기록부에서 모은 카드를 누르면 열림
+// 엔딩 상세 패널 (퇴직 증명서): 퇴직증명서에서 모은 카드를 누르면 열림
 //   띠 색·도장: 탭 / 보안 등급·태그: security / 유형: cause → EndingManager / 사유·비고: CSV
 //   화면 아무 곳이나 누르면 닫힘
 // 이 스크립트는 항상 켜진 오브젝트에 붙이고, 실제 패널(root)만 켜고 끈다

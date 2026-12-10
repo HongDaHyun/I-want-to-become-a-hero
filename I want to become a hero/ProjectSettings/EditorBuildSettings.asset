@@ -11,5 +11,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/PerkTree.unity
     guid: c88d36868c749d849bb59b3646370bb0
+  - enabled: 1
+    path: Assets/Scenes/JobBoard.unity
+    guid: 0e3e7a1cd69c1874aa3def2e61c0c4b0
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}

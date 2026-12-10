@@ -18,7 +18,6 @@ public class PerkManager : PersistentSingleton<PerkManager>
     [Serializable]
     class SaveData
     {
-        public int bank;
         public List<string> owned = new List<string>();
     }
 
@@ -32,7 +31,8 @@ public class PerkManager : PersistentSingleton<PerkManager>
 
     public event Action Changed;   // 통장이나 보유 노드가 바뀌면 (퍽트리 UI 갱신용)
 
-    public int Bank => save.bank;
+    public int Bank => GameManager.HasInstance ? GameManager.Instance.Bank : 0;   // 통장은 GameManager가 관리
+    public int OwnedCount => owned.Count;   // 산 퍽 수 (구직 공고의 "자격증")
     public IReadOnlyList<PerkData> All => db.perks.rows;
     string SavePath => Path.Combine(Application.persistentDataPath, saveFile);
 
@@ -44,6 +44,19 @@ public class PerkManager : PersistentSingleton<PerkManager>
         BuildIndex();
         Load();
     }
+
+    void Start()
+    {
+        if (GameManager.HasInstance) GameManager.Instance.BankChanged += OnBankChanged;
+    }
+
+    protected override void OnDestroy()
+    {
+        base.OnDestroy();
+        if (GameManager.HasInstance) GameManager.Instance.BankChanged -= OnBankChanged;
+    }
+
+    void OnBankChanged() => Changed?.Invoke();
 
     // ───────── 게임에서 읽는 곳 (PerkManager가 없어도 안전하게 0 / 허용) ─────────
 
@@ -71,27 +84,18 @@ public class PerkManager : PersistentSingleton<PerkManager>
     }
 
     public bool CanBuy(string id) =>
-        GetState(id) == PerkState.Available && byId[id].cost <= save.bank;
+        GetState(id) == PerkState.Available && byId[id].cost <= Bank;
 
     public bool TryBuy(string id)
     {
         if (!CanBuy(id)) return false;
 
-        save.bank -= byId[id].cost;
+        if (!GameManager.HasInstance || !GameManager.Instance.TryWithdraw(byId[id].cost)) return false;
         owned.Add(id);
         Recalc();
         Save();
         Changed?.Invoke();
         return true;
-    }
-
-    // 퇴사할 때 그 판의 코인을 통장으로
-    public void Deposit(int amount)
-    {
-        if (amount <= 0) return;
-        save.bank += amount;
-        Save();
-        Changed?.Invoke();
     }
 
     // ───────── 내부 ─────────
@@ -156,13 +160,10 @@ public class PerkManager : PersistentSingleton<PerkManager>
 
     // ───────── 테스트 (인스펙터) ─────────
 
-    [ShowInInspector, ReadOnly, Title("현재 상태 (플레이 중)")] int BankView => save.bank;
+    [ShowInInspector, ReadOnly, Title("현재 상태 (플레이 중)")] int BankView => Bank;
     [ShowInInspector, ReadOnly] List<string> OwnedView => new List<string>(owned);
     [ShowInInspector, ReadOnly] Dictionary<PerkStat, float> TotalsView => new Dictionary<PerkStat, float>(totals);
     [ShowInInspector, ReadOnly] List<string> UnlockedView => new List<string>(unlocked);
-
-    [Button("테스트: 통장 +100"), EnableIf("@UnityEngine.Application.isPlaying")]
-    void TestDeposit() => Deposit(100);
 
     [Button("테스트: 노드 구매"), EnableIf("@UnityEngine.Application.isPlaying")]
     void TestBuy(string id)
