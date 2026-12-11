@@ -1,0 +1,16 @@
+id,name,desc,parents,cost,stat,value,key,size,sprite
+hp_1,헬스,체력이 곧 업무 능력이다.,,10,,1,,Big,Icon_Perk_Health
+hp_2a,PT 등록,트레이너님이 무섭지만 몸은 좋아졌다.,hp_1,30,,1,,Small,
+hp_2b,계단 출근,엘리베이터는 사치다.,hp_1,30,,1,,Small,
+hp_3,3대 500,이제 복사기도 혼자 옮긴다.,hp_2a;hp_2b,80,OverHp,3,,Mid,Icon_Perk_Health
+hp_4a,마라톤,퇴근길이 훈련 코스다.,hp_3,120,,1,,Small,
+hp_4b,필라테스,코어가 단단해졌다.,hp_3,120,,1,,Small,
+hp_4c,등산 동호회,주말마다 산을 탄다.,hp_3,120,,1,,Small,
+hp_5,단백질파우더,초코맛이 아주 일품이다.,hp_4a;hp_4b;hp_4c,200,StartPotion,1,회복 포션,Mid,Icon_Health_Protein
+hp_6a,미라클 모닝,나만의 시간을 갖게 되었다.,hp_5,280,,1,,Small,
+hp_6b,디지털 디톡스,스트레스가 눈에 띄게 줄었다.,hp_5,280,,1,,Small,
+hp_7a,헬스 메이트,이제 한계치까지 몰아붙일 수 있다.,hp_6a,400,,1,,Small,
+hp_7b,요가,마음이 편안해졌다.,hp_6b,400,,1,,Small,
+hp_7c,수영,물속에서 마음을 다스린다.,hp_6b,400,,1,,Small,
+hp_8a,백신 접종,독 포션이 더 이상 두렵지 않다./(독 포션을 무시함),hp_7a,1000,PotionImmune,0,독 포션,Mid,Icon_Health_Vaccine
+hp_8b,피부관리,제 피부 유지의 비결이랍니다./(부패 포션을 무시함),hp_7b;hp_7c,1000,PotionImmune,0,부패 포션,Mid,Icon_Health_Skin

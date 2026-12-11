@@ -16,6 +16,7 @@ public class CardManager : Singleton<CardManager>
     [SerializeField] XPBar xpBar;
     [SerializeField] BuffUI buffUI;
     [SerializeField] CoinBagUI coinBag;
+    [SerializeField] int interestInterval = 30;   // 재테크 퍽: 근무 이자를 며칠마다 받는지
 
     [Title("레이아웃")]
     [SerializeField, Required] RectTransform boardArea;
@@ -135,6 +136,7 @@ public class CardManager : Singleton<CardManager>
         if (EndingManager.HasInstance) EndingManager.Instance.Changed += OnEndingsChanged;   // 새 엔딩 → 탭·뱃지 바로 갱신
         BuildBoard();
         ApplyJobOffer();   // 구직 신문에서 고른 공고의 복지 (장비, 포션, 지원금)
+        ApplyPerkPotions();   // 퍽: 시작 포션
         if (bgCamera != null) bgCamera.backgroundColor = cardDB.DungeonOf(GameManager.Instance.rank).BgColor;   // 지금 직급의 던전 색
     }
 
@@ -256,27 +258,48 @@ public class CardManager : Singleton<CardManager>
                 break;
 
             case WelfareType.포션:
-                if (!cardDB.potions.TryPickRandom(p => p.name == o.welfareItem, out PotionData pd)) break;
-                int placed = 0;
-                for (int dist = 1; dist <= width + height && placed < o.welfareCount; dist++)   // 가까운 칸부터
-                    for (int i = 0; i < cards.Length && placed < o.welfareCount; i++)
-                    {
-                        if (i == playerIdx || Distance(i, playerIdx) != dist || cards[i] is Card_Potion) continue;
-                        Card old = cards[i];
-                        old.Clicked -= OnCardClicked;
-                        PoolManager.Instance.TakeToPool<Card>(old.name, old);
-
-                        Card_Potion potion = Spawn<Card_Potion>("Potion", i);
-                        potion.Setup(i, player.MaxHp, pd);
-                        cards[i] = potion;
-                        placed++;
-                    }
+                if (cardDB.potions.TryPickRandom(p => p.name == o.welfareItem, out PotionData pd))
+                    PlacePotions(pd, o.welfareCount);
                 break;
 
             case WelfareType.지원금:
                 gm.GiveCoin(o.welfareCount);
                 break;
         }
+    }
+
+    // 퍽: 시작 포션 (key = 포션 이름, value = 개수)
+    void ApplyPerkPotions()
+    {
+        if (!PerkManager.HasInstance) return;
+        foreach (PerkData perk in PerkManager.Instance.OwnedWith(PerkStat.StartPotion))
+        {
+            if (!cardDB.potions.TryPickRandom(p => p.name == perk.key, out PotionData pd))
+            {
+                Debug.LogWarning($"[CardManager] 시작 포션 '{perk.key}'이(가) Potions.csv에 없습니다. ({perk.id})");
+                continue;
+            }
+            PlacePotions(pd, Mathf.RoundToInt(perk.value));
+        }
+    }
+
+    // 플레이어와 가까운 칸부터 count개를 포션 카드로 바꾼다 (이미 포션인 칸은 건너뜀)
+    void PlacePotions(PotionData pd, int count)
+    {
+        int placed = 0;
+        for (int dist = 1; dist <= width + height && placed < count; dist++)
+            for (int i = 0; i < cards.Length && placed < count; i++)
+            {
+                if (i == playerIdx || Distance(i, playerIdx) != dist || cards[i] is Card_Potion) continue;
+                Card old = cards[i];
+                old.Clicked -= OnCardClicked;
+                PoolManager.Instance.TakeToPool<Card>(old.name, old);
+
+                Card_Potion potion = Spawn<Card_Potion>("Potion", i);
+                potion.Setup(i, player.MaxHp, pd);
+                cards[i] = potion;
+                placed++;
+            }
     }
 
     // 플레이어: 지금 직급(GameManager.rank)에 해당하는 Player.txt 줄로 생성
@@ -423,7 +446,7 @@ public class CardManager : Singleton<CardManager>
 
     Card_Coin SpawnCoin(int idx, int amount)
     {
-        amount = Mathf.RoundToInt(amount * (1f + PerkManager.Stat(PerkStat.CoinMul)));   // 재테크
+        amount = Mathf.RoundToInt(amount * (1f + PerkManager.Branch(PerkBranch.Finance)));   // 재테크
 
         Card_Coin coin = Spawn<Card_Coin>("Coin", idx);
         coin.Setup(idx, amount);
@@ -536,6 +559,12 @@ public class CardManager : Singleton<CardManager>
         ShowPopup($"-{dmg}", GameColors.I.red, target.Index);
     }
 
+    // 효과를 무시했을 때 (포션 면역 퍽)
+    public void PlayImmuneFx(Card target)
+    {
+        ShowPopup("면역", GameColors.I.blue, target.Index);
+    }
+
     public void PlayHealFx(Card target, int amount)
     {
         if (amount > 0) ShowPopup($"+{amount}", GameColors.I.green, target.Index);   // 체력이 가득이면 안 띄움
@@ -560,6 +589,33 @@ public class CardManager : Singleton<CardManager>
     public void PlayCoinFx(Card target, int amount)
     {
         ShowPopup($"+{amount}", GameColors.I.gold, target.Index);
+    }
+
+    // 재테크 퍽: 근무 이자 (interestInterval일마다 코인 가방 코인 × 이율)
+    void PayInterest()
+    {
+        float rate = PerkManager.Stat(PerkStat.CoinInterest);
+        GameManager gm = GameManager.Instance;
+        if (rate <= 0f || gm.coin <= 0 || gm.turns % Mathf.Max(1, interestInterval) != 0) return;
+
+        GiveBonusCoin(Mathf.Max(1, Mathf.RoundToInt(gm.coin * rate)), "이자");
+    }
+
+    // 재테크 퍽: 승진 성과급 = 새 직급 퇴직금 × 비율 (통장과 무관 → 퍽트리에서 돈을 아낄 필요 없음)
+    void PayBonus()
+    {
+        float rate = PerkManager.Stat(PerkStat.BonusPay);
+        if (rate <= 0f) return;
+
+        int amount = Mathf.RoundToInt(cardDB.PlayerOf(GameManager.Instance.rank).severance * rate);   // rank는 이미 승진 후
+        if (amount > 0) GiveBonusCoin(amount, "성과급");
+    }
+
+    // 코인 가방에 바로 넣고 가방 위에 팝업 (연봉 배율 없음)
+    void GiveBonusCoin(int amount, string label)
+    {
+        GameManager.Instance.GiveCoin(amount);
+        if (coinBag != null) coinBag.ShowPopup($"{label} +{amount}", GameColors.I.gold);
     }
 
     // 코인 조각이 카드 자리에서 흩어져 나와 가방으로 들어간다 (가방이 없으면 바로 획득)
@@ -631,7 +687,7 @@ public class CardManager : Singleton<CardManager>
     // 승진 확률 = 기본 + 추가(NPC 등) + 엔딩 수집 + 퍽
     public float PromotionChance =>
         Mathf.Clamp01(cardDB.PlayerOf(GameManager.Instance.rank).PromoteChance   // 직급별 기본 (Player.txt)
-                      + GameManager.Instance.promotionBonus + EndingManager.Bonus + PerkManager.Stat(PerkStat.PromotionChance));
+                      + GameManager.Instance.promotionBonus + EndingManager.Bonus + PerkManager.Branch(PerkBranch.Charm));
 
     // 엔딩 수집 보너스: 모은 즉시 반영 (사원증 뱃지에 표시)
     public float EndingBonus => EndingManager.Bonus;
@@ -646,6 +702,15 @@ public class CardManager : Singleton<CardManager>
         PromotionChanged?.Invoke();
     }
 
+    // 퍽(예스맨): 선택지 NPC에서 O를 고르면 승진 확률 +
+    public void PlayYesBonus(Card target)
+    {
+        float bonus = PerkManager.Stat(PerkStat.YesBonus);
+        if (bonus <= 0f) return;
+
+        AddPromotionBonus(bonus);
+    }
+
     // 시험 결과 연출: 도장(합격/불합격). 합격이면 엘리베이터를 타고 새 층으로 (직급은 문이 닫힌 동안 바뀜)
     public IEnumerator PlayExamResult(bool pass)
     {
@@ -658,6 +723,7 @@ public class CardManager : Singleton<CardManager>
             GameManager.Instance.promotionBonus = 0f;   // NPC로 쌓은 보너스는 직급마다 새로
             GameManager.Instance.examFails = 0;         // 재시험 횟수도 직급마다 새로
             GameManager.Instance.ReachRank(GameManager.Instance.rank);   // 최고 직급 갱신
+            PayBonus();                                 // 재테크 퍽: 승진 성과급
             PromotionChanged?.Invoke();                 // 승진 확률 표시 갱신 (새 직급 기본 확률)
         }
         else
@@ -838,7 +904,7 @@ public class CardManager : Singleton<CardManager>
     {
         if (from is Card_Boss) return;   // 보스는 경험치 없음
 
-        count = Mathf.RoundToInt(count * (1f + PerkManager.Stat(PerkStat.ExpMul)));   // 야근
+        count = Mathf.RoundToInt(count * (1f + PerkManager.Branch(PerkBranch.Overtime)));   // 야근
 
         if (xpBar == null || count <= 0) return;
         xpBar.PlayGems(from.transform.position, count, cardSize.x * 0.45f);   // 카드 크기에 맞춰 흩어지는 범위
@@ -918,7 +984,8 @@ public class CardManager : Singleton<CardManager>
     IEnumerator InteractRoutine(Card target)
     {
         inputLocked = true;
-        GameManager.Instance.turns++;   // 근무 일수
+        GameManager.Instance.NextTurn();   // 근무 일수 (D-day 탭이 따라 바뀜)
+        PayInterest();   // 재테크 퍽: N일마다 이자
 
         /// 플레이어는 항상 가려는 방향을 보고, 대상은 FacesPlayer가 true값이면 플레이어를 마주본다 (좌우에 있을 때만)
         int dx = target.Index % width - playerIdx % width;   // 플레이어 → 대상
@@ -945,6 +1012,11 @@ public class CardManager : Singleton<CardManager>
         // 카드 종류별 상호작용은 각 카드가 처리한다
         yield return target.OnInteract(player, this);
         if (player.IsDead) { OnPlayerDead(); yield break; }
+
+        // 퍽: 덫을 밟아 제거하면 경험치 = 덫 공격력 × value (버림, 최소 1). 보스의 질문 카드는 제외
+        float trapExpRatio = PerkManager.Stat(PerkStat.TrapExp);
+        if (trapExpRatio > 0f && target is Card_Trap trap && !(trap is Card_Trap_Timer timer && timer.PlayerOnly))
+            PlayExpGems(trap, Mathf.Max(1, Mathf.FloorToInt(trap.Power * trapExpRatio)));
 
         // 이동하는 카드면 이동 (몬스터 처치, 아이템, 트랩 등)
         if (target.AdvanceAfterInteract)

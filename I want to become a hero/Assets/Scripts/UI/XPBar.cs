@@ -27,6 +27,7 @@ public class XPBar : MonoBehaviour
 
     [Title("승진 확률 탭")]
     [SerializeField, Required] TMP_Text promotionTxt;           // PromotionTab 안의 글자
+    [SerializeField] float promotionPopupSize = 400f;   // 승진 확률 팝업 글자 크기 기준 (클수록 큼)
     [SerializeField] string promotionFormat = "승진 확률: {0}%";
 
     [Title("경험치 젬")]
@@ -177,6 +178,17 @@ public class XPBar : MonoBehaviour
         if (badgeTxt != null) badgeTxt.text = $"+{bonus * 100f:0}%";
     }
 
+    // 승진 확률 탭 위에 글자 팝업 (예스맨 퍽 등)
+    public void ShowPromotionPopup(string text, Color color)
+    {
+        PopUp_Text p = PoolManager.Instance.GetFromPool<PopUp_Text>("PopUp_Text");
+        p.transform.SetParent(fxLayer, false);   // 최상위 Canvas → 판보다 위에 그려짐
+
+        // 탭 글자의 화면 위치를 fxLayer 기준 좌표로 (팝업 앵커가 가운데라서 rect.center를 뺀다)
+        Vector2 pos = (Vector2)fxLayer.InverseTransformPoint(promotionTxt.rectTransform.position) - fxLayer.rect.center;
+        p.Play(text, color, pos, promotionPopupSize);
+    }
+
     // 승진 확률 탭: 숫자가 바뀌면 통통 (처음 표시할 때는 튀지 않음)
     void RefreshPromotion()
     {
@@ -191,6 +203,9 @@ public class XPBar : MonoBehaviour
             rt.DOKill(true);
             rt.localScale = Vector3.one;
             rt.DOPunchScale(Vector3.one * 0.25f, 0.3f, 6, 0.5f).SetLink(gameObject);
+
+            if (percent > shownPercent)   // 올랐을 때만: NPC, 엔딩 수집, 퍽 등 원인과 상관없이
+                ShowPromotionPopup($"+{percent - shownPercent}%", GameColors.I.green);
         }
         shownPercent = percent;
     }

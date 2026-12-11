@@ -27,6 +27,7 @@ public class CardDatabase : ScriptableObject
     public CsvSet<EnhanceData> enhances = new CsvSet<EnhanceData>();
     public CsvSet<EndingData> endings = new CsvSet<EndingData>();
     public CsvSet<DungeonData> dungeons = new CsvSet<DungeonData>();
+    public CsvSet<EquipmentData> equipments = new CsvSet<EquipmentData>();
 
     [Title("구직 DB")]
     public CsvSet<CompanyData> companies = new CsvSet<CompanyData>();
@@ -36,8 +37,7 @@ public class CardDatabase : ScriptableObject
     public CsvSet<ArticleData> articles = new CsvSet<ArticleData>();
 
     [Title("전역 DB")]
-    public CsvSet<EquipmentData> equipments = new CsvSet<EquipmentData>();
-    public CsvSet<PerkData> perks = new CsvSet<PerkData>();
+    public PerkSet perks = new PerkSet();   // 분기별 CSV 여러 장
 
 
     // ───────── 직급 (Rank 순서 = Player.txt 줄 순서) ─────────

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Reflection;
 using System.Text;
+using Unity.VisualScripting.FullSerializer;
 using UnityEngine;
 
 // 헤더(첫 줄)의 열 이름과 T의 public 필드 이름을 맞춰서 자동으로 채워주는 범용 CSV 파서.
@@ -22,7 +23,8 @@ public static class CsvTable
             return result;
         }
 
-        FieldInfo[] fields = typeof(T).GetFields(BindingFlags.Public | BindingFlags.Instance);
+        FieldInfo[] fields = Array.FindAll(typeof(T).GetFields(BindingFlags.Public | BindingFlags.Instance),
+                                           f => !f.IsDefined(typeof(CsvIgnoreAttribute), false));   // [CsvIgnore]는 CSV에서 안 읽음
         List<string> header = rows[0];
 
         // 필드별로 CSV의 몇 번째 열인지 찾아둔다.
@@ -68,6 +70,7 @@ public static class CsvTable
             if (t == typeof(bool)) { value = bool.Parse(s); return true; }
             if (t.IsEnum)
             {
+                if (string.IsNullOrWhiteSpace(s)) { value = Activator.CreateInstance(t); return true; }   // 빈칸 = 첫 번째 값 (None, Basic 등)
                 object parsed = Enum.Parse(t, s, true);
                 if (!Enum.IsDefined(t, parsed)) return false;   // "99" 같은 정의되지 않은 값 방지
                 value = parsed;
@@ -203,3 +206,6 @@ public static class CsvTable
         return rows;
     }
 }
+// 이 필드는 CSV에서 읽지 않는다 (코드에서 채우는 값)
+[AttributeUsage(AttributeTargets.Field)]
+public class CsvIgnoreAttribute : Attribute { }

@@ -24,6 +24,7 @@ public class PerkManager : PersistentSingleton<PerkManager>
     SaveData save = new SaveData();
 
     readonly Dictionary<string, PerkData> byId = new Dictionary<string, PerkData>();
+    readonly Dictionary<PerkBranch, float> branchTotals = new Dictionary<PerkBranch, float>();   // 분기 기본 효과 합
     readonly HashSet<string> owned = new HashSet<string>();
     readonly Dictionary<PerkStat, float> totals = new Dictionary<PerkStat, float>();
     readonly HashSet<string> unlocked = new HashSet<string>();   // 해금된 장비 ID
@@ -34,6 +35,24 @@ public class PerkManager : PersistentSingleton<PerkManager>
     public int Bank => GameManager.HasInstance ? GameManager.Instance.Bank : 0;   // 통장은 GameManager가 관리
     public int OwnedCount => owned.Count;   // 산 퍽 수 (구직 공고의 "자격증")
     public IReadOnlyList<PerkData> All => db.perks.rows;
+
+    // 산 퍽 중 이 효과를 가진 것들 (key가 필요한 효과용: 시작 포션 등)
+    public List<PerkData> OwnedWith(PerkStat stat)
+    {
+        List<PerkData> list = new List<PerkData>();
+        foreach (string id in owned)
+            if (byId.TryGetValue(id, out PerkData p) && p.stat == stat) list.Add(p);
+        return list;
+    }
+
+    // 이 포션을 무시하는 퍽을 샀는지 (PerkManager가 없으면 false)
+    public static bool PotionImmune(string potionName)
+    {
+        if (!HasInstance) return false;
+        foreach (PerkData p in Instance.OwnedWith(PerkStat.PotionImmune))
+            if (p.key == potionName) return true;
+        return false;
+    }
     string SavePath => Path.Combine(Application.persistentDataPath, saveFile);
 
     protected override void Awake()
@@ -61,10 +80,16 @@ public class PerkManager : PersistentSingleton<PerkManager>
     // ───────── 게임에서 읽는 곳 (PerkManager가 없어도 안전하게 0 / 허용) ─────────
 
     public static float Stat(PerkStat stat) => HasInstance ? Instance.Get(stat) : 0f;
-    public static int MaxHpBonus => Mathf.RoundToInt(Stat(PerkStat.MaxHp));
+    public static float Branch(PerkBranch branch) => HasInstance ? Instance.GetBranch(branch) : 0f;   // 분기 기본 효과 합
+    public static int MaxHpBonus => Mathf.RoundToInt(Branch(PerkBranch.Health));
+    public static int OverHpBonus => Mathf.RoundToInt(Stat(PerkStat.OverHp));
     public static bool EquipmentAvailable(string id) => !HasInstance || Instance.IsAvailable(id);
 
     public float Get(PerkStat stat) => totals.TryGetValue(stat, out float v) ? v : 0f;
+    public float GetBranch(PerkBranch branch) => branchTotals.TryGetValue(branch, out float v) ? v : 0f;
+
+    // 자격증 기본 효과 = 장비 해금
+    static bool IsUnlock(PerkData p) => p.stat == PerkStat.Basic && p.branch == PerkBranch.License;
     public bool IsAvailable(string key) => !lockable.Contains(key) || unlocked.Contains(key);
 
     // ───────── 상태 / 구매 ─────────
@@ -111,7 +136,7 @@ public class PerkManager : PersistentSingleton<PerkManager>
             if (byId.ContainsKey(p.id)) { Debug.LogError($"[PerkManager] 같은 id가 두 번 있습니다: {p.id}"); continue; }
 
             byId.Add(p.id, p);
-            if (p.stat == PerkStat.Unlock && !string.IsNullOrEmpty(p.key)) lockable.Add(p.key);
+            if (IsUnlock(p) && !string.IsNullOrEmpty(p.key)) lockable.Add(p.key);
         }
 
         // 선행 노드 이름 오타 검사
@@ -124,15 +149,16 @@ public class PerkManager : PersistentSingleton<PerkManager>
     void Recalc()
     {
         totals.Clear();
+        branchTotals.Clear();
         unlocked.Clear();
 
         foreach (string id in owned)
         {
             if (!byId.TryGetValue(id, out PerkData p)) continue;
 
-            if (p.stat == PerkStat.Unlock) unlocked.Add(p.key);
-            else if (p.stat != PerkStat.None)
-                totals[p.stat] = Get(p.stat) + p.value;
+            if (p.stat != PerkStat.Basic) totals[p.stat] = Get(p.stat) + p.value;                // 특수 효과
+            else if (IsUnlock(p)) unlocked.Add(p.key);                                           // 자격증: 장비 해금
+            else branchTotals[p.branch] = GetBranch(p.branch) + p.value;                         // 분기 기본 효과
         }
     }
 

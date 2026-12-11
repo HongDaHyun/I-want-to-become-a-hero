@@ -1,0 +1,3 @@
+id,name,desc,parents,cost,stat,value,key,size,sprite
+net_1,인맥,아는 사람이 많으면 길이 보인다.,,10,CoffeeLuck,0.2,,Big,
+net_2,금꺼비와 친분,과장님이 은근슬쩍 좋은 정보를 흘려준다.,net_1,30,TraderChance,0.1,,Small,

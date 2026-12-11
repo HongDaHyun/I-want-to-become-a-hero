@@ -1,0 +1,7 @@
+id,name,desc,parents,cost,stat,value,key,size,sprite
+ot_1,야근,남들 퇴근할 때 한 번 더 배운다.,,10,,0.1,,Big,
+ot_2,철야,해 뜨는 사무실 풍경이 익숙해졌다.,ot_1,30,,0.1,,Small,
+ot_3,주말 출근,월화수목금금금.,ot_2,80,,0.1,,Small,
+ot_4a,워라불,Work-Life 불균형,ot_3,260,,0.2,,Small,
+ot_4b,조기 출근,아침형 인간이 되었다.,ot_3,260,,0.2,,Small,
+ot_5,안전 점검,덫 하나에 보고서 한장.../(덫을 제거하면 경험치를 획득함),ot_4a;ot_4b,400,TrapExp,0.5,,Mid,

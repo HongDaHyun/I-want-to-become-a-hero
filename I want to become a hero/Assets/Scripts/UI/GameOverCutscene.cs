@@ -214,7 +214,7 @@ public class GameOverCutscene : MonoBehaviour
         // 사진 + 사진 옆 3줄
         if (photo != null) photo.sprite = data.sprite;
         if (rankTxt != null) rankTxt.text = data.JobName;
-        severance = data.severance;   // 죽은 시점의 직급 퇴직금
+        severance = Mathf.RoundToInt(data.severance * (1f + PerkManager.Stat(PerkStat.SeveranceBonus)));   // 직급 퇴직금 × 재테크 퍽
         if (severanceTxt != null) severanceTxt.text = severance.ToString();
 
         // 아래 4줄

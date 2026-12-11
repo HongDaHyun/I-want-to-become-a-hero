@@ -30,6 +30,7 @@ public class CoinBagUI : MonoBehaviour
     [SerializeField] float pieceInterval = 0.06f;        // 조각이 하나씩 도착하는 간격
     [SerializeField] float flyDuration = 0.4f;           // 가방까지 날아가는 시간
     [SerializeField] float closeDelay = 0.15f;           // 마지막 조각이 들어가고 닫히기까지
+    [SerializeField] float popupSize = 400f;             // 이자·성과급 팝업 글자 크기 기준
 
     int shown;          // 화면에 보이는 숫자
     int flying;         // 아직 날아오는 중인 조각 수
@@ -48,6 +49,15 @@ public class CoinBagUI : MonoBehaviour
     void OnDestroy()
     {
         if (gm != null) gm.CoinChanged -= OnCoinChanged;
+    }
+
+    // 코인 아이콘 위에 글자 팝업 (이자, 성과급)
+    public void ShowPopup(string text, Color color)
+    {
+        PopUp_Text p = PoolManager.Instance.GetFromPool<PopUp_Text>("PopUp_Text");
+        p.transform.SetParent(fxLayer, false);
+        Vector2 pos = (Vector2)fxLayer.InverseTransformPoint(coinIcon.position) - fxLayer.rect.center;
+        p.Play(text, color, pos, popupSize);
     }
 
     // worldFrom에서 amount만큼의 코인이 조각으로 흩어져 나와 가방으로 들어간다 (도착할 때 코인 획득)

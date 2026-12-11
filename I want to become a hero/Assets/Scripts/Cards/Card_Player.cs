@@ -56,12 +56,15 @@ public class Card_Player : Card
     public void Setup(int index, PlayerData data)
     {
         Init(index, data.JobName, data.sprite, data.hurtSprite, hp: data.hp + PerkManager.MaxHpBonus);
+        AddOverHp(PerkManager.OverHpBonus);   // 헬스 퍽: 초과 체력을 가지고 시작
     }
 
     // 승진: 직급 이름, 그림, 최대 체력을 새 직급으로 + 체력 최대 회복 (장비, 버프는 유지)
     public void Promote(PlayerData data)
     {
-        Init(Index, data.JobName, data.sprite, data.hurtSprite, hp: data.hp + PerkManager.MaxHpBonus);   // Init이 체력을 최대치로 채움
+        int over = Mathf.Max(0, Hp - MaxHp);   // 남아 있던 초과 체력
+        Init(Index, data.JobName, data.sprite, data.hurtSprite, hp: data.hp + PerkManager.MaxHpBonus);   // Init은 체력을 최대치로 채움
+        AddOverHp(over);
         RecalcDmg();             // Init이 공격력을 0으로 바꾸니 무기 공격력을 다시 반영
     }
 
@@ -226,12 +229,14 @@ public class Card_Player : Card
     // 막은 만큼 방어도가 줄고, 0이 되면 방패가 부서진다
     public void TakeHit(int amount, out int blocked, out int hpLoss)
     {
-        blocked = HasShield ? Mathf.Min(ShieldDef, amount) : 0;
+        int absorb = HasShield ? Mathf.Min(ShieldDef, amount) : 0;   // 방패 수치가 실제로 깎이는 양
+        bool perfect = HasShield && Shield.skill == EquipmentSkill.PerfectBlock;
+        blocked = perfect ? amount : absorb;   // 완벽 방어: 수치보다 큰 피해도 전부 막음
         hpLoss = amount - blocked;
 
-        if (blocked > 0)
+        if (absorb > 0)
         {
-            ShieldDef -= blocked;
+            ShieldDef -= absorb;
             if (ShieldDef <= 0)
             {
                 HasShield = false;
@@ -268,6 +273,13 @@ public class Card_Player : Card
     }
 
     // ----------------- 회복 / 상태 효과 -----------------
+
+    // 오버 체력: 최대 체력은 그대로 두고 현재 체력만 넘치게
+    public void AddOverHp(int amount)
+    {
+        Hp += amount;
+        RefreshStatsUI();
+    }
 
     // 회복 (최대 체력까지). 실제로 회복된 양을 돌려준다 (팝업 숫자용)
     public int Heal(int amount)

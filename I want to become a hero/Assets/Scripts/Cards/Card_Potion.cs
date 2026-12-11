@@ -69,6 +69,12 @@ public class Card_Potion : Card
 
     public override IEnumerator OnInteract(Card_Player player, CardManager board)
     {
+        if (PerkManager.PotionImmune(Current.name))   // 퍽: 이 포션 무시
+        {
+            board.PlayImmuneFx(player);
+            yield return player.PlayStatusGain().WaitForCompletion();   // 살짝 통통 (막아냈다는 느낌)
+            yield break;
+        }
         if (IsOverTime)   // 서서히: 상태만 걸어 두고, 다음 상호작용부터 적용
         {
             if (IsHeal) player.SetRegen(PerTurn, Turns);

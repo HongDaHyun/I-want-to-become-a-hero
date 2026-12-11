@@ -33,7 +33,7 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
     [Title("변수")]
     public abstract CardType Type { get; }
 
-    public int Hp { get; private set; }
+    public int Hp { get; protected set; }
     public int MaxHp { get; private set; }
     public int Dmg { get; private set; }
     public bool IsDead => Hp <= 0;
@@ -181,13 +181,6 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
     {
         SetHp(0);
         SetDmg(0);
-    }
-
-    // 오버 체력: 최대 체력은 그대로 두고 현재 체력만 넘치게
-    public void AddOverHp(int amount)
-    {
-        Hp += amount;
-        RefreshStatsUI();
     }
 
     // ----------------- 피격 -----------------

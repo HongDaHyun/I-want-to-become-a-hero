@@ -129,6 +129,14 @@ public class GameManager : PersistentSingleton<GameManager>
     public int kills;         // 처치한 몬스터
     public int coinsEarned;   // 모은 코인 (쓴 코인과 상관없이 누적)
 
+    public event System.Action TurnChanged;   // 근무 일수가 바뀌면 (D-day 탭 갱신용)
+
+    public void NextTurn()
+    {
+        turns++;
+        TurnChanged?.Invoke();
+    }
+
     // 코인 얻기/쓰기: 얻을 때만 연봉 배율 (반올림)
     public void AddCoin(int amount)
     {

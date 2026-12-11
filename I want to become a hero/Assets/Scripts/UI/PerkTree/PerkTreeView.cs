@@ -30,6 +30,8 @@ public class PerkTreeView : MonoBehaviour
     [SerializeField] float firstRadius = 340f;   // 가운데 → 1단계 노드
     [SerializeField] float stepRadius = 240f;    // 단계마다 늘어나는 거리
     [SerializeField] float siblingGap = 200f;    // 같은 단계에 여러 개일 때 옆 간격
+    [SerializeField] float[] nodeSizes = { 150f, 230f, 280f };   // 노드 화면 크기 (PerkSize 순서: Small, Mid, Big). 테두리 포함
+    [SerializeField] float nodePadding = 30f;                     // 같은 단계 노드 사이에 최소로 띄울 여백
 
     [Title("선")]
     [SerializeField] float lineWidth = 16f;          // 화면에서의 선 두께 (Perk_Line 높이 32의 절반)
@@ -164,8 +166,9 @@ public class PerkTreeView : MonoBehaviour
             float r = firstRadius + (depth - 1) * stepRadius;
 
             List<string> ids = g.Value;
+            float gap = SiblingGap(ids, side);
             for (int k = 0; k < ids.Count; k++)
-                positions[ids[k]] = dir * r + side * siblingGap * (k - (ids.Count - 1) * 0.5f);
+                positions[ids[k]] = dir * r + side * gap * (k - (ids.Count - 1) * 0.5f);
         }
 
         // 노드가 퍼진 범위 (가운데 사원증 포함)
@@ -176,6 +179,26 @@ public class PerkTreeView : MonoBehaviour
             max = Vector2.Max(max, p);
         }
         Bounds = Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+    }
+
+    // 같은 단계 노드 사이 간격: 그 단계에서 가장 큰 노드가 겹치지 않을 만큼
+    //   노드는 화면에서 네모라서, 비스듬히 벌릴 때는 가로·세로 중 더 많이 벌어지는 쪽 기준으로 늘린다
+    float SiblingGap(List<string> ids, Vector2 side)
+    {
+        if (ids.Count < 2) return siblingGap;
+
+        float size = 0f;
+        foreach (string id in ids)
+            if (pm.TryGetPerk(id, out PerkData p)) size = Mathf.Max(size, NodeSize(p.size));
+
+        float axis = Mathf.Max(Mathf.Abs(side.x), Mathf.Abs(side.y));   // 0.71(대각선) ~ 1(가로·세로)
+        return Mathf.Max(siblingGap, (size + nodePadding) / axis);
+    }
+
+    float NodeSize(PerkSize size)
+    {
+        int i = (int)size;
+        return i < nodeSizes.Length ? nodeSizes[i] : siblingGap;
     }
 
     // 단계: 선행 노드가 없으면 1, 있으면 가장 깊은 선행 노드 + 1 (한 번 계산하면 기억)
@@ -230,9 +253,9 @@ public class PerkTreeView : MonoBehaviour
 
         foreach (Edge e in edges)
         {
-            // 도착 노드가 안 보이면 선도 숨김
-            e.line.gameObject.SetActive(pm.GetState(e.to) != PerkState.Locked);
+            // 출발 노드를 샀을 때만 선을 보인다 (안 산 선행 노드에서 오는 선은 숨김: 합쳐지는 노드에서 반쯤 열린 길이 안 보이게)
             bool fromOwned = e.from == null || pm.GetState(e.from) == PerkState.Owned;
+            e.line.gameObject.SetActive(fromOwned && pm.GetState(e.to) != PerkState.Locked);
             bool owned = fromOwned && pm.GetState(e.to) == PerkState.Owned;
             SetLineStyle(e.line, owned);
         }

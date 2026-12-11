@@ -164,7 +164,7 @@ public class PerkPopup : MonoBehaviour
         Color hl = PerkTreeView.BranchLightColor(p.branch);
         hl.a = highlightAlpha;
         effectHighlight.color = hl;
-        descTxt.text = p.desc;
+        descTxt.text = p.desc.Replace("/", "\n");   // CSV의 / = 줄바꿈
 
         RefreshBuy();
     }
@@ -224,13 +224,26 @@ public class PerkPopup : MonoBehaviour
     {
         switch (p.stat)
         {
-            case PerkStat.PromotionChance: return "승진 시험 합격 확률";
-            case PerkStat.CoinMul: return "코인 획득량";
-            case PerkStat.MaxHp: return "최대 체력";
-            case PerkStat.Unlock: return "장비 해금";
-            case PerkStat.ExpMul: return "경험치 획득량";
+            case PerkStat.Basic:
+                switch (p.branch)
+                {
+                    case PerkBranch.Charm: return "승진 확률";
+                    case PerkBranch.Finance: return "코인 획득량";
+                    case PerkBranch.Health: return "최대 체력";
+                    case PerkBranch.License: return "장비 해금";
+                    case PerkBranch.Overtime: return "경험치 획득량";
+                    default: return "";
+                }
+            case PerkStat.OverHp: return "시작 초과 체력";
+            case PerkStat.StartPotion: return "시작 포션";
+            case PerkStat.PotionImmune: return "포션 면역";
+            case PerkStat.TrapExp: return "덫 제거 시 경험치";
             case PerkStat.CoffeeLuck: return "탕비실 커피 실패 확률";
             case PerkStat.TraderChance: return "금꺼비 투자 성공 확률";
+            case PerkStat.YesBonus: return "NPC 제안 수락 시 승진 확률";
+            case PerkStat.CoinInterest: return "근무 이자";
+            case PerkStat.SeveranceBonus: return "퇴직금";
+            case PerkStat.BonusPay: return "승진 성과급";
             default: return "";
         }
     }
@@ -239,19 +252,25 @@ public class PerkPopup : MonoBehaviour
     {
         switch (p.stat)
         {
-            case PerkStat.PromotionChance:
-            case PerkStat.CoinMul:
-            case PerkStat.ExpMul:
-            case PerkStat.TraderChance:
-                return $"+{p.value * 100f:0}%";
-            case PerkStat.CoffeeLuck:
-                return $"-{p.value * 100f:0}%";
-            case PerkStat.MaxHp:
-                return $"+{p.value:0}";
-            case PerkStat.Unlock:
-                return EquipmentName(p.key);
-            default:
-                return "";
+            case PerkStat.Basic:
+                switch (p.branch)
+                {
+                    case PerkBranch.Health: return $"+{p.value:0}";
+                    case PerkBranch.License: return EquipmentName(p.key);
+                    case PerkBranch.Network: return "";
+                    default: return $"+{p.value * 100f:0}%";   // 승진 확률, 코인, 경험치
+                }
+            case PerkStat.OverHp: return $"+{p.value:0}";
+            case PerkStat.StartPotion: return $"{p.key} {p.value:0}개";
+            case PerkStat.PotionImmune: return p.key;
+            case PerkStat.TrapExp: return $"덫 공격력의 {p.value * 100f:0}%";
+            case PerkStat.CoffeeLuck: return $"-{p.value * 100f:0}%";
+            case PerkStat.TraderChance: return $"+{p.value * 100f:0}%";
+            case PerkStat.YesBonus: return $"+{p.value * 100f:0.#}%";
+            case PerkStat.CoinInterest: return $"코인의 {p.value * 100f:0.#}%";
+            case PerkStat.SeveranceBonus: return $"+{p.value * 100f:0}%";
+            case PerkStat.BonusPay: return $"새 직급 퇴직금의 {p.value * 100f:0}%";
+            default: return "";
         }
     }
 

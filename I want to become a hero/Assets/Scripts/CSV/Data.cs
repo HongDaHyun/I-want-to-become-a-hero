@@ -164,8 +164,8 @@ public struct EquipmentData
     public EquipmentType type;
     public int mainValue;
     public int subValue;
-    public int price;
     public Sprite sprite;
+    public EquipmentSkill skill;   // 특수 능력 (없으면 None)
 
     // 코드에서는 아래 이름으로 읽는다 (CSV는 필드만 읽으므로 열이 늘지 않는다)
     public int Dmg => mainValue;   // 무기
@@ -177,18 +177,25 @@ public struct EquipmentData
 }
 
 public enum EquipmentType { Weapon, Shield }
+// 장비 특수 능력 (Equipments.csv의 skill 열)
+public enum EquipmentSkill
+{
+    None,
+    Lifesteal,      // 무기: 몬스터 남은 체력보다 넘친 피해만큼 체력 회복
+    PerfectBlock,   // 방패: 남은 수치보다 큰 피해도 전부 막고 사라짐
+}
 
 // 퍽트리(스펙업) 데이터. Perks.csv 한 줄 = 노드 하나
 
 // 분기 (가운데 플레이어에서 뻗어 나가는 6갈래)
 public enum PerkBranch
 {
-    Charm,      // 처세술: 승진 확률
-    Finance,    // 재테크: 소득
-    Health,     // 헬스: 체력
-    License,    // 자격증: 장비 해금
-    Overtime,   // 야근: 경험치
-    Network,    // 인맥: NPC 관련
+    Charm,      // 처세술: 승진 확률 +value
+    Finance,    // 재테크: 코인 획득량 +value배
+    Health,     // 헬스: 최대 체력 +value
+    License,    // 자격증: key 장비 해금
+    Overtime,   // 야근: 경험치 획득량 +value배
+    Network,    // 인맥: 기본 효과 없음 (stat 필수)
 }
 
 // 노드 크기 (모양)
@@ -199,17 +206,21 @@ public enum PerkSize
     Big,     // 분기 대표
 }
 
-// 노드가 올려 주는 능력치 종류. 새 효과가 필요하면 여기에 추가하고, 게임에서 읽는 곳 한 군데만 만들면 된다
+// 퍽 효과. 비우면(Basic) 분기 기본 효과, 특수 능력일 때만 적는다
+//   새 효과는 맨 아래에 추가하고, 게임에서 PerkManager.Stat(종류)로 읽는 곳을 만든다
 public enum PerkStat
 {
-    None,
-    PromotionChance,   // 승진 확률 +value (0.05 = +5%p)
-    CoinMul,           // 코인 획득량 +value 배 (0.1 = +10%)
-    MaxHp,             // 시작·승진 시 최대 체력 +value
-    Unlock,            // key의 장비 해금 (value 안 씀)
-    ExpMul,            // 경험치 획득량 +value 배
-    CoffeeLuck,        // 탕비실 요정 커피 실패 확률을 value 비율만큼 성공으로
+    Basic,             // (빈칸) 분기 기본 효과 → PerkBranch 주석 참고
+    OverHp,            // 판 시작 시 초과 체력 +value
+    StartPotion,       // 판 시작 시 key의 포션을 value개 놓음 (key = Potions.csv의 name)
+    PotionImmune,      // key의 포션을 먹어도 효과 없음
+    TrapExp,           // 덫을 밟아 제거할 때 경험치 = 덫 공격력 × value
+    CoffeeLuck,        // 탕비실 커피 실패 확률을 value 비율만큼 성공으로
     TraderChance,      // 금꺼비 투자 성공 확률 +value
+    YesBonus,          // 선택지 NPC에서 O를 고를 때마다 승진 확률 +value (승진하면 초기화)
+    CoinInterest,      // 근무 이자: N일마다 코인 가방 코인 × value (N = CardManager.interestInterval)
+    SeveranceBonus,    // 퇴직금 × (1 + value)
+    BonusPay,          // 승진 성과급: 합격 때 새 직급 퇴직금 × value
 }
 
 [Serializable]
@@ -218,12 +229,12 @@ public struct PerkData
     public string id;           // 고유 이름 (저장에 사용, 바꾸면 기존 저장이 끊김)
     public string name;         // 화면에 보이는 이름
     public string desc;         // 설명 (쉼표를 쓰려면 칸을 "..."로 감싸기)
-    public PerkBranch branch;
+    [CsvIgnore] public PerkBranch branch;   // CSV에 없음: 어느 파일에서 읽었는지로 정해진다 (PerkSet)
     public string parents;      // 선행 노드 id. 여러 개면 ;로 구분. 비우면 가운데(플레이어)에 바로 연결
     public int cost;            // 필요한 통장 코인
     public PerkStat stat;
     public float value;
-    public string key;          // Unlock일 때 해금할 장비 ID (Equipments.csv의 sprite 이름)
+    public string key;          // Unlock: 해금할 장비 ID (sprite 이름) / StartPotion: 포션 이름 (Potions.csv의 name)
     public PerkSize size;       // 노드 크기 (Small / Mid / Big)
     public Sprite sprite;       // 아이콘 (비워 두면 분기 기본 아이콘)
 

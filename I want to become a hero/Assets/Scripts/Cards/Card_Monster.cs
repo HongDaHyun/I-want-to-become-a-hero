@@ -42,17 +42,28 @@ public class Card_Monster : Card
     IEnumerator FightWithWeapon(Card_Player player, CardManager board)
     {
         int dmg = player.Dmg;
+        bool lifesteal = player.Weapon.skill == EquipmentSkill.Lifesteal;   // 무기가 부서지기 전에 미리 확인
+        int healed = 0;
 
         Sequence atk = DOTween.Sequence().SetLink(gameObject);
         atk.Append(player.PlayAttack());
         atk.InsertCallback(0.15f, () =>   // 플레이어의 돌진이 닿는 순간
         {
+            int overkill = dmg - Hp;       // 몬스터 남은 체력보다 넘친 피해
             TakeDmg(dmg);
             board.PlayHitFx(this, dmg);
             player.UseWeapon();            // 내구도 -1 (0이 되면 무기 해제)
+
+            if (lifesteal && overkill > 0) // 흡혈: 넘친 피해만큼 회복
+            {
+                healed = player.Heal(overkill);
+                board.PlayHealFx(player, healed);
+            }
         });
         atk.Insert(0.15f, PlayHit());
         yield return atk.WaitForCompletion();
+
+        if (healed > 0) yield return player.PlayHeal().WaitForCompletion();   // 하트 통통
 
         defeated = IsDead;
         if (defeated) board.PlayExpGems(this, Exp);

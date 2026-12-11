@@ -23,6 +23,7 @@ public abstract class Card_Npc_Choice : Card_Npc
         yield return board.Say(this, askLines);   // 1. 질문 (탭하면 닫힘)
         yield return board.AskPlayer();           // 2. O / X
         bool yes = board.Choice;
+        if (yes) board.PlayYesBonus(player);   // 퍽(예스맨): 수락하면 승진 확률 +
 
         if (yes) yield return OnYes(player, board);   // 3
         else yield return board.Say(this, noLines);
