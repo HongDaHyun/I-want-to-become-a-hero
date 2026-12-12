@@ -22,12 +22,40 @@ public class GameManager : PersistentSingleton<GameManager>
     public int TotalDays => totalDays;
     public Rank BestRank => bestRank;
 
+    [Title("직급 / 승진")]
+    [SerializeField] public Rank rank;                                  // 지금 직급
+    [SerializeField, Range(0f, 1f)] public float promotionBonus;        // 추가 승진 확률 (동기 NPC 등이 올려 줌)
+    public int examFails;   // 이번 직급에서 승진 시험에 떨어진 횟수 (승진하면 0)
+
+    [Title("이번 판 회사 (구직 신문에서 고른 공고)")]
+    public bool hasOffer;     // 공고를 고르고 들어왔는지 (게임 씬을 바로 켜면 false → 기본값)
+    public JobOffer offer;
+    public float Salary => hasOffer ? offer.salary : 1f;   // 얻는 코인 배율
+
+    [Title("이번 판 기록 (인사기록카드)")]
+    public int turns;         // 근무 일수 (상호작용 횟수)
+    public int kills;         // 처치한 몬스터
+    public int coinsEarned;   // 모은 코인 (쓴 코인과 상관없이 누적)
+
+    public event System.Action TurnChanged;   // 근무 일수가 바뀌면 (D-day 탭 갱신용)
+
+    [Title("인트로 시청 체크")]
+    bool introSeen;
+    public bool IntroSeen => introSeen;
+
+    public void MarkIntroSeen()
+    {
+        introSeen = true;
+        Save();
+    }
+
     [Serializable]
     class SaveData
     {
         public int bank;
         public int totalDays;    // 누적 근무 일수 (모든 판의 턴 합) → 구직 공고의 "경력"
         public Rank bestRank;    // 최고 도달 직급 → 구직 공고의 "○○급 이상", 모집 직급 범위
+        public bool introSeen;   // 인트로 만화를 봤는지
     }
 
     string SavePath => Path.Combine(Application.persistentDataPath, saveFile);
@@ -85,51 +113,14 @@ public class GameManager : PersistentSingleton<GameManager>
         bank = save.bank;
         totalDays = save.totalDays;
         bestRank = save.bestRank;
+        introSeen = save.introSeen;
     }
 
     void Save()
     {
-        SaveData save = new SaveData { bank = bank, totalDays = totalDays, bestRank = bestRank };
+        SaveData save = new SaveData { bank = bank, totalDays = totalDays, bestRank = bestRank, introSeen = introSeen };
         File.WriteAllText(SavePath, JsonUtility.ToJson(save, true));
     }
-
-    [ShowInInspector, ReadOnly, Title("통장 (플레이 중)")] int BankView => bank;
-    [ShowInInspector, ReadOnly] string CareerView => $"근무 {totalDays}일 · 최고 {bestRank}";
-
-    [Button("테스트: 경력 초기화"), EnableIf("@UnityEngine.Application.isPlaying")]
-    void TestResetCareer()
-    {
-        totalDays = 0;
-        bestRank = Rank.인턴;
-        Save();
-    }
-
-    [Button("테스트: 돈 초기화"), EnableIf("@UnityEngine.Application.isPlaying")]
-    void TestResetBank()
-    {
-        bank = 0;
-        Save();
-    }
-
-    [Button("테스트: 입금 100"), EnableIf("@UnityEngine.Application.isPlaying")]
-    void TestDeposit() => Deposit(100);
-
-    [Title("직급 / 승진")]
-    [SerializeField] public Rank rank;                                  // 지금 직급
-    [SerializeField, Range(0f, 1f)] public float promotionBonus;        // 추가 승진 확률 (동기 NPC 등이 올려 줌)
-    public int examFails;   // 이번 직급에서 승진 시험에 떨어진 횟수 (승진하면 0)
-
-    [Title("이번 판 회사 (구직 신문에서 고른 공고)")]
-    public bool hasOffer;     // 공고를 고르고 들어왔는지 (게임 씬을 바로 켜면 false → 기본값)
-    public JobOffer offer;
-    public float Salary => hasOffer ? offer.salary : 1f;   // 얻는 코인 배율
-
-    [Title("이번 판 기록 (인사기록카드)")]
-    public int turns;         // 근무 일수 (상호작용 횟수)
-    public int kills;         // 처치한 몬스터
-    public int coinsEarned;   // 모은 코인 (쓴 코인과 상관없이 누적)
-
-    public event System.Action TurnChanged;   // 근무 일수가 바뀌면 (D-day 탭 갱신용)
 
     public void NextTurn()
     {
@@ -163,5 +154,33 @@ public class GameManager : PersistentSingleton<GameManager>
         offer = default;
 
         if (EndingManager.HasInstance) EndingManager.Instance.ResetRunCounts();   // 이번 판 조건 횟수 (커피 몇 번 등)
+    }
+
+    [ShowInInspector, ReadOnly, Title("통장 (플레이 중)")] int BankView => bank;
+    [ShowInInspector, ReadOnly] string CareerView => $"근무 {totalDays}일 · 최고 {bestRank}";
+
+    [Button("테스트: 경력 초기화"), EnableIf("@UnityEngine.Application.isPlaying")]
+    void TestResetCareer()
+    {
+        totalDays = 0;
+        bestRank = Rank.인턴;
+        Save();
+    }
+
+    [Button("테스트: 돈 초기화"), EnableIf("@UnityEngine.Application.isPlaying")]
+    void TestResetBank()
+    {
+        bank = 0;
+        Save();
+    }
+
+    [Button("테스트: 입금 100"), EnableIf("@UnityEngine.Application.isPlaying")]
+    void TestDeposit() => Deposit(100);
+
+    [Button("테스트: 인트로 다시 보기"), EnableIf("@UnityEngine.Application.isPlaying")]
+    void TestResetIntro()
+    {
+        introSeen = false;
+        Save();
     }
 }

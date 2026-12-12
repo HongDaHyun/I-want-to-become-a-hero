@@ -38,8 +38,9 @@ public class PerkSet : ICsvSet
                 PerkData row = p;
                 row.branch = sheet.branch;   // 분기 = 파일
 
-                if (row.stat == PerkStat.Basic && sheet.branch == PerkBranch.Network)
-                    Debug.LogWarning($"[PerkSet] {row.id}: 인맥 분기는 기본 효과가 없어서 stat을 적어야 합니다.");
+                if (row.stat == PerkStat.Basic && string.IsNullOrEmpty(row.key)
+                    && (sheet.branch == PerkBranch.License || sheet.branch == PerkBranch.Network))
+                    Debug.LogWarning($"[PerkSet] {row.id}: 해금할 대상(key)이 비어 있습니다.");
 
                 rows.Add(row);
             }

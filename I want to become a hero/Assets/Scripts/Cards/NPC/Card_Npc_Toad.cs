@@ -8,7 +8,7 @@ using UnityEngine;
 //     실패: 돈은 사라지고 멋쩍은 사과
 //     코인이 없으면(절반이 0) 투자 없이 끝
 // X → 아무 일 없음
-public class Card_Npc_Trader : Card_Npc_Choice
+public class Card_Npc_Toad : Card_Npc_Choice
 {
     [Title("투자")]
     [SerializeField, Range(0f, 1f)] float successChance = 0.2f;
@@ -20,14 +20,7 @@ public class Card_Npc_Trader : Card_Npc_Choice
     [SerializeField, TextArea] string[] failLines = { "어... 이게 아닌데...", "허허, 미안하게 됐네." };
     [SerializeField, TextArea] string[] brokeLines = { "빈털터리한테 권할 투자는 없다네." };
 
-    void Reset()
-    {
-        npcName = "금꺼비 과장";
-        askLines = new[] { "자네, 내게 돈을 좀 맡겨 보지 않겠나?", "딱 절반만! 대박 나면 두 배로 돌려주지." };
-        noLines = new[] { "쯧, 기회는 두 번 오지 않는다네." };
-    }
-
-    protected override IEnumerator OnYes(Card_Player player, CardManager board)
+    protected override IEnumerator Act(Card_Player player, CardManager board)
     {
         int stake = GameManager.Instance.coin / 2;   // 절반 (홀수면 내림)
         if (stake <= 0)
@@ -40,7 +33,7 @@ public class Card_Npc_Trader : Card_Npc_Choice
         yield return board.TakeCoins(this, stake);
         yield return new WaitForSeconds(suspense);
 
-        if (Random.value < successChance + PerkManager.Stat(PerkStat.TraderChance))
+        if (Random.value < successChance + PerkManager.Stat(PerkStat.ToadChance))
         {
             int payout = stake * payoutMul;
             board.PlayCoinFx(this, payout);      // "+N" 팝업

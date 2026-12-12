@@ -224,6 +224,7 @@ public class PerkPopup : MonoBehaviour
     {
         switch (p.stat)
         {
+            // 기본
             case PerkStat.Basic:
                 switch (p.branch)
                 {
@@ -232,18 +233,21 @@ public class PerkPopup : MonoBehaviour
                     case PerkBranch.Health: return "최대 체력";
                     case PerkBranch.License: return "장비 해금";
                     case PerkBranch.Overtime: return "경험치 획득량";
+                    case PerkBranch.Network: return "NPC 해금";
                     default: return "";
                 }
+            // 특수
             case PerkStat.OverHp: return "시작 초과 체력";
             case PerkStat.StartPotion: return "시작 포션";
             case PerkStat.PotionImmune: return "포션 면역";
             case PerkStat.TrapExp: return "덫 제거 시 경험치";
             case PerkStat.CoffeeLuck: return "탕비실 커피 실패 확률";
-            case PerkStat.TraderChance: return "금꺼비 투자 성공 확률";
+            case PerkStat.ToadChance: return "금꺼비 투자 성공 확률";
             case PerkStat.YesBonus: return "NPC 제안 수락 시 승진 확률";
             case PerkStat.CoinInterest: return "근무 이자";
             case PerkStat.SeveranceBonus: return "퇴직금";
             case PerkStat.BonusPay: return "승진 성과급";
+            case PerkStat.PromoteExpCut: return "진급 필요 경험치";
             default: return "";
         }
     }
@@ -252,24 +256,27 @@ public class PerkPopup : MonoBehaviour
     {
         switch (p.stat)
         {
+            // 기본
             case PerkStat.Basic:
                 switch (p.branch)
                 {
                     case PerkBranch.Health: return $"+{p.value:0}";
                     case PerkBranch.License: return EquipmentName(p.key);
-                    case PerkBranch.Network: return "";
+                    case PerkBranch.Network: return NpcName(p.key);
                     default: return $"+{p.value * 100f:0}%";   // 승진 확률, 코인, 경험치
                 }
+            // 특수
             case PerkStat.OverHp: return $"+{p.value:0}";
             case PerkStat.StartPotion: return $"{p.key} {p.value:0}개";
             case PerkStat.PotionImmune: return p.key;
             case PerkStat.TrapExp: return $"덫 공격력의 {p.value * 100f:0}%";
             case PerkStat.CoffeeLuck: return $"-{p.value * 100f:0}%";
-            case PerkStat.TraderChance: return $"+{p.value * 100f:0}%";
+            case PerkStat.ToadChance: return $"+{p.value * 100f:0}%";
             case PerkStat.YesBonus: return $"+{p.value * 100f:0.#}%";
             case PerkStat.CoinInterest: return $"코인의 {p.value * 100f:0.#}%";
             case PerkStat.SeveranceBonus: return $"+{p.value * 100f:0}%";
             case PerkStat.BonusPay: return $"새 직급 퇴직금의 {p.value * 100f:0}%";
+            case PerkStat.PromoteExpCut: return $"-{p.value * 100f:0}%";
             default: return "";
         }
     }
@@ -278,6 +285,14 @@ public class PerkPopup : MonoBehaviour
     {
         foreach (EquipmentData e in db.equipments.rows)
             if (e.ID == id) return e.name;
+        return id;
+    }
+
+    // 인맥 퍽 key → NPC 이름 (Npcs.csv)
+    string NpcName(string id)
+    {
+        foreach (NpcData n in db.npcs.rows)
+            if (n.id == id) return n.name;
         return id;
     }
 

@@ -23,14 +23,7 @@ public class Card_Npc_Pantry : Card_Npc_Choice
     [SerializeField, TextArea] string[] failLines = { "앗... 원두 대신 뭘 넣은 거지?" };
     [SerializeField, TextArea] string[] nothingLines = { "음... 그냥 평범한 커피네." };
 
-    void Reset()
-    {
-        npcName = "탕비실 요정";
-        askLines = new[] { "내가 손수 만든 수제 커피 마셔 볼래?" };
-        noLines = new[] { "치... 다음엔 꼭 마셔 줘!" };
-    }
-
-    protected override IEnumerator OnYes(Card_Player player, CardManager board)
+    protected override IEnumerator Act(Card_Player player, CardManager board)
     {
         if (EndingManager.HasInstance) EndingManager.Instance.AddCount("coffee");   // 결과와 상관없이 마신 횟수
 

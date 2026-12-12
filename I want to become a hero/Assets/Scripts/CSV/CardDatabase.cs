@@ -28,6 +28,7 @@ public class CardDatabase : ScriptableObject
     public CsvSet<EndingData> endings = new CsvSet<EndingData>();
     public CsvSet<DungeonData> dungeons = new CsvSet<DungeonData>();
     public CsvSet<EquipmentData> equipments = new CsvSet<EquipmentData>();
+    public CsvSet<NpcData> npcs = new CsvSet<NpcData>();
 
     [Title("구직 DB")]
     public CsvSet<CompanyData> companies = new CsvSet<CompanyData>();

@@ -39,7 +39,6 @@ public class CardManager : Singleton<CardManager>
     [Title("NPC / 보스")]
     [SerializeField] SpeechBubble speechBubble;
     [SerializeField] ChoiceBubble choiceBubble;
-    [SerializeField] string[] npcPools = { "Npc_Pantry", "Npc_Cleaner" };   // 무작위로 나올 NPC 풀 이름들
     [SerializeField] PromotionCutscene promotionCutscene;
     [SerializeField] GameOverCutscene gameOverCutscene;
     [SerializeField, ReadOnly] int exp;   // 지금 경험치 (Inspector에서 확인용)
@@ -198,9 +197,9 @@ public class CardManager : Singleton<CardManager>
         }
 
         CardType type = spawnTable != null ? PickType(idx) : CardType.Monster;
-        for (int i = 0; i < 10 && type == exclude; i++)   // 제외 종류면 다시 뽑기
+        for (int i = 0; i < 10 && !CanSpawn(type, exclude); i++)   // 제외 종류이거나 해금된 NPC가 없으면 다시 뽑기
             type = PickType(idx);
-        if (type == exclude) type = CardType.Monster;
+        if (!CanSpawn(type, exclude)) type = CardType.Monster;
 
         switch (type)
         {
@@ -453,19 +452,33 @@ public class CardManager : Singleton<CardManager>
         return coin;
     }
 
+    // 인맥 퍽으로 해금된 NPC 중 하나 (Npcs.csv, spawn = TRUE)
     Card SpawnNpc(int idx)
     {
-        if (npcPools == null || npcPools.Length == 0) return SpawnMonster(idx);
+        if (!cardDB.npcs.TryPickRandom(CanAppear, out NpcData data))
+            return SpawnMonster(idx);
 
-        Card_Npc npc = Spawn<Card_Npc>(npcPools[Random.Range(0, npcPools.Length)], idx);
-        npc.Setup(idx);
+        Card_Npc npc = Spawn<Card_Npc>(data.id, idx);
+        npc.Setup(idx, data);
         return npc;
+    }
+
+    static bool CanAppear(NpcData n) => n.spawn && PerkManager.NpcAvailable(n.id);
+
+    bool CanSpawn(CardType type, CardType? exclude)
+    {
+        if (type == exclude) return false;
+        if (type == CardType.Npc) return cardDB.npcs.rows.Exists(CanAppear);
+        return true;
     }
 
     Card_Examiner SpawnExaminer(int idx, Card_Examiner.Phase phase)
     {
+        if (!cardDB.npcs.TryPickRandom(n => n.id == "Examiner", out NpcData data))
+            Debug.LogError("[CardManager] Npcs.csv에 Examiner 줄이 없습니다.");
+
         Card_Examiner npc = Spawn<Card_Examiner>("Examiner", idx);
-        npc.Setup(idx, phase);
+        npc.Setup(idx, data, phase);
         return npc;
     }
 
@@ -665,7 +678,15 @@ public class CardManager : Singleton<CardManager>
     public event System.Action PromotionChanged;    // 승진 확률이 바뀔 때 (PromotionChanceUI가 구독)
 
     // 지금 직급의 진급 필요 경험치 (Player.txt promoteExp)
-    public int ExpToPromote => cardDB.PlayerOf(GameManager.Instance.rank).promoteExp;
+    public int ExpToPromote
+    {
+        get
+        {
+            int baseExp = cardDB.PlayerOf(GameManager.Instance.rank).promoteExp;
+            float cut = Mathf.Min(0.9f, PerkManager.Stat(PerkStat.PromoteExpCut));   // 야근 퍽, 최대 90%
+            return baseExp <= 0 ? baseExp : Mathf.Max(1, Mathf.RoundToInt(baseExp * (1f - cut)));
+        }
+    }
 
     // 바가 가득 참 → 진급 시험 (끝날 때까지 경험치 고정)
     public bool ExamReady => ExpToPromote > 0 && exp >= ExpToPromote;

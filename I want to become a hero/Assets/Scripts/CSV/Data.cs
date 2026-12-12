@@ -185,8 +185,27 @@ public enum EquipmentSkill
     PerfectBlock,   // 방패: 남은 수치보다 큰 피해도 전부 막고 사라짐
 }
 
-// 퍽트리(스펙업) 데이터. Perks.csv 한 줄 = 노드 하나
+// NPC 목록 (Npcs.csv). id = 풀 이름 = 인맥 퍽의 key
+[Serializable]
+public struct NpcData
+{
+    public string id;
+    public string name;
+    public int hp;
+    public bool invincible;      // 맞아도 체력이 안 줄어듦
+    public bool spawn;           // 무작위로 등장하는지 (인사 담당은 FALSE)
+    public string greetLines;    // 말을 걸면 하는 대사 ( | = 다음 말풍선, / = 줄 바꿈 )
+    public string noLines;       // 선택지형: X를 골랐을 때
+    public Sprite sprite;
+    public Sprite hurtSprite;
 
+    public string[] GreetLines => Lines(greetLines);
+    public string[] NoLines => Lines(noLines);
+
+    static string[] Lines(string s) => string.IsNullOrEmpty(s) ? new string[0] : s.Replace('/', '\n').Split('|');
+}
+
+// 퍽트리(스펙업) 데이터. Perks.csv 한 줄 = 노드 하나
 // 분기 (가운데 플레이어에서 뻗어 나가는 6갈래)
 public enum PerkBranch
 {
@@ -195,7 +214,7 @@ public enum PerkBranch
     Health,     // 헬스: 최대 체력 +value
     License,    // 자격증: key 장비 해금
     Overtime,   // 야근: 경험치 획득량 +value배
-    Network,    // 인맥: 기본 효과 없음 (stat 필수)
+    Network,    // 인맥: key NPC 해금 (CardManager의 NPC 풀 이름)
 }
 
 // 노드 크기 (모양)
@@ -216,11 +235,12 @@ public enum PerkStat
     PotionImmune,      // key의 포션을 먹어도 효과 없음
     TrapExp,           // 덫을 밟아 제거할 때 경험치 = 덫 공격력 × value
     CoffeeLuck,        // 탕비실 커피 실패 확률을 value 비율만큼 성공으로
-    TraderChance,      // 금꺼비 투자 성공 확률 +value
+    ToadChance,      // 금꺼비 투자 성공 확률 +value
     YesBonus,          // 선택지 NPC에서 O를 고를 때마다 승진 확률 +value (승진하면 초기화)
     CoinInterest,      // 근무 이자: N일마다 코인 가방 코인 × value (N = CardManager.interestInterval)
     SeveranceBonus,    // 퇴직금 × (1 + value)
     BonusPay,          // 승진 성과급: 합격 때 새 직급 퇴직금 × value
+    PromoteExpCut,     // 진급에 필요한 경험치 -value 비율 (0.1 = 10% 감소, 합계 최대 90%)
 }
 
 [Serializable]

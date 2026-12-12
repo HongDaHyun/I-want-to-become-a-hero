@@ -9955,7 +9955,7 @@ MonoBehaviour:
     _count: 0
     _container: {fileID: 1434800244}
     _nonLazy: 0
-  - _name: Npc_Trader
+  - _name: Npc_Toad
     _component: {fileID: 1566484434511248311, guid: f87e140d301c39449b462467253b0a9d, type: 3}
     _count: 0
     _container: {fileID: 1434800244}
@@ -15677,10 +15677,6 @@ MonoBehaviour:
   muzzleRatio: 0.25
   speechBubble: {fileID: 1624011221}
   choiceBubble: {fileID: 1848787933}
-  npcPools:
-  - Npc_Pantry
-  - Npc_Cleaner
-  - Npc_Trader
   promotionCutscene: {fileID: 1721147402}
   gameOverCutscene: {fileID: 1721147404}
   exp: 0

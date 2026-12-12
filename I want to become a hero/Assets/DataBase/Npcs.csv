@@ -1,0 +1,5 @@
+id,name,hp,invincible,spawn,greetLines,noLines,sprite,hurtSprite
+Examiner,인사 담당,99,TRUE,FALSE,,,Examiner,
+Npc_Pantry,탕비실 요정,1,FALSE,TRUE,내가 손수 만든 수제 커피 마셔 볼래?,치... 다음엔 꼭 마셔 줘!,Mix,
+Npc_Cleaner,청소부 슬라임,10,FALSE,TRUE,어머! 여기 너무 지저분하네!/싹 치워 줄게!,,Cleaner,
+Npc_Toad,금꺼비 과장,8,FALSE,TRUE,"자네, 좋은 정보가/있는데....|내게 돈을 맡겨/보지 않겠나?|딱 절반만! 대박 나면/두 배로 돌려주지.","쯧, 기회는/두 번 오지 않는다네.",Toad,

@@ -84,12 +84,14 @@ public class PerkManager : PersistentSingleton<PerkManager>
     public static int MaxHpBonus => Mathf.RoundToInt(Branch(PerkBranch.Health));
     public static int OverHpBonus => Mathf.RoundToInt(Stat(PerkStat.OverHp));
     public static bool EquipmentAvailable(string id) => !HasInstance || Instance.IsAvailable(id);
+    public static bool NpcAvailable(string pool) => !HasInstance || Instance.IsAvailable(pool);
 
     public float Get(PerkStat stat) => totals.TryGetValue(stat, out float v) ? v : 0f;
     public float GetBranch(PerkBranch branch) => branchTotals.TryGetValue(branch, out float v) ? v : 0f;
 
-    // 자격증 기본 효과 = 장비 해금
-    static bool IsUnlock(PerkData p) => p.stat == PerkStat.Basic && p.branch == PerkBranch.License;
+    // 해금 효과: 자격증 = 장비, 인맥 = NPC (key에 적힌 것이 퍽을 사야 등장)
+    static bool IsUnlock(PerkData p) => p.stat == PerkStat.Basic
+                                        && (p.branch == PerkBranch.License || p.branch == PerkBranch.Network);
     public bool IsAvailable(string key) => !lockable.Contains(key) || unlocked.Contains(key);
 
     // ───────── 상태 / 구매 ─────────

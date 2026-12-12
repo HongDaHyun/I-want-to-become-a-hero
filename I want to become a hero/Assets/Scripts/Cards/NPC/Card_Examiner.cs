@@ -20,10 +20,10 @@ public class Card_Examiner : Card_Npc
 
     public Phase CurrentPhase { get; private set; }
 
-    public void Setup(int index, Phase phase)
+    public void Setup(int index, NpcData npc, Phase phase)
     {
         CurrentPhase = phase;
-        Setup(index);
+        Setup(index, npc);
     }
 
     public override IEnumerator OnInteract(Card_Player player, CardManager board)

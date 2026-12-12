@@ -301,7 +301,7 @@ GameObject:
   - component: {fileID: 5674226267613224212}
   - component: {fileID: 1566484434511248311}
   m_Layer: 5
-  m_Name: Npc_Trader
+  m_Name: Npc_Toad
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
