@@ -241,8 +241,7 @@ public class GameOverCutscene : MonoBehaviour
         restarting = true;
 
         GameManager.Instance.Deposit(GameManager.Instance.coin + severance);
-        DOTween.KillAll();
-        SceneManager.LoadScene(perkTreeScene);
+        SceneFader.Load(perkTreeScene);
     }
 
     static void SetAlpha(Graphic g, float a)

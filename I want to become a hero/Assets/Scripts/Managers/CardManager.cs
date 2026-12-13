@@ -96,6 +96,15 @@ public class CardManager : Singleton<CardManager>
     [Title("카드 DB")]
     [SerializeField, Required] CardDatabase cardDB;
 
+    [Title("튜토리얼")]
+    [SerializeField] TutorialManager tutorial;   // 첫 판 튜토리얼 (없으면 튜토리얼 없음)
+    System.Func<int, Card> spawnOverride;   // 튜토리얼: 새 카드를 정해진 것으로
+    readonly Dictionary<Graphic, Color> darkened = new Dictionary<Graphic, Color>();   // 진급 엘리베이터 출발 때 어둡게 한 그림의 원래 색 (풀에 돌아가기 전 복구)
+    System.Func<Card, bool> clickFilter;          // 튜토리얼: 이 조건을 통과한 카드만 누를 수 있음
+
+    public event System.Action<Card> InteractStarted;   // 카드를 눌러 상호작용이 시작될 때
+    public event System.Action InteractEnded;           // 그 한 턴이 다 끝났을 때
+
     [Title("카드 위치 확인용 변수")]
     // 필드 카드 덱
     [SerializeField] Card[] cards;
@@ -133,10 +142,19 @@ public class CardManager : Singleton<CardManager>
     private void Start()
     {
         if (EndingManager.HasInstance) EndingManager.Instance.Changed += OnEndingsChanged;   // 새 엔딩 → 탭·뱃지 바로 갱신
-        BuildBoard();
-        ApplyJobOffer();   // 구직 신문에서 고른 공고의 복지 (장비, 포션, 지원금)
-        ApplyPerkPotions();   // 퍽: 시작 포션
+
+        bool runTutorial = tutorial != null && tutorial.ShouldRun;
+        BuildBoard(runTutorial);
+        if (runTutorial) inputLocked = true;   // 엘리베이터가 출발하기 전에 눌리지 않게
+
+        if (!runTutorial)
+        {
+            ApplyJobOffer();      // 구직 신문에서 고른 공고의 복지 (장비, 포션, 지원금)
+            ApplyPerkPotions();   // 퍽: 시작 포션
+        }
         if (bgCamera != null) bgCamera.backgroundColor = cardDB.DungeonOf(GameManager.Instance.rank).BgColor;   // 지금 직급의 던전 색
+
+        if (runTutorial) StartCoroutine(tutorial.Run(this));
     }
 
     void OnEndingsChanged() => PromotionChanged?.Invoke();
@@ -154,7 +172,7 @@ public class CardManager : Singleton<CardManager>
             if (card != null) card.Clicked -= OnCardClicked;
     }
 
-    void BuildBoard()
+    void BuildBoard(bool lobby = false)
     {
         int count = width * height;
         slotPos = new Vector2[count];
@@ -172,7 +190,7 @@ public class CardManager : Singleton<CardManager>
         player = (Card_Player)cards[playerIdx];
 
         for (int i = 0; i < count; i++)
-            if (i != playerIdx) cards[i] = SpawnRandom(i);
+            if (i != playerIdx) cards[i] = lobby ? null : SpawnRandom(i);   // 로비: 빈 칸 (실루엣은 ElevatorShaft가)
 
         player = (Card_Player)cards[playerIdx];
         if (weaponHandUI != null) weaponHandUI.Bind(player);
@@ -189,6 +207,8 @@ public class CardManager : Singleton<CardManager>
     // exclude: 이번엔 뽑지 않을 종류 (상자 자리에 상자가 또 나오지 않게)
     Card SpawnRandom(int idx, CardType? exclude = null)
     {
+        if (spawnOverride != null) return spawnOverride(idx);   // 튜토리얼
+
         // 경험치 바가 가득 차면 다음 빈 칸은 무조건 인사 담당 (진급 시험)
         if (built && !examRunning && ExamReady)
         {
@@ -801,7 +821,7 @@ public class CardManager : Singleton<CardManager>
     // ─────────── 엘리베이터 ───────────
 
     // fromFloor층 → toFloor층으로 엘리베이터 이동하며 판 교체 + 바탕색을 bg로 (내려가기 / 올라가기 둘 다)
-    IEnumerator ElevatorRoutine(PlayerData next, int fromFloor, int toFloor, Color bg)
+    IEnumerator ElevatorRoutine(PlayerData next, int fromFloor, int toFloor, Color bg, bool darkenOnClose = true)
     {
         floorH = BoardRect.height + space.y;
 
@@ -816,6 +836,14 @@ public class CardManager : Singleton<CardManager>
             cards[i] = null;
         }
 
+        // 진급 엘리베이터: 문이 닫히는 동안 남은 카드들이 실루엣 색으로 어두워짐
+        ride = player.GetComponent<ElevatorRide>();
+        if (darkenOnClose)
+        {
+            float closeDur = ride != null ? ride.DoorDuration : 0.35f;
+            foreach (Card c in leaving) FadeToSilhouette(c, closeDur);
+        }
+
         // 지나갈 빈 층 준비 (반드시 Ride보다 먼저: 여기서 실루엣 층이 만들어짐)
         if (shaft != null) shaft.Prepare(slotPos, playerIdx, cardSize, floorH);
         if (boardMask != null) boardMask.enabled = true;   // 판 밖으로 나간 카드는 잘려 보이게
@@ -824,7 +852,6 @@ public class CardManager : Singleton<CardManager>
         player.transform.SetAsLastSibling();
 
         // 엘리베이터 타기 (층마다 MoveFloor가 불림, 도착하면 직급 변경)
-        ride = player.GetComponent<ElevatorRide>();
         if (ride != null) yield return ride.Ride(fromFloor, toFloor, () => { player.Promote(next); RevealNewFloor(); }, MoveFloor);
         else player.Promote(next);   // 엘리베이터가 없으면 바로 변경
 
@@ -850,12 +877,14 @@ public class CardManager : Singleton<CardManager>
         // 1) 나가는 층
         if (step == 0)
         {
+            if (shaft != null) shaft.LeaveLobby(dur, ease, goingUp);   // 로비 실루엣도 지나감
             foreach (Card c in leaving)
             {
                 Card leave = c;
                 leave.MoveTo(slotPos[leave.Index] + shift, dur).SetEase(ease)
                      .OnComplete(() =>
                      {
+                         RestoreColors(leave);   // 어둡게 했던 색을 원래대로 (다음에 다시 나올 때 정상 색)
                          leave.Clicked -= OnCardClicked;
                          PoolManager.Instance.TakeToPool<Card>(leave.name, leave);
                      });
@@ -892,6 +921,30 @@ public class CardManager : Singleton<CardManager>
             Silhouette(c);   // 문이 열릴 때까지 실루엣
         }
         player.transform.SetAsLastSibling();
+    }
+
+    // 진급 엘리베이터 출발: 카드가 실루엣 색으로 서서히 어두워짐 (원래 색은 기억)
+    void FadeToSilhouette(Card c, float duration)
+    {
+        Color dark = GameColors.I.outline;
+        foreach (Graphic g in c.GetComponentsInChildren<Graphic>())
+        {
+            darkened[g] = g.color;
+            g.DOKill();
+            g.DOColor(new Color(dark.r, dark.g, dark.b, g.color.a), duration).SetEase(Ease.OutQuad).SetLink(g.gameObject);
+        }
+    }
+
+    // 풀에 돌아가기 전 원래 색으로 (어둡게 한 적 없는 카드는 아무 일도 안 함)
+    void RestoreColors(Card c)
+    {
+        foreach (Graphic g in c.GetComponentsInChildren<Graphic>(true))
+        {
+            if (!darkened.TryGetValue(g, out Color col)) continue;
+            g.DOKill();
+            g.color = col;
+            darkened.Remove(g);
+        }
     }
 
     // 카드 전체를 어두운 색으로 칠함 (모양만 보이는 실루엣). 원래 색은 기억해 둠
@@ -971,6 +1024,7 @@ public class CardManager : Singleton<CardManager>
             float px = -totalW / 2f + cardW / 2f + x * (cardW + space.x);
             float py = totalH / 2f - cardH / 2f - y * (cardH + space.y);
             slotPos[i] = new Vector2(px, py);
+            if (cards[i] == null) continue;   // 빈 칸 (튜토리얼 시작 전 등)
 
             ((RectTransform)cards[i].transform).sizeDelta = cardSize;
             cards[i].SnapTo(slotPos[i]);
@@ -997,6 +1051,7 @@ public class CardManager : Singleton<CardManager>
 
         int target = clicked.Index;
         if (!IsAdjacent(playerIdx, target)) return;
+        if (clickFilter != null && !clickFilter(clicked)) return;   // 튜토리얼: 정해진 카드만
 
         StartCoroutine(InteractRoutine(clicked));
     }
@@ -1005,8 +1060,12 @@ public class CardManager : Singleton<CardManager>
     IEnumerator InteractRoutine(Card target)
     {
         inputLocked = true;
-        GameManager.Instance.NextTurn();   // 근무 일수 (D-day 탭이 따라 바뀜)
-        PayInterest();   // 재테크 퍽: N일마다 이자
+        InteractStarted?.Invoke(target);
+        if (countDays)
+        {
+            GameManager.Instance.NextTurn();   // 근무 일수 (D-day 탭이 따라 바뀜)
+            PayInterest();                     // 재테크 퍽: N일마다 이자
+        }
 
         /// 플레이어는 항상 가려는 방향을 보고, 대상은 FacesPlayer가 true값이면 플레이어를 마주본다 (좌우에 있을 때만)
         int dx = target.Index % width - playerIdx % width;   // 플레이어 → 대상
@@ -1049,6 +1108,7 @@ public class CardManager : Singleton<CardManager>
         if (player.IsDead) { OnPlayerDead(); yield break; }
 
         inputLocked = false;
+        InteractEnded?.Invoke();
     }
 
     // ----------------- 턴 / 카드 피해 -----------------
@@ -1179,6 +1239,77 @@ public class CardManager : Singleton<CardManager>
     }
 
     public Card SpawnFresh(int idx) => SpawnRandom(idx);
+
+
+    // ───────── 튜토리얼 ─────────
+
+    public void SetSpawnOverride(System.Func<int, Card> spawn) => spawnOverride = spawn;
+    public void SetClickFilter(System.Func<Card, bool> filter) => clickFilter = filter;
+    bool countDays = true;   // 튜토리얼 동안은 근무 일수(D-day)를 세지 않음
+    public void SetCountDays(bool on) => countDays = on;
+
+    // 튜토리얼 1층: 빈 칸을 엘리베이터 사이 층과 같은 실루엣으로 채움
+    public void ShowLobby()
+    {
+        if (shaft != null) shaft.ShowLobby(slotPos, playerIdx, cardSize, BoardRect.height + space.y);
+    }
+
+    // 튜토리얼 채움 카드: 턴마다 움직이지 않는 얌전한 카드 (몬스터)
+    public Card SpawnFiller(int idx) => SpawnMonster(idx);
+
+    // 엘리베이터로 fromFloor층 → 지금 직급 던전 층에 도착 (도착 층 카드는 SpawnRandom → spawnOverride)
+    public IEnumerator ArriveByElevator(int fromFloor)
+    {
+        inputLocked = true;
+        Rank rank = GameManager.Instance.rank;
+        DungeonData dungeon = cardDB.DungeonOf(rank);
+        yield return ElevatorRoutine(cardDB.PlayerOf(rank), fromFloor, dungeon.floor, dungeon.BgColor, false);   // 튜토리얼: 어둡게 하지 않음
+        inputLocked = false;
+    }
+
+    // 튜토리얼 배치의 한 칸 (CSV에서 이름으로 찾음)
+    public Card SpawnTutorialCard(int idx, TutorialSlot slot)
+    {
+        switch (slot.kind)
+        {
+            case TutorialCard.Guide:
+                return SpawnExaminer(idx, Card_Examiner.Phase.Intro);
+
+            case TutorialCard.Equipment:
+                if (!cardDB.equipments.TryPickRandom(e => e.name == slot.name, out EquipmentData eq)) break;
+                if (eq.type == EquipmentType.Weapon)
+                {
+                    Card_Weapon weapon = Spawn<Card_Weapon>("Weapon", idx);
+                    weapon.Setup(idx, eq);
+                    return weapon;
+                }
+                Card_Shield shield = Spawn<Card_Shield>("Shield", idx);
+                shield.Setup(idx, eq);
+                return shield;
+
+            case TutorialCard.Monster:
+                if (!cardDB.monsters.TryPickRandom(m => m.name == slot.name, out MonsterData md)) break;
+                Card_Monster monster = Spawn<Card_Monster>("Monster", idx);
+                monster.Setup(idx, md);
+                return monster;
+
+            case TutorialCard.Potion:
+                if (!cardDB.potions.TryPickRandom(p => p.name == slot.name, out PotionData pd)) break;
+                Card_Potion potion = Spawn<Card_Potion>("Potion", idx);
+                potion.Setup(idx, player.MaxHp, pd);
+                return potion;
+
+            case TutorialCard.CountTrap:
+                if (!cardDB.countTraps.TryPickRandom(t => t.name == slot.name, out CountTrapData td)) break;
+                td.minCount = td.maxCount = Mathf.Max(1, slot.count);   // 튜토리얼 동안 꺼지지 않게
+                Card_Trap_Count trap = Spawn<Card_Trap_Count>("TrapCount", idx);
+                trap.Setup(idx, true, td);
+                return trap;
+        }
+
+        Debug.LogWarning($"[CardManager] 튜토리얼 카드 '{slot.name}' ({slot.kind})를 CSV에서 찾지 못해 채움 카드로 대신합니다.");
+        return SpawnFiller(idx);
+    }
 
     // fromIdx 카드에서 dir 방향(보드 기준, y는 아래가 +)으로 화살 발사. 옆 칸에 도착하면 onHit
     public Tween ShootArrow(int fromIdx, Vector2Int dir, System.Action onHit)

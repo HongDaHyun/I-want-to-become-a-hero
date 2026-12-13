@@ -25,6 +25,7 @@ public class ElevatorRide : MonoBehaviour
     [SerializeField] string downArrow = "▼ ";
     [SerializeField] string upArrow = "▲ ";
     [SerializeField] float doorDuration = 0.35f;
+    public float DoorDuration => doorDuration;   // 문이 닫히는 시간 (CardManager가 카드를 어둡게 할 때 맞춤)
     [SerializeField] float floorInterval = 0.35f;
     List<string> floors = new List<string>();   // 이번에 지나갈 층들 (Ride에서 출발·도착 층으로 만듦)
 

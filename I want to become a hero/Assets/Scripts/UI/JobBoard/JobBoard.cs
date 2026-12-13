@@ -334,8 +334,7 @@ public class JobBoard : MonoBehaviour
         gm.hasOffer = true;
         gm.rank = offer.rank;   // 시작 직급
 
-        DOTween.KillAll();
-        SceneManager.LoadScene(gameScene);
+        SceneFader.Load(gameScene);
     }
 
     // ───────── 다음 호 보기 ─────────

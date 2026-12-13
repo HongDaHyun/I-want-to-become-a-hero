@@ -1,8 +1,9 @@
-using UnityEngine;
+using DG.Tweening;
 using Sirenix.OdinInspector;
 using System;
-using System.IO;
 using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
 
 // 씬이 바뀌어도 남는 한 판의 값 (규칙은 CardManager가 처리)
 public class GameManager : PersistentSingleton<GameManager>
@@ -40,12 +41,12 @@ public class GameManager : PersistentSingleton<GameManager>
     public event System.Action TurnChanged;   // 근무 일수가 바뀌면 (D-day 탭 갱신용)
 
     [Title("인트로 시청 체크")]
-    bool introSeen;
-    public bool IntroSeen => introSeen;
+    bool introDone;
+    public bool IntroDone => introDone;
 
-    public void MarkIntroSeen()
+    public void MarkIntroDone()   // 튜토리얼이 끝날 때 부름
     {
-        introSeen = true;
+        introDone = true;
         Save();
     }
 
@@ -55,7 +56,7 @@ public class GameManager : PersistentSingleton<GameManager>
         public int bank;
         public int totalDays;    // 누적 근무 일수 (모든 판의 턴 합) → 구직 공고의 "경력"
         public Rank bestRank;    // 최고 도달 직급 → 구직 공고의 "○○급 이상", 모집 직급 범위
-        public bool introSeen;   // 인트로 만화를 봤는지
+        public bool introDone;   // 인트로 + 튜토리얼을 끝냈는지 (튜토리얼이 끝나야 true)
     }
 
     string SavePath => Path.Combine(Application.persistentDataPath, saveFile);
@@ -64,6 +65,7 @@ public class GameManager : PersistentSingleton<GameManager>
     {
         base.Awake();
         if (Instance != this) return;   // 중복이라 지워지는 쪽
+        DOTween.SetTweensCapacity(500, 50);
         Load();
     }
 
@@ -113,12 +115,12 @@ public class GameManager : PersistentSingleton<GameManager>
         bank = save.bank;
         totalDays = save.totalDays;
         bestRank = save.bestRank;
-        introSeen = save.introSeen;
+        introDone = save.introDone;
     }
 
     void Save()
     {
-        SaveData save = new SaveData { bank = bank, totalDays = totalDays, bestRank = bestRank, introSeen = introSeen };
+        SaveData save = new SaveData { bank = bank, totalDays = totalDays, bestRank = bestRank, introDone = introDone };
         File.WriteAllText(SavePath, JsonUtility.ToJson(save, true));
     }
 
@@ -180,7 +182,7 @@ public class GameManager : PersistentSingleton<GameManager>
     [Button("테스트: 인트로 다시 보기"), EnableIf("@UnityEngine.Application.isPlaying")]
     void TestResetIntro()
     {
-        introSeen = false;
+        introDone = false;
         Save();
     }
 }

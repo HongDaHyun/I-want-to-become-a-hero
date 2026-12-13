@@ -17,6 +17,7 @@ public class ElevatorShaft : MonoBehaviour
     readonly RectTransform[] sets = new RectTransform[2];
     readonly List<RectTransform>[] slots = { new List<RectTransform>(), new List<RectTransform>() };
     float floorH;
+    bool lobby;   // 로비 층(출발 층의 실루엣)이 떠 있음 → 첫 이동 때 지나감
 
     void Awake()
     {
@@ -34,6 +35,8 @@ public class ElevatorShaft : MonoBehaviour
 
         for (int s = 0; s < 2; s++)
         {
+            if (lobby && s == 1) continue;   // 로비로 떠 있는 묶음은 그대로 둠
+
             for (int i = 0; i < slotPos.Length; i++)
             {
                 RectTransform c = slots[s][i];
@@ -66,6 +69,27 @@ public class ElevatorShaft : MonoBehaviour
         set.DOKill();
         return set.DOAnchorPos(new Vector2(0f, goingUp ? -floorH : floorH), duration).SetEase(ease).SetLink(gameObject)
                   .OnComplete(() => set.gameObject.SetActive(false));   // 다 지나가면 숨김
+    }
+
+    // 출발 층(로비)을 실루엣으로 채워 보여 줌 (튜토리얼 1층). 묶음 1번을 쓴다 (첫 사이 층은 0번)
+    public void ShowLobby(Vector2[] slotPos, int skipIdx, Vector2 cardSize, float floorHeight)
+    {
+        lobby = false;
+        Prepare(slotPos, skipIdx, cardSize, floorHeight);
+
+        RectTransform set = sets[1];
+        set.DOKill();
+        set.anchoredPosition = Vector2.zero;
+        set.gameObject.SetActive(true);
+        lobby = true;
+    }
+
+    // 엘리베이터 첫 이동: 로비 층이 지나감 (로비가 없으면 아무것도 안 함)
+    public void LeaveLobby(float duration, Ease ease, bool goingUp)
+    {
+        if (!lobby) return;
+        lobby = false;
+        Leave(1, duration, ease, goingUp);
     }
 
     public void Hide()

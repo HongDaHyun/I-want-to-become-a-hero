@@ -374,3 +374,27 @@ public struct JobOffer
     public int requireNeed;       // 실제로 필요한 값 (경력이면 일수, 나머지는 개수·직급 번호)
     public string requireText;    // 화면 글자 (예: "경력 3개월 이상")
 }
+
+// ───────── 튜토리얼 ─────────
+
+public enum TutorialCard { Guide, Equipment, Monster, Potion, CountTrap }
+
+// 튜토리얼 판 한 칸: index번 칸에 kind 종류의 name 카드
+[Serializable]
+public class TutorialSlot
+{
+    public int index;
+    public TutorialCard kind;
+    public string name;   // CSV의 name (Guide는 비움)
+    public int count;     // CountTrap: 활성 카운트 (튜토리얼 동안 꺼지지 않게 넉넉히)
+}
+
+// 튜토리얼 한 단계: 인사 담당이 lines를 말하고, target번 칸을 누를 때까지 기다림
+[Serializable]
+public class TutorialStep
+{
+    public int target = -1;            // 눌러야 할 칸 (-1 = 설명만, 탭해서 넘김)
+    [TextArea] public string lines;    // | = 다음 말풍선, / = 줄 바꿈
+
+    public string[] Lines => string.IsNullOrEmpty(lines) ? new string[0] : lines.Replace('/', '\n').Split('|');
+}

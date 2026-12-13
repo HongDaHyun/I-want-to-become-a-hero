@@ -65,6 +65,7 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
 
     [Title("컴포넌트")]
     RectTransform rect;
+    CanvasGroup dimGroup;
 
     public int Index { get; private set; }
 
@@ -86,6 +87,7 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
 
     public void OnGettingFromPool()
     {
+        SetDim(false);
         Clicked = null;
         rect.DOKill();
         rect.localScale = Vector3.one;
@@ -95,7 +97,21 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
         OnReset();
     }
 
-    protected virtual void OnReset() { } // 풀에서 다시 꺼낼 때 이전 구독 정리
+    // 튜토리얼: 누를 수 없는 카드를 흐리게 (CanvasGroup은 처음 흐리게 할 때만 붙음)
+    public void SetDim(bool dim, float alpha = 0.35f)
+    {
+        if (dimGroup == null)
+        {
+            if (!dim) return;
+            dimGroup = gameObject.AddComponent<CanvasGroup>();
+        }
+        dimGroup.alpha = dim ? alpha : 1f;
+    }
+
+    protected virtual void OnReset()
+    {
+        SetDim(false);
+    } // 풀에서 다시 꺼낼 때 이전 구독 정리
 
     protected virtual void OnDisable()
         {

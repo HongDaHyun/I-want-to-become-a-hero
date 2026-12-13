@@ -52,7 +52,6 @@ public class PerkTopBar : MonoBehaviour
         leaving = true;
 
         if (GameManager.HasInstance) GameManager.Instance.ResetRun();
-        DOTween.KillAll();
-        SceneManager.LoadScene(gameScene);
+        SceneFader.Load(gameScene);
     }
 }
