@@ -2,7 +2,7 @@ id,name,hp,minRank,maxRank,sprite,hurtSprite
 goblin,고블린,3,인턴,인턴,goblin,
 grassSlime,풀슬라임,4,인턴,인턴,grassSlime,
 mushroom,버섯,5,인턴,인턴,mushroom,
-sjee[,양,3,인턴,인턴,sheep,
+sheep,양,3,인턴,인턴,sheep,
 dust,먼지 뭉치,6,사원,사원,dust,
 skull,해골,9,사원,사원,skull,
 mouse,쥐,4,사원,사원,mouse,
