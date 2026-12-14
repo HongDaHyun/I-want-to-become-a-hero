@@ -15938,6 +15938,9 @@ MonoBehaviour:
   promotionCutscene: {fileID: 1721147402}
   gameOverCutscene: {fileID: 1721147404}
   exp: 0
+  prdSpread: 0.25
+  pityRatio: 0.5
+  chanceCap: 0.9
   useElevator: 1
   shaft: {fileID: 2134587774}
   boardMask: {fileID: 1434800245}
@@ -23169,7 +23172,7 @@ MonoBehaviour:
   - index: 5
     kind: 2
     name: "\uACE0\uBE14\uB9B0"
-    count: 0
+    count: 1
   - index: 4
     kind: 4
     name: "\uACF0 \uB36B"

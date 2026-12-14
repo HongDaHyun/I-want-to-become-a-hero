@@ -1,0 +1,3 @@
+name,dmg,minCount,maxCount,playerOnly
+시한 폭탄,3,4,5,false
+질문,3,3,4,true

@@ -80,9 +80,10 @@ public class GameOverCutscene : MonoBehaviour
     }
 
     // tab: 체력 0으로 끝나면 순직 (나중에 죽지 않고 끝나는 퇴사 엔딩이 생기면 퇴사를 넘김)
-    public IEnumerator Play(Card_Player card, PlayerData data, IReadOnlyList<EndingData> newEndings = null, EndingTab tab = EndingTab.순직)
+    public IEnumerator Play(Card_Player card, PlayerData data, int severance, IReadOnlyList<EndingData> newEndings = null, EndingTab tab = EndingTab.순직)
     {
         endTab = tab;
+        this.severance = severance;   // 이미 입금된 퇴직금 (표시만)
 
         yield return new WaitForSeconds(startDelay);
 
@@ -214,7 +215,6 @@ public class GameOverCutscene : MonoBehaviour
         // 사진 + 사진 옆 3줄
         if (photo != null) photo.sprite = data.sprite;
         if (rankTxt != null) rankTxt.text = data.JobName;
-        severance = Mathf.RoundToInt(data.severance * (1f + PerkManager.Stat(PerkStat.SeveranceBonus)));   // 직급 퇴직금 × 재테크 퍽
         if (severanceTxt != null) severanceTxt.text = severance.ToString();
 
         // 아래 4줄
@@ -239,8 +239,6 @@ public class GameOverCutscene : MonoBehaviour
     {
         if (restarting) return;   // 연타 방지
         restarting = true;
-
-        GameManager.Instance.Deposit(GameManager.Instance.coin + severance);
         SceneFader.Load(perkTreeScene);
     }
 

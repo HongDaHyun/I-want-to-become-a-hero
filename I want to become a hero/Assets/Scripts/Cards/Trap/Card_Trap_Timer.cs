@@ -18,7 +18,7 @@ public class Card_Trap_Timer : Card_Trap
     public void Setup(int index, bool skipFirstTick, TimerTrapData data)
     {
         this.data = data;
-        SetupTrap(index, skipFirstTick, data.minDmg, data.maxDmg);
+        SetupTrap(index, skipFirstTick, data.dmg);
     }
 
     // 남은 카운트에 맞는 그림: 카운트 1이면 마지막 그림, 카운트가 그림 수보다 많으면 가장 긴 그림

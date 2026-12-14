@@ -17,7 +17,7 @@ public class Card_Npc : Card
     public void Setup(int index, NpcData npc)
     {
         data = npc;
-        Init(index, npc.name, npc.sprite, npc.hurtSprite, hp: npc.hp);
+        Init(index, npc.name, npc.sprite, npc.hurtSprite, hp: npc.hp, id: npc.id);
     }
 
     public override IEnumerator OnInteract(Card_Player player, CardManager board)

@@ -22,6 +22,8 @@ public class Card_Weapon : Card
         RefreshDurabilityIcon();
     }
 
+    protected override void OnHitValueChanged(int value) => RefreshDurabilityIcon();
+
     void RefreshDurabilityIcon()
     {
         mainValueImg.sprite = Durability <= 1 ? durabilityCracked : durabilityNormal;

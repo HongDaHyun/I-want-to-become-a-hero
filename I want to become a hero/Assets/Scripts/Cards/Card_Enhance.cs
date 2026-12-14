@@ -4,7 +4,7 @@ using Sirenix.OdinInspector;
 using UnityEngine;
 
 // 강화 아이템 카드: 생성될 때 황금 모루(무기) / 황금 망치(방패) 중 하나가 무작위로 정해진다
-// 레벨(무기 기준 상승폭)이 무작위로 정해지고, 성공 확률은 레벨에 반비례한다 (기본 확률 ÷ 레벨)
+// 레벨(무기 기준 상승폭)은 1 ~ (maxLevel + 스테이지 레벨 - 1)에서 무작위, 성공 확률은 60% ÷ 레벨
 // 성공: 무기는 공격력과 내구도 + 상승폭, 방패는 방어도 + 상승폭(레벨 × 1.5, 올림) / 실패: 장비 파괴
 // 카드 표시: main = 상승폭(공격력 / 방패 아이콘), sub = 성공 확률(클로버)
 // 장비가 없으면 아무 효과 없이 사라진다
@@ -12,6 +12,7 @@ public class Card_Enhance : Card
 {
     public override CardType Type => CardType.Item;
 
+    const float BaseChance = 0.6f;                                    // 레벨 1일 때 성공 확률 (레벨이 오르면 ÷ 레벨)
     [SerializeField] float shieldMul = 1.5f;                          // 방패 상승폭 = 레벨 × 이 값 (올림)
 
     [Title("두근두근 연출")]
@@ -26,9 +27,10 @@ public class Card_Enhance : Card
     {
         Target = data.target;
 
-        int level = Random.Range(data.minLevel, data.maxLevel + 1);
+        int maxLevel = Mathf.Max(1, data.maxLevel + StageLevel - 1);      // 스테이지마다 최대 +1 (1스테이지 = CSV 값 그대로)
+        int level = UnityEngine.Random.Range(1, maxLevel + 1);            // 1 ~ maxLevel
         Amount = IsWeapon ? level : Mathf.CeilToInt(level * shieldMul);   // 방패는 1.5배
-        Percent = Mathf.RoundToInt(data.chance * 100f / level);           // 상승폭에 반비례
+        Percent = Mathf.RoundToInt(BaseChance * 100f / level);            // 60% ÷ 레벨
 
         Init(index, data.name, data.sprite, hp: Amount, dmg: Percent);    // main: 상승폭, sub: 확률
         subValueTxt.text = $"{Percent}<size=70%>%</size>";

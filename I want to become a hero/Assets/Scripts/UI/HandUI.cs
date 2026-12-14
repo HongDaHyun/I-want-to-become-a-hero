@@ -145,8 +145,12 @@ public class HandUI : MonoBehaviour
     void OnChanged(EquipmentEvent e)
     {
         // 방패: 막았거나 부서졌으면, 줄어든 방어도만큼 아이콘에서 파란 팝업
-        if (!IsWeapon && (e == EquipmentEvent.Use || e == EquipmentEvent.Break) && lastValue > 0)
-            ShowPopup($"-{lastValue}", GameColors.I.blue, mainIcon);
+        //   lastValue = 맞기 전 화면 숫자, player.ShieldDef = 맞은 뒤 남은 값 (부서졌으면 0)
+        if (!IsWeapon && (e == EquipmentEvent.Use || e == EquipmentEvent.Break))
+        {
+            int lost = lastValue - player.ShieldDef;
+            if (lost > 0) ShowPopup($"-{lost}", GameColors.I.blue, mainIcon);
+        }
 
         switch (e)
         {

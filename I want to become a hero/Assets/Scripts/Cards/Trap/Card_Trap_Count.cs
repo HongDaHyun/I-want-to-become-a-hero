@@ -14,22 +14,25 @@ public class Card_Trap_Count : Card_Trap
     [SerializeField] Sprite atkOnIcon;    // 활성: 기본 공격력 아이콘
     [SerializeField] Sprite atkOffIcon;   // 비활성: 회색 공격력 아이콘
 
-    int maxCount;
+    const int MinCount = 2, MaxCount = 5;   // 활성 카운트 범위 (둘 다 포함)
+    int fixedCount;                         // 0보다 크면 무작위 대신 이 값 (튜토리얼)
+    int ranCount;
     public bool Active => Count > 0;
 
     CountTrapData data;
 
-    public void Setup(int index, bool skipFirstTick, CountTrapData data)
+    public void Setup(int index, bool skipFirstTick, CountTrapData data, int fixedCount = 0)
     {
         this.data = data;
-        SetupTrap(index, skipFirstTick, data.minDmg, data.maxDmg);
+        this.fixedCount = fixedCount;
+        SetupTrap(index, skipFirstTick, data.dmg);
     }
 
     protected override void OnSetup(int index)
     {
-        maxCount = UnityEngine.Random.Range(data.minCount, data.maxCount + 1);
-        Init(index, data.name, data.sprite, hp: Power, dmg: maxCount);   // main: 공격력, sub: 카운트
-        SetCount(maxCount);
+        ranCount = fixedCount > 0 ? fixedCount : UnityEngine.Random.Range(MinCount, MaxCount + 1);
+        Init(index, data.name, data.sprite, hp: Power, dmg: ranCount);   // main: 공격력, sub: 카운트
+        SetCount(ranCount);
     }
 
     // 비활성(카운트 0)일 때는 공격력을 회색 0으로 보여 준다 (실제 Power, Hp는 그대로)
@@ -52,7 +55,7 @@ public class Card_Trap_Count : Card_Trap
         }
         else
         {
-            SetCount(maxCount);                            // 못 밟고 지나감 → 다시 활성
+            SetCount(ranCount);                            // 못 밟고 지나감 → 다시 활성
             ChangePortrait(data.sprite);
         }
         yield return PlayTick().WaitForCompletion();

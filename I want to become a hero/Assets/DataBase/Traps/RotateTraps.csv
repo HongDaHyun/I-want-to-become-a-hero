@@ -1,0 +1,4 @@
+name,dmg,dirs,sprite
+외발 화살 발사기,3,Right,Trap_Rot_ArrowShooter_1
+양발 화살 발사기,3,Left;Right,Trap_Rot_ArrowShooter_2
+세발 화살 발사기,3,Left;Right;Down,Trap_Rot_ArrowShooter_3

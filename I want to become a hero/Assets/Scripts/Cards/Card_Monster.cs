@@ -14,8 +14,11 @@ public class Card_Monster : Card
     // 처치 시 경험치 (= 젬 개수) = 최대 체력 ÷ 2 (정수 나눗셈이라 자동 내림, 최소 1개)
     public int Exp => Mathf.Max(1, MaxHp / 2);
 
-    public void Setup(int index, MonsterData data)
-        => Init(index, data.name, data.sprite, data.hurtSprite, hp: data.hp);   // 몬스터는 공격력 없음
+    // 체력 = CSV 체력 ± 스테이지 레벨 (Card.RollByStage)
+    // fixedHp: 0보다 크면 무작위 대신 이 체력 (튜토리얼)
+    public void Setup(int index, MonsterData data, int fixedHp = 0)
+        => Init(index, data.name, data.sprite, data.hurtSprite,
+                hp: fixedHp > 0 ? fixedHp : RollByStage(data.hp), id: data.id);   // 몬스터는 공격력 없음
 
     protected override void OnReset()
     {
@@ -76,6 +79,13 @@ public class Card_Monster : Card
     {
         int dmg = Hp;
 
+        // 방패 방어도보다 센 몬스터: 방패가 막아낸 만큼 몬스터도 깎이고, 방패는 부서지고, 다음 턴으로 (완벽 방어 방패는 제외)
+        if (player.HasShield && player.Shield.skill != EquipmentSkill.PerfectBlock && dmg > player.ShieldDef)
+        {
+            yield return BlockWithShield(player, board);
+            yield break;
+        }
+
         Sequence atk = DOTween.Sequence().SetLink(gameObject);
         atk.Append(PlayAttack());
         atk.InsertCallback(0.15f, () =>   // 몬스터의 돌진이 닿는 순간
@@ -83,8 +93,8 @@ public class Card_Monster : Card
             player.SetLastHit(this is Card_Boss ? DeathCause.Boss : DeathCause.Monster, this);
             player.TakeHit(dmg, out int blocked, out int hpLoss);   // 방패가 먼저 막는다
             if (hpLoss > 0) board.PlayHitFx(player, hpLoss);
+            player.PlayHit(hpLoss == 0);                             // 다 막았으면 하늘색
         });
-        atk.Insert(0.15f, player.PlayHit());
         yield return atk.WaitForCompletion();
 
         defeated = !player.IsDead;
@@ -93,5 +103,26 @@ public class Card_Monster : Card
             TakeDmg(Hp);                     // 맨손으로 잡아도 쓰러진 것 → 체력 0 (처치 집계, 사라지기 전 숫자도 0)
             board.PlayExpGems(this, Exp);
         }
+    }
+
+    // 방패로 나눠 막기: 몬스터가 공격 → 방패가 방어도만큼 막고 부서짐 → 막아낸 만큼 몬스터 체력 감소
+    //   플레이어 체력은 그대로, 몬스터는 남고 플레이어는 이동하지 않음 (다음 턴)
+    IEnumerator BlockWithShield(Card_Player player, CardManager board)
+    {
+        int def = player.ShieldDef;
+
+        Sequence atk = DOTween.Sequence().SetLink(gameObject);
+        atk.Append(PlayAttack());
+        atk.InsertCallback(0.15f, () =>   // 몬스터의 돌진이 방패에 닿는 순간
+        {
+            player.TakeHit(def, out _, out _);   // 방어도만큼만 → 방패가 전부 막고 0이 되어 부서짐
+            TakeDmg(def);                        // 막아낸 만큼 몬스터 체력 감소
+            board.PlayHitFx(this, def);
+            player.PlayHit(true);                // 플레이어는 하늘색으로 흔들림 (피해 없음)
+        });
+        atk.Insert(0.15f, PlayHit());
+        yield return atk.WaitForCompletion();
+
+        defeated = false;   // 몬스터는 남음 → 이 칸으로 이동하지 않음
     }
 }

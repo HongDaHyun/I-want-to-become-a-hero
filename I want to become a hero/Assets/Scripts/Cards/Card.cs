@@ -43,6 +43,15 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
     public virtual bool TurnsPlayer => true;     // 상호작용할 때 플레이어가 이 카드 쪽으로 방향을 바꾸는지
 
     public event Action<Card> Clicked;
+    // 스테이지 레벨 = 지금 직급 순서 + 1 (인턴 1, 사원 2 …, 직급마다 던전이 하나)
+    protected static int StageLevel => GameManager.HasInstance ? (int)GameManager.Instance.rank + 1 : 1;
+
+    // 기준값 ± 스테이지 레벨 중 무작위 (최소 1): 몬스터 체력, 트랩 공격력
+    protected static int RollByStage(int baseValue)
+    {
+        int level = StageLevel;
+        return Mathf.Max(1, UnityEngine.Random.Range(baseValue - level, baseValue + level + 1));   // 정수 Random.Range는 끝값 미포함이라 +1
+    }
 
     [Title("피격")]
     [SerializeField] RectTransform hpIcon;       // 피격 시 숫자가 깎이는 아이콘 (main 또는 sub 아이콘). 비우면 피격되지 않음
@@ -122,8 +131,9 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
 
     // 모든 카드 공통 초기화 (하위 클래스의 Setup에서만 호출)
     // hp, dmg는 수치가 있는 카드만 넘긴다 (없으면 0)
-    public string CardName { get; private set; }   // 카드 이름 (엔딩 target 비교용, 예: 풀슬라임)
-    protected void Init(int index, string name, Sprite sprite, Sprite hurtSprite = null, int hp = 0, int dmg = 0)
+    public string CardName { get; private set; }   // 화면 이름 (예: 풀슬라임)
+    public string CardId { get; private set; }     // 엔딩 target 비교용 (id 없으면 이름)
+    protected void Init(int index, string name, Sprite sprite, Sprite hurtSprite = null, int hp = 0, int dmg = 0, string id = null)
     {
         Index = index;
         MaxHp = hp;
@@ -131,6 +141,7 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
         Dmg = dmg;
 
         CardName = name;
+        CardId = string.IsNullOrEmpty(id) ? name : id;   // ← 추가
         SetName(name);
         SetPortrait(sprite, hurtSprite);
         RefreshStatsUI();
@@ -289,7 +300,7 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
     }
 
     // 피격: 모든 카드는 빨갛게 번쩍 + 흔들림. 캐릭터 카드(isCharacter)는 그림이 찌그러졌다 밀리는 동작까지
-    public Tween PlayHit()
+    public Tween PlayHit(bool blocked = false)   // blocked: 방패가 다 막음 → 하늘색으로 번쩍, 아픈 표정 없음
     {
         hitSeq?.Kill();   // 이전 피격 연출이 아직 돌고 있으면 멈추고 처음부터 (흔들림이 겹쳐 각도가 남는 것 방지)
         ResetHitVisual();
@@ -307,7 +318,7 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
         // 0.00 ~ 0.05: 납작하게 눌림 + 빨개짐
         hitSeq.AppendInterval(0.05f);
         if (isCharacter) hitSeq.Join(portraitRect.DOScale(new Vector3(1.14f * f, 0.86f, 1f), 0.05f));
-         hitSeq.Join(portrait.DOColor(GameColors.I.pink, 0.05f));
+        hitSeq.Join(portrait.DOColor(blocked ? GameColors.I.skyBlue : GameColors.I.pink, 0.05f));
 
         // 0.05 ~ 0.12: 반동으로 늘어나며 뒤로 밀리고 기울어짐
         hitSeq.AppendInterval(0.07f);
@@ -329,8 +340,8 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
          hitSeq.Join(portrait.DOColor(portraitColor, 0.18f));
 
         // ── 2. 곁들이는 동작 (0초에 동시 시작) ──
-        hitSeq.InsertCallback(0f, () => { if (hurtSprite != null) portrait.sprite = hurtSprite; });   // 아픈 표정
-         hitSeq.Insert(0f, rect.DOPunchRotation(new Vector3(0f, 0f, 4f), 0.3f, 10, 1f));
+        hitSeq.InsertCallback(0f, () => { if (!blocked && hurtSprite != null) portrait.sprite = hurtSprite; });   // 아픈 표정 (막았으면 없음)
+        hitSeq.Insert(0f, rect.DOPunchRotation(new Vector3(0f, 0f, 4f), 0.3f, 10, 1f));
         if (heart != null) hitSeq.Insert(0f, heart.DOPunchScale(Vector3.one * 0.3f, 0.3f, 6, 0.5f));
 
         // ── 3. 끝 (0.34 ~ 0.44초) ──

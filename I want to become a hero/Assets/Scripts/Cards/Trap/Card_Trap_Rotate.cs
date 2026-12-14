@@ -24,7 +24,7 @@ public class Card_Trap_Rotate : Card_Trap
     public void Setup(int index, bool skipFirstTick, RotateTrapData data)
     {
         this.data = data;
-        SetupTrap(index, skipFirstTick, data.minDmg, data.maxDmg);
+        SetupTrap(index, skipFirstTick, data.dmg);
     }
 
     protected override void OnSetup(int index)

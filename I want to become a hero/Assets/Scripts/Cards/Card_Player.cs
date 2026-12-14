@@ -21,7 +21,7 @@ public class Card_Player : Card
     public void SetLastHit(DeathCause cause, Card by = null)
     {
         LastHit = cause;
-        LastHitBy = by != null ? by.CardName : "";
+        LastHitBy = by != null ? by.CardId : "";
     }
 
     // 착용 중인 무기
@@ -159,28 +159,28 @@ public class Card_Player : Card
         ShieldChanged?.Invoke(swap ? EquipmentEvent.Swap : EquipmentEvent.Equip);
     }
 
-    // 무기 수리: 최대 내구도 × ratio (올림, 최소 1)만큼, 최대치까지. 실제로 회복된 양을 돌려준다
-    public int RepairWeapon(float ratio)
+    // 무기 수리: amount만큼, 최대치까지. 실제로 회복된 양을 돌려준다
+    public int RepairWeapon(int amount)
     {
         if (!HasWeapon) return 0;
 
         int max = WeaponMaxDurability;
         int before = WeaponDurability;
-        WeaponDurability = Mathf.Min(max, WeaponDurability + Mathf.Max(1, Mathf.CeilToInt(max * ratio)));
+        WeaponDurability = Mathf.Min(max, WeaponDurability + Mathf.Max(0, amount));
 
         int gained = WeaponDurability - before;
         if (gained > 0) WeaponChanged?.Invoke(EquipmentEvent.Repair);
         return gained;
     }
 
-    // 방패 수리: 최대 방어도 × ratio (올림, 최소 1)만큼, 최대치까지. 실제로 회복된 양을 돌려준다
-    public int RepairShield(float ratio)
+    // 방패 수리: amount만큼, 최대치까지. 실제로 회복된 양을 돌려준다
+    public int RepairShield(int amount)
     {
         if (!HasShield) return 0;
 
         int max = ShieldMax;
         int before = ShieldDef;
-        ShieldDef = Mathf.Min(max, ShieldDef + Mathf.Max(1, Mathf.CeilToInt(max * ratio)));
+        ShieldDef = Mathf.Min(max, ShieldDef + Mathf.Max(0, amount));
 
         int gained = ShieldDef - before;
         if (gained > 0) ShieldChanged?.Invoke(EquipmentEvent.Repair);

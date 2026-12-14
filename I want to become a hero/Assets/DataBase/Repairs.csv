@@ -1,3 +1,3 @@
-name,target,minAmount,maxAmount,sprite
-모루,Weapon,1,3,Anvil
-망치,Shield,1,3,Hammer
+name,target,maxAmount,sprite
+모루,Weapon,3,Anvil
+망치,Shield,3,Hammer

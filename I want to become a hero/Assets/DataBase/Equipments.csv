@@ -1,15 +1,15 @@
 name,type,mainValue,subValue,sprite,skill
-나무 검,Weapon,2,4,woodenSword,None
+나무 검,Weapon,2,3,woodenSword,None
 녹슨 검,Weapon,5,1,rustySword,None
-중식도,Weapon,3,3,chineseCleaver,None
-방망이,Weapon,4,4,magicClub,None
-롱소드,Weapon,5,4,longSword,None
-철퇴!,Weapon,4,6,ironMace,None
-이글이글 양날도끼,Weapon,6,4,enchantAxe,Lifesteal
-나무 방패,Shield,3,0,woodenShield,None
-모래주머니,Shield,4,0,sandbagShield,None
-평범한 방패,Shield,5,0,normalShield,None
-철 방패,Shield,6,0,ironShield,None
-슬라임 방패,Shield,7,0,slimeShield,None
-악령 방패,Shield,8,0,demonShield,None
-성기사의 방패,Shield,12,0,paladinShield,PerfectBlock
+중식도,Weapon,3,2,chineseCleaver,None
+방망이,Weapon,3,4,magicClub,None
+롱소드,Weapon,5,3,longSword,None
+철퇴!,Weapon,4,5,ironMace,None
+이글이글 양날도끼,Weapon,6,3,enchantAxe,Lifesteal
+나무 방패,Shield,4,0,woodenShield,None
+모래주머니,Shield,5,0,sandbagShield,None
+평범한 방패,Shield,6,0,normalShield,None
+철 방패,Shield,9,0,ironShield,None
+슬라임 방패,Shield,10,0,slimeShield,None
+악령 방패,Shield,11,0,demonShield,None
+성기사의 방패,Shield,10,0,paladinShield,PerfectBlock

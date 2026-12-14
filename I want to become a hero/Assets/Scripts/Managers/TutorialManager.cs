@@ -22,7 +22,7 @@ public class TutorialManager : MonoBehaviour
     {
         new TutorialSlot { index = 6, kind = TutorialCard.Guide },
         new TutorialSlot { index = 8, kind = TutorialCard.Equipment, name = "녹슨 검" },
-        new TutorialSlot { index = 5, kind = TutorialCard.Monster,   name = "고블린" },
+        new TutorialSlot { index = 5, kind = TutorialCard.Monster,   name = "고블린", count = 1 },
         new TutorialSlot { index = 4, kind = TutorialCard.CountTrap, name = "곰 덫", count = 9 },
         new TutorialSlot { index = 3, kind = TutorialCard.Potion,    name = "회복 포션" },
     };

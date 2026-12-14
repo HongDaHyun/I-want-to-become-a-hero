@@ -6,6 +6,6 @@ charm_3b,사내 정치꾼,사내 정치의 흐름을 읽는 능력이 생겼다.
 charm_4,예스맨,모든 사람에게 긍정적인 에너지를 전달한다.,charm_3a;charm_3b,300,yesBonus,0.01,,Mid,Icon_Charm_Yesman
 charm_5,프로 참석러,부장님이 부르면 어디든지 달려간다.,charm_4,320,,0.02,,Small,Icon_Charm_Participant
 charm_6,꼰대,아래 사람들과 멀어진다./윗 사람들이 좋아하니 뭐...,charm_5,320,,0.02,,Small,Icon_Charm_Bossy
-charm_7a,다크 심리학,사람의 마음을 읽는 능력이 생겼다.,charm_6,400,,0.02,500,Small,Icon_Charm_DarkPsy
+charm_7a,다크 심리학,사람의 마음을 읽는 능력이 생겼다.,charm_6,400,,0.02,,Small,Icon_Charm_DarkPsy
 charm_7b,오케이맨,야근 OK! 등산 OK! 회식 OK!/불러만 주면 뭐든지 OK!,charm_6,550,yesBonus,0.01,,Small,Icon_Charm_Okman
 charm_8,프리패스,면접이 더 이상 두렵지 않다.,charm_7a;charm_7b,1780,,0.05,,Mid,Icon_Charm_Freepass

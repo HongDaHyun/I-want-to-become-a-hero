@@ -29,7 +29,7 @@ public abstract class Card_Boss : Card_Monster
         appearLines = d.AppearLines;
         skillLines = d.SkillLines;
 
-        Init(index, d.name, d.sprite, d.hurtSprite, hp: d.hp, dmg: Cooldown);   // main: 체력, sub: 남은 턴
+        Init(index, d.name, d.sprite, d.hurtSprite, hp: d.hp, dmg: Cooldown, id: d.id);
         SkillTimer = Cooldown;
         skipTick = true;
     }

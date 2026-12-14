@@ -1,4 +1,0 @@
-name,minDmg,maxDmg,dirs,sprite
-외발 화살 발사기,2,4,Right,Trap_Rot_ArrowShooter_1
-양발 화살 발사기,2,4,Left;Right,Trap_Rot_ArrowShooter_2
-세발 화살 발사기,2,4,Left;Right;Down,Trap_Rot_ArrowShooter_3

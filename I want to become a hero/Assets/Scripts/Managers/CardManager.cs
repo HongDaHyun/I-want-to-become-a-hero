@@ -4,8 +4,6 @@ using Sirenix.OdinInspector;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.LowLevel;
-using static Unity.VisualScripting.Member;
 using UnityEngine.UI;
 
 public class CardManager : Singleton<CardManager>
@@ -44,6 +42,45 @@ public class CardManager : Singleton<CardManager>
     [SerializeField, ReadOnly] int exp;   // 지금 경험치 (Inspector에서 확인용)
     public int Exp => exp;                // 밖에서는 읽기만 (XPBar 표시용)
     bool examRunning;   // 진급 시험 진행 중 (인사 담당이 또 나오지 않게)
+    int examCount, examPassCount;   // 이번 판 시험 본 횟수 / 합격 횟수 (판 기록용)
+
+    [Title("진급 시험 숨은 보정 (화면에는 PromotionChance만 보임)")]
+    [SerializeField] float prdSpread = 0.25f;   // 처음 가는 직급: 첫 시도 ~ 마지막 시도 확률 차이 = 기본 확률(b) × 이 값 (평균은 보이는 확률)
+    [SerializeField] float pityRatio = 0.5f;    // 가 본 적 있는 직급: 마지막 기회에 보이는 확률(p) × 이 값만큼 더 오름 (기회 수로 나눠 오름)
+    [SerializeField] float chanceCap = 0.9f;    // 실제 확률 상한선
+
+    // 승진 확률 = 기본 + 추가(NPC 등) + 엔딩 수집 + 퍽
+    public float PromotionChance =>
+        Mathf.Clamp01(cardDB.PlayerOf(GameManager.Instance.rank).PromoteChance   // 직급별 기본 (Player.txt)
+                      + GameManager.Instance.promotionBonus + EndingManager.Bonus + PerkManager.Branch(PerkBranch.Charm));
+
+    // 다음 직급에 처음 도전하는지 (최고 직급이 지금 직급보다 높지 않음)
+    bool FirstTimeExam => GameManager.Instance.BestRank <= GameManager.Instance.rank;
+
+    // 실제 판정에 쓰는 확률 (화면에는 보이지 않음). k = 이번이 몇 번째 시도인지 (0부터), n = 시험 기회 수
+    //   처음 가는 직급: 앞은 조금 낮고 뒤는 조금 높게, 기회 전체의 평균 = 보이는 확률 (PRD)
+    //   가 본 적 있는 직급: 보이는 확률에서 시작해 마지막 기회에 p × (1 + pityRatio)까지 오름 (실패 보정)
+    float HiddenExamChance
+    {
+        get
+        {
+            float p = PromotionChance;                                     // 화면에 보이는 확률
+            PlayerData data = cardDB.PlayerOf(GameManager.Instance.rank);
+            float b = data.PromoteChance;                                  // Player.csv 기본 확률
+            int n = Mathf.Max(1, data.examTries);                          // 시험 기회 수
+            int k = Mathf.Clamp(GameManager.Instance.examFails, 0, n - 1); // 이번 시도 순서 (0 = 첫 시도)
+            float t = n > 1 ? (float)k / (n - 1) : 0f;                     // 첫 시도 0 → 마지막 시도 1
+
+            float chance = FirstTimeExam
+                ? p + b * prdSpread * (t - 0.5f)   // 평균이 p가 되도록 가운데를 p로
+                : p + p * pityRatio * t;           // p에서 시작해 마지막 기회에 p × 1.5 (오르는 양은 기회 수로 나눔)
+
+            return Mathf.Clamp(chance, 0f, Mathf.Max(chanceCap, p));   // 보정은 90%까지만, 원래 보이는 확률은 깎지 않음
+        }
+    }
+    public float ExamChanceDebug => HiddenExamChance;   // 디버그 로그 전용
+    // 엔딩 수집 보너스: 모은 즉시 반영 (사원증 뱃지에 표시)
+    public float EndingBonus => EndingManager.Bonus;
 
     [Title("엘리베이터 (진급)")]
     [SerializeField] bool useElevator = true;                      // 끄면 예전처럼 연기 펑
@@ -58,7 +95,6 @@ public class CardManager : Singleton<CardManager>
     readonly List<Card> leaving = new List<Card>();                // 떠나는 지금 층 카드
     float floorH;                                                  // 한 층 높이 (판 높이 + 간격)
     ElevatorRide ride;                                             // 플레이어 카드의 엘리베이터
-
     // 합격 후 "엘리베이터 탈 차례" (감독관이 축하 대사를 마친 뒤 RidePendingElevator로 출발)
     bool ridePending;
     [SerializeField] float revealDuration = 0.35f;                 // 문이 열릴 때 새 층 카드가 실루엣 → 원래 색으로 돌아오는 시간
@@ -725,16 +761,19 @@ public class CardManager : Singleton<CardManager>
         ExpChanged?.Invoke();
     }
 
-    // 승진 확률 = 기본 + 추가(NPC 등) + 엔딩 수집 + 퍽
-    public float PromotionChance =>
-        Mathf.Clamp01(cardDB.PlayerOf(GameManager.Instance.rank).PromoteChance   // 직급별 기본 (Player.txt)
-                      + GameManager.Instance.promotionBonus + EndingManager.Bonus + PerkManager.Branch(PerkBranch.Charm));
-
-    // 엔딩 수집 보너스: 모은 즉시 반영 (사원증 뱃지에 표시)
-    public float EndingBonus => EndingManager.Bonus;
-
     // 진급 시험 판정: 다음 직급이 있고, 확률에 당첨되면 합격 (마지막 직급이면 항상 불합격)
-    public bool RollPromotion() => cardDB.HasNextRank(GameManager.Instance.rank) && Random.value < PromotionChance;
+    public bool RollPromotion()
+    {
+        if (!cardDB.HasNextRank(GameManager.Instance.rank)) return false;   // 마지막 직급이면 항상 불합격
+        float chance = HiddenExamChance;
+        bool pass = chance >= 1f || Random.value < chance;                  // 100%면 무조건 합격
+
+        examCount++;
+        if (pass) examPassCount++;
+        RunLog.Exam(GameManager.Instance.rank.ToString(), FirstTimeExam, GameManager.Instance.examFails + 1,
+                    PromotionChance, chance, pass);   // 판 기록 (exams.csv)
+        return pass;
+    }
 
     public void AddPromotionBonus(float amount)
     {
@@ -1187,7 +1226,8 @@ public class CardManager : Singleton<CardManager>
         {
             p.SetLastHit(cause, source);   // source: 피해를 준 카드 (트랩 등)
             p.TakeHit(dmg, out _, out int hpLoss);
-            if (hpLoss > 0) { PlayHitFx(p, hpLoss); p.PlayHit(); }
+            if (hpLoss > 0) PlayHitFx(p, hpLoss);   // 피해 숫자는 체력이 깎였을 때만
+            p.PlayHit(hpLoss == 0);                  // 다 막았으면 하늘색으로 흔들림
             return false;
         }
 
@@ -1202,8 +1242,9 @@ public class CardManager : Singleton<CardManager>
 
         if (!target.CanBeHit || target.HitValue <= 0) return false;   // 피격 불가 / 이미 부서지는 중
 
+        int before = target.HitValue;                // 맞기 전 숫자
         bool destroyed = target.ReceiveHit(dmg);
-        PlayHitFx(target, dmg);
+        PlayHitFx(target, before - target.HitValue); // 실제로 깎인 만큼만 표시
         target.PlayHit();
 
         if (destroyed && target is Card_Monster m) PlayExpGems(m, m.Exp);
@@ -1290,7 +1331,7 @@ public class CardManager : Singleton<CardManager>
             case TutorialCard.Monster:
                 if (!cardDB.monsters.TryPickRandom(m => m.name == slot.name, out MonsterData md)) break;
                 Card_Monster monster = Spawn<Card_Monster>("Monster", idx);
-                monster.Setup(idx, md);
+                monster.Setup(idx, md, slot.count);   // count = 고정 체력 (0이면 무작위)
                 return monster;
 
             case TutorialCard.Potion:
@@ -1301,9 +1342,8 @@ public class CardManager : Singleton<CardManager>
 
             case TutorialCard.CountTrap:
                 if (!cardDB.countTraps.TryPickRandom(t => t.name == slot.name, out CountTrapData td)) break;
-                td.minCount = td.maxCount = Mathf.Max(1, slot.count);   // 튜토리얼 동안 꺼지지 않게
                 Card_Trap_Count trap = Spawn<Card_Trap_Count>("TrapCount", idx);
-                trap.Setup(idx, true, td);
+                trap.Setup(idx, true, td, Mathf.Max(1, slot.count));   // 튜토리얼 동안 꺼지지 않게
                 return trap;
         }
 
@@ -1339,6 +1379,26 @@ public class CardManager : Singleton<CardManager>
         done();
     }
 
+    // 판 기록 (runs.csv): 끝난 직급, 근무 일수, 끝난 이유, 코인 등
+    void LogRun(int severance, string reason)
+    {
+        GameManager gm = GameManager.Instance;
+        RunLog.Run(gm.rank.ToString(), gm.BestRank.ToString(), gm.turns, reason, player.LastHitBy,
+                   gm.coin, severance, gm.kills, exp, ExpToPromote,
+                   examCount, examPassCount,
+                   PerkManager.HasInstance ? PerkManager.Instance.OwnedCount : 0,
+                   EndingManager.HasInstance ? EndingManager.Instance.OwnedCount : 0);
+    }
+
+    // 판 정산: 이번 판 코인 + 퇴직금을 바로 통장에 (게임 오버 연출 도중 게임을 꺼도 남게). 퇴직금은 연출에 보여 주려고 돌려줌
+    int SettleRun()
+    {
+        PlayerData data = cardDB.PlayerOf(GameManager.Instance.rank);
+        int severance = Mathf.RoundToInt(data.severance * (1f + PerkManager.Stat(PerkStat.SeveranceBonus)));   // 직급 퇴직금 × 재테크 퍽
+        GameManager.Instance.Deposit(GameManager.Instance.coin + severance);
+        return severance;
+    }
+
     void OnPlayerDead()
     {
         inputLocked = true;
@@ -1352,10 +1412,13 @@ public class CardManager : Singleton<CardManager>
             newEndings.AddRange(EndingManager.Instance.RunUnlocked);
         }
 
+        int severance = SettleRun();   // 코인 + 퇴직금 바로 입금
+        LogRun(severance, player.LastHit.ToString());   // 판 기록 (끝난 이유 = 마지막 피해 원인: Monster, Trap, Poison …)
+
         if (gameOverCutscene == null) { Debug.Log("Player Dead"); return; }
 
         PlayerData data = cardDB.PlayerOf(GameManager.Instance.rank);
-        StartCoroutine(gameOverCutscene.Play(player, data, newEndings));
+        StartCoroutine(gameOverCutscene.Play(player, data, severance, newEndings));
     }
 
 
@@ -1375,9 +1438,12 @@ public class CardManager : Singleton<CardManager>
 
         player.SetLastHit(DeathCause.Exam, null);   // 패널의 유형 칸 = 시험 탈락
 
+        int severance = SettleRun();   // 코인 + 퇴직금 바로 입금
+        LogRun(severance, "Fired");   // 판 기록 (해고)
+
         if (gameOverCutscene == null) { Debug.Log("Fired"); yield break; }
         PlayerData data = cardDB.PlayerOf(GameManager.Instance.rank);
-        StartCoroutine(gameOverCutscene.Play(player, data, newEndings, EndingTab.퇴사));
+        StartCoroutine(gameOverCutscene.Play(player, data, severance, newEndings, EndingTab.퇴사));
     }
 
     readonly HashSet<Card> replacing = new HashSet<Card>();   // 지금 사라지는 중인 카드 (두 번 처리 방지)
@@ -1540,4 +1606,14 @@ public class CardManager : Singleton<CardManager>
     // 경험치 바를 가득 채움 → 다음에 새 카드가 생길 때 인사담당 등장 (진급 시험 흐름 테스트)
     [Button("경험치 가득 채우기"), EnableIf("@UnityEngine.Application.isPlaying")]
     void TestFillExp() => AddExp(ExpToPromote);
+
+
+    [Button("판 기록 폴더 열기")]
+    void OpenRunLogFolder()
+    {
+        Debug.Log($"[RunLog] {RunLog.Folder}");
+#if UNITY_EDITOR
+        UnityEditor.EditorUtility.RevealInFinder(RunLog.Folder + "/");
+#endif
+    }
 }

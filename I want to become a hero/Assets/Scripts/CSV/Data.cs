@@ -62,6 +62,7 @@ public struct DungeonData
 [Serializable]
 public struct MonsterData
 {
+    public string id;      // ← 추가: 엔딩 target 비교용 (예: grassSlime)
     public string name;
     public int hp;
     public Rank minRank;   // 이 직급부터 등장 (비우면 처음부터)
@@ -101,7 +102,7 @@ public struct BossData
 public struct CountTrapData       // CountTraps.csv: 턴제형 (곰 덫, 가시 함정)
 {
     public string name;
-    public int minDmg, maxDmg;     // 공격력 범위 (둘 다 포함)
+    public int dmg;                // 공격력 (실제 값 = dmg ± 스테이지 레벨)
     public int minCount, maxCount; // 활성 카운트 범위
     public Sprite sprite;          // 활성 그림
     public Sprite offSprite;       // 비활성 그림
@@ -111,7 +112,7 @@ public struct CountTrapData       // CountTraps.csv: 턴제형 (곰 덫, 가시 
 public struct RotateTrapData      // RotateTraps.csv: 회전형 (화살 발사기)
 {
     public string name;
-    public int minDmg, maxDmg;
+    public int dmg;                // 공격력 (실제 값 = dmg ± 스테이지 레벨)
     public string dirs;            // 0도일 때 발사 방향 (예: Left;Right)
     public Sprite sprite;          // 0도일 때 그림
 }
@@ -120,7 +121,7 @@ public struct RotateTrapData      // RotateTraps.csv: 회전형 (화살 발사�
 public struct TimerTrapData       // TimerTraps.csv: 타이머형 (시한 폭탄, 질문 카드)
 {
     public string name;
-    public int minDmg, maxDmg;
+    public int dmg;                // 공격력 (실제 값 = dmg ± 스테이지 레벨)
     public int minCount, maxCount; // 폭발까지 남은 턴
     public bool playerOnly;        // true: 플레이어만 공격하는 질문 카드 (골렘 스킬 전용, 무작위 생성 제외)
 }
@@ -143,7 +144,7 @@ public struct RepairData          // Repairs.csv
 {
     public string name;
     public RepairTarget target;    // Weapon(모루) / Shield(망치)
-    public int minAmount, maxAmount; // 수리량
+    public int maxAmount;   // 수리량 = 1 ~ (maxAmount + 스테이지 레벨 - 1)
     public Sprite sprite;
 }
 
@@ -152,8 +153,7 @@ public struct EnhanceData         // Enhances.csv
 {
     public string name;
     public RepairTarget target;
-    public int minLevel, maxLevel; // 무기 기준 상승폭
-    public float chance;           // 레벨 1일 때 성공 확률
+    public int maxLevel;           // 레벨 = 1 ~ (maxLevel + 스테이지 레벨 - 1), 무기 기준 상승폭
     public Sprite sprite;
 }
 
@@ -386,7 +386,7 @@ public class TutorialSlot
     public int index;
     public TutorialCard kind;
     public string name;   // CSV의 name (Guide는 비움)
-    public int count;     // CountTrap: 활성 카운트 (튜토리얼 동안 꺼지지 않게 넉넉히)
+    public int count;     // CountTrap: 활성 카운트 / Monster: 고정 체력 (0이면 평소처럼 무작위)
 }
 
 // 튜토리얼 한 단계: 인사 담당이 lines를 말하고, target번 칸을 누를 때까지 기다림

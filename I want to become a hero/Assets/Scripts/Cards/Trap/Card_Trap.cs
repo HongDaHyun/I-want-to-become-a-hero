@@ -27,10 +27,10 @@ public abstract class Card_Trap : Card
     bool justSpawned;
 
     // 각 트랩의 Setup에서 자기 데이터를 저장한 뒤 호출한다
-    protected void SetupTrap(int index, bool skipFirstTick, int minDmg, int maxDmg)
+    protected void SetupTrap(int index, bool skipFirstTick, int dmg)
     {
         justSpawned = skipFirstTick;
-        Power = Random.Range(minDmg, maxDmg + 1);
+        Power = RollByStage(dmg);   // 공격력 = CSV 공격력 ± 스테이지 레벨
         Count = 0;
         OnSetup(index);
     }

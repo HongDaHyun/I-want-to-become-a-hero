@@ -23,6 +23,12 @@ public class Card_Shield : Card
         mainValueImg.sprite = data.Def <= 1 ? defCracked : defNormal;
     }
 
+    // 판 위에서 함정 등에 맞아 방어도가 깎였을 때: 1 이하면 금 간 아이콘
+    protected override void OnHitValueChanged(int value)
+    {
+        mainValueImg.sprite = value <= 1 ? defCracked : defNormal;
+    }
+
     // 플레이어가 이 카드와 부딪히면 바로 착용한다 (이미 방패가 있으면 교체)
     public override IEnumerator OnInteract(Card_Player player, CardManager board)
     {

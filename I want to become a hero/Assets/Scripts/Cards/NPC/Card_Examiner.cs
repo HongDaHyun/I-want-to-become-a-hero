@@ -43,7 +43,7 @@ public class Card_Examiner : Card_Npc
         {
             // 승진 판정 (확률은 GameManager). 마지막 직급이면 불합격 처리
             bool pass = board.RollPromotion();
-            Debug.Log($"[정규직 전환 시험] {(pass ? "성공" : "실패")} (확률 {board.PromotionChance:P0})");
+            Debug.Log($"[정규직 전환 시험] {(pass ? "성공" : "실패")} (보이는 확률 {board.PromotionChance:P0}, 실제 {board.ExamChanceDebug:P0})");
 
             yield return board.Say(this, resultLines);                // 1. 수고하셨습니다 → 결과 알려드리겠습니다
             yield return board.PlayExamResult(pass);                  // 2~6. 줌인 → 도장 쾅 → (합격) 연기 펑 + 승진

@@ -598,7 +598,7 @@ MonoBehaviour:
   nameTxt: {fileID: 2489846744868601538}
   mainValueTxt: {fileID: 5358293712960950225}
   subValueTxt: {fileID: 825350708722426296}
-  hpIcon: {fileID: 4126007636788735617}
+  hpIcon: {fileID: 2451276080686088177}
   isCharacter: 0
   durabilityNormal: {fileID: 21300000, guid: 276dd40c9d0ef70448587e815decd9d2, type: 3}
   durabilityCracked: {fileID: 21300000, guid: a48b08fea7d53224ca11e6043ec3bd87, type: 3}
