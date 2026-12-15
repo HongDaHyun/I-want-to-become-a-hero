@@ -464,8 +464,7 @@
 <details>
 <summary><b>Day 18</b> · 사운드 (BGM, 효과음)</summary>
 
-<!-- 소리 나는 영상: GitHub 이슈에 Day18.mp4를 올려 만든 user-attachments 주소를 아래 줄 대신 한 줄로 붙여 넣기 -->
-▶ [소리 포함 영상 보기](I%20want%20to%20become%20a%20hero/Trailer/Day17.mp4) (GitHub에서 열면 바로 재생)
+https://github.com/user-attachments/assets/08595ded-27b5-4355-a1c1-9764f07ff76b
 
 **🔊 사운드**
 - BGM
