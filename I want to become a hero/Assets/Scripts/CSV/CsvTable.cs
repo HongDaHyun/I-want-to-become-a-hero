@@ -64,6 +64,7 @@ public static class CsvTable
         try
         {
             if (t == typeof(Sprite)) return TryFindSprite(s, out value);   // 이름으로 스프라이트 찾기 (에디터 전용)
+            if (t == typeof(AudioClip)) return TryFindClip(s, out value);   // 이름으로 오디오 클립 찾기 (에디터 전용)
             if (t == typeof(string)) { value = s; return true; }
             if (t == typeof(int)) { value = int.Parse(s, CultureInfo.InvariantCulture); return true; }
             if (t == typeof(float)) { value = float.Parse(s, CultureInfo.InvariantCulture); return true; }
@@ -90,12 +91,13 @@ public static class CsvTable
     // 불러오기는 에디터에서만 실행되고 결과는 에셋에 저장되므로 빌드/실행 중에는 이 코드가 필요 없다.
     // 빈 칸이면 null(스프라이트 없음)로 두고, 이름을 못 찾으면 에러 로그를 남긴다.
 
-    // 불러오기 전에 호출: 스프라이트를 찾을 폴더를 정하고 캐시를 비운다.
-    public static void PrepareImport(string spriteFolder)
+    public static void PrepareImport(string spriteFolder, string audioFolder = "Assets/Sounds")
     {
 #if UNITY_EDITOR
         SpriteFolder = string.IsNullOrWhiteSpace(spriteFolder) ? "Assets" : spriteFolder;
         spriteCache = null;
+        AudioFolder = string.IsNullOrWhiteSpace(audioFolder) ? "Assets" : audioFolder;
+        clipCache = null;
 #endif
     }
 
@@ -144,11 +146,59 @@ public static class CsvTable
             }
         }
     }
+    // ───────── AudioClip 자동 연결 (Sprite와 같은 방식) ─────────
+    // CSV의 칸에 오디오 파일 "이름"(확장자 없이)을 적으면, 불러올 때 에디터가 같은 이름의 클립을 찾아 넣는다.
+    static string AudioFolder = "Assets/Sounds";
+    static Dictionary<string, AudioClip> clipCache;
+
+    static bool TryFindClip(string clipName, out object value)
+    {
+        value = null;
+        if (string.IsNullOrEmpty(clipName)) return true;   // 빈 칸 = 소리 없음
+
+        if (clipCache == null) BuildClipCache();
+
+        if (clipCache.TryGetValue(clipName, out AudioClip clip))
+        {
+            value = clip;
+            return true;
+        }
+        return false;
+    }
+
+    static void BuildClipCache()
+    {
+        clipCache = new Dictionary<string, AudioClip>();
+
+        if (!UnityEditor.AssetDatabase.IsValidFolder(AudioFolder))
+        {
+            Debug.LogError($"[CsvTable] 오디오 폴더 '{AudioFolder}'를 찾을 수 없습니다.");
+            return;
+        }
+
+        foreach (string guid in UnityEditor.AssetDatabase.FindAssets("t:AudioClip", new[] { AudioFolder }))
+        {
+            string path = UnityEditor.AssetDatabase.GUIDToAssetPath(guid);
+            AudioClip clip = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+            if (clip == null) continue;
+
+            if (clipCache.ContainsKey(clip.name))
+                Debug.LogWarning($"[CsvTable] 오디오 이름 '{clip.name}'이(가) 중복됩니다. 먼저 찾은 것을 사용합니다. ({path})");
+            else
+                clipCache[clip.name] = clip;
+        }
+    }
 #else
     static bool TryFindSprite(string spriteName, out object value)
     {
         value = null;
         return false;   // 빌드에서는 스프라이트를 이름으로 찾지 않는다 (에디터에서 미리 연결해 둠)
+    }
+    
+    static bool TryFindClip(string clipName, out object value)
+    {
+        value = null;
+        return false;   // 빌드에서는 이름으로 찾지 않는다 (에디터에서 미리 연결해 둠)
     }
 #endif
 

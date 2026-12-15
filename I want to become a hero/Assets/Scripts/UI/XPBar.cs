@@ -80,6 +80,7 @@ public class XPBar : MonoBehaviour
     // 젬이 사원증에 닿을 때마다 경험치 +1 → 숫자와 바가 하나씩 오른다
     public void PlayGems(Vector3 worldFrom, int count, float spread)
     {
+        if (count > 0) AudioManager.Play(Sfx.GemDrop);   // 젬이 흩어져 나올 때 한 번만 (젬마다 아님)
         Vector2 from = (Vector2)fxLayer.InverseTransformPoint(worldFrom) - fxLayer.rect.center;
         for (int i = 0; i < count; i++)
         {
@@ -92,6 +93,7 @@ public class XPBar : MonoBehaviour
 
     void OnGemArrive()
     {
+        AudioManager.PlayGem();   // 먹을수록 한 음씩 올라감 (높은 도에서 멈춤)
         cm.AddExp(1);
         if (tagSeq != null && tagSeq.IsActive()) return;   // 뒤집히는 중이면 통통 생략
         nameTag.DOKill(true);

@@ -190,10 +190,27 @@ public class CardManager : Singleton<CardManager>
         }
         if (bgCamera != null) bgCamera.backgroundColor = cardDB.DungeonOf(GameManager.Instance.rank).BgColor;   // 지금 직급의 던전 색
 
+        PlayDungeonBgm();   // 판이 열리면 던전 곡
         if (runTutorial) StartCoroutine(tutorial.Run(this));
     }
 
     void OnEndingsChanged() => PromotionChanged?.Invoke();
+
+
+    // ─────────── BGM ───────────
+
+    // 지금 던전의 곡 (Dungeons.csv의 bgm). 비어 있으면 곡을 바꾸지 않는다 (앞에 나오던 곡이 이어짐)
+    void PlayDungeonBgm()
+    {
+        AudioClip clip = Dungeon.bgm;
+        if (clip != null) AudioManager.Ensure().PlayBgm(clip);
+    }
+
+    // 보스전 곡 (Bosses.csv의 bgm). 비어 있으면 던전 곡이 그대로 이어진다
+    void PlayBossBgm(BossData boss)
+    {
+        if (boss.bgm != null) AudioManager.Ensure().PlayBgm(boss.bgm);
+    }
 
     protected override void OnDestroy()
     {
@@ -554,6 +571,7 @@ public class CardManager : Singleton<CardManager>
     public Card SpawnBoss(int idx)
     {
         BossData data = DungeonBoss;
+        PlayBossBgm(data);   // 보스가 나오면 보스 곡
         Card_Boss boss = Spawn<Card_Boss>(data.id, idx);
         boss.Setup(idx, data);
         return boss;
@@ -575,6 +593,7 @@ public class CardManager : Singleton<CardManager>
         switch (old)
         {
             case Card_Boss _:
+                PlayDungeonBgm();   // 보스를 쓰러뜨리면 던전 곡으로 복귀
                 return SpawnExaminer(idx, Card_Examiner.Phase.Result);   // 보스를 쓰러뜨리면 인사 담당이 결과를 알려 줌
             case Card_Monster m:
                 return SpawnCoin(idx, m.MaxHp * monsterCoinMul);
@@ -840,6 +859,7 @@ public class CardManager : Singleton<CardManager>
             yield break;   // 이름표·examRunning 정리는 엘리베이터가 끝난 뒤에
         }
 
+        if (pass && !ride) PlayDungeonBgm();
         if (pass && xpBar != null) xpBar.SetRank(next, true);   // 이름표 팝 + 변경
         examRunning = false;
     }
@@ -891,8 +911,8 @@ public class CardManager : Singleton<CardManager>
         player.transform.SetAsLastSibling();
 
         // 엘리베이터 타기 (층마다 MoveFloor가 불림, 도착하면 직급 변경)
-        if (ride != null) yield return ride.Ride(fromFloor, toFloor, () => { player.Promote(next); RevealNewFloor(); }, MoveFloor);
-        else player.Promote(next);   // 엘리베이터가 없으면 바로 변경
+        if (ride != null) yield return ride.Ride(fromFloor, toFloor, () => { player.Promote(next); RevealNewFloor(); PlayDungeonBgm(); }, MoveFloor);
+        else { player.Promote(next); PlayDungeonBgm(); }
 
         // 층 수가 0이라 새 판이 안 뽑혔으면 채운다 (같은 층으로 이동 등)
         for (int i = 0; i < cards.Length; i++)
@@ -1205,6 +1225,7 @@ public class CardManager : Singleton<CardManager>
         foreach (Card_Coin c in upgradeSet)
         {
             PlayPop(1, c.Index, 1.1f);   // 팝 이펙트와 함께
+            AudioManager.Play(Sfx.Transform);
             c.UpgradeToRed();
         }
         yield return new WaitForSeconds(0.35f);
@@ -1240,6 +1261,12 @@ public class CardManager : Singleton<CardManager>
             return false;
         }
 
+        // 비활성 턴제 트랩(카운트 0): 화면 숫자가 0이므로 1이라도 피해를 받으면 부서진다
+        if (target is Card_Trap_Count idleTrap && !idleTrap.Active && idleTrap.CanBeHit && dmg > 0)
+        {
+            target.PlayHit();   // 피격 연출만 (숫자 팝업은 없음)
+            return true;        // 호출한 쪽이 RemoveCards로 정리
+        }
         if (!target.CanBeHit || target.HitValue <= 0) return false;   // 피격 불가 / 이미 부서지는 중
 
         int before = target.HitValue;                // 맞기 전 숫자
@@ -1354,6 +1381,7 @@ public class CardManager : Singleton<CardManager>
     // fromIdx 카드에서 dir 방향(보드 기준, y는 아래가 +)으로 화살 발사. 옆 칸에 도착하면 onHit
     public Tween ShootArrow(int fromIdx, Vector2Int dir, System.Action onHit)
     {
+        AudioManager.Play(Sfx.Arrow);
         Vector2 d = new Vector2(dir.x, -dir.y);                        // 보드 y(아래 +) → UI y(위 +)
         Vector2 muzzle = Vector2.Scale(d, cardSize) * muzzleRatio;     // 발사구 위치 (카드 중심 기준)
         PlayPop(1, fromIdx, 0.3f, cards[fromIdx].PortraitOffset + muzzle);
@@ -1402,6 +1430,7 @@ public class CardManager : Singleton<CardManager>
     void OnPlayerDead()
     {
         inputLocked = true;
+        PlayDungeonBgm();   // 보스에게 졌어도 게임 오버부터는 던전 곡 (JobBoard로 가도 보스 곡이 안 이어짐)
 
         // 순직 엔딩 판정 → 이번 판에 모은 엔딩 전부(판 도중 + 방금)를 영수증으로
         var newEndings = new List<EndingData>();
@@ -1461,7 +1490,11 @@ public class CardManager : Singleton<CardManager>
         old.transform.SetAsLastSibling();
         seq.Append(old.transform.DOScale(1.15f, 0.06f).SetEase(Ease.OutQuad));   // 순간 부풀었다가
         seq.Append(old.Vanish(vanishDuration));                                   // 펑 하고 사라지고
-        seq.InsertCallback(0.06f, () => PlayPop(1, idx, 1.3f));                   // 동시에 더 큰 팝 이펙트
+        seq.InsertCallback(0.06f, () =>
+        {
+            PlayPop(1, idx, 1.3f);          // 동시에 더 큰 팝 이펙트
+            AudioManager.Play(Sfx.Pop);
+        });
         seq.InsertCallback(spawnDelay, () =>
         {
             cards[idx] = spawn != null ? spawn(idx) : SpawnAfter(old, idx);                    // 몬스터 → 코인, 상자 → 확률로 코인, 그 외 → 무작위
@@ -1520,7 +1553,11 @@ public class CardManager : Singleton<CardManager>
 
         // 2) 거의 다 사라질 즈음부터 플레이어와 뒤 카드들이 밀려온다
         float moveStart = vanishDuration * 0.7f;
-        seq.InsertCallback(moveStart, () => player.transform.SetAsLastSibling());   // 이동 중엔 플레이어가 위에
+        seq.InsertCallback(moveStart, () =>
+        {
+            player.transform.SetAsLastSibling();   // 이동 중엔 플레이어가 위에
+            AudioManager.Play(Sfx.CardMove);
+        });
 
         for (int k = 0; k < line.Count - 1; k++)
         {
@@ -1534,7 +1571,11 @@ public class CardManager : Singleton<CardManager>
         cards[emptyIdx] = null;
 
         float popTime = moveStart + moveDuration * 0.5f;
-        seq.InsertCallback(popTime, () => PlayPop(1, emptyIdx));   // 팝 이펙트 먼저 재생
+        seq.InsertCallback(popTime, () =>
+        {
+            PlayPop(1, emptyIdx);            // 팝 이펙트 먼저 재생
+            AudioManager.Play(Sfx.Pop);
+        });
         seq.InsertCallback(popTime + spawnDelay, () =>
         {
             cards[emptyIdx] = SpawnRandom(emptyIdx);   // 딜레이 후 카드 생성 + 배열 등록

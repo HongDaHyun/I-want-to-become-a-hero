@@ -42,9 +42,10 @@ public class Card_Trap_Timer : Card_Trap
     protected override IEnumerator OnTick(CardManager board)
     {
         SetCount(Count - 1);
-        if (Count > 0) ChangePortrait(FuseSprite(Count));   // 도화선이 한 칸 짧아짐
         if (Count > 0)
         {
+            ChangePortrait(FuseSprite(Count));   // 도화선이 한 칸 짧아짐
+            AudioManager.Play(Sfx.TimerTick);
             transform.DOKill(true);
             yield return transform.DOPunchScale(Vector3.one * 0.08f, 0.25f, 6, 0.5f).SetLink(gameObject).WaitForCompletion();
             yield break;
@@ -58,6 +59,7 @@ public class Card_Trap_Timer : Card_Trap
         transform.DOKill(true);
         yield return transform.DOShakeRotation(0.4f, new Vector3(0f, 0f, 15f), 25, 90f, false)
                               .SetLink(gameObject).WaitForCompletion();
+        AudioManager.Play(Sfx.Explosion);
 
         targets.Clear();
         targets.AddRange(board.Cards);   // 피해를 주는 도중 배열이 바뀌어도 안전하게 복사

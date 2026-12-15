@@ -154,8 +154,8 @@ public class HandUI : MonoBehaviour
 
         switch (e)
         {
-            case EquipmentEvent.Equip: Refresh(); Show(); break;
-            case EquipmentEvent.Swap: PlaySwap(); break;
+            case EquipmentEvent.Equip: Refresh(); Show(); AudioManager.Play(Sfx.Equip); break;
+            case EquipmentEvent.Swap: PlaySwap(); AudioManager.Play(Sfx.Equip); break;
             case EquipmentEvent.Use: Refresh(); if (IsWeapon) PlaySwing(); else PlayBlock(); break;
             case EquipmentEvent.Break: PlayBreak(); break;
             case EquipmentEvent.Repair:
@@ -333,6 +333,7 @@ public class HandUI : MonoBehaviour
     // 부서짐: 무기가 부풀었다가 사라지고, 손이 화면 밖으로 내려간다
     void PlayBreak()
     {
+        AudioManager.Play(Sfx.EquipBreak);
         Begin();
         visible = false;
         SetWarning(false);

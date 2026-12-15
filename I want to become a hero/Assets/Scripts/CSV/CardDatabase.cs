@@ -15,6 +15,9 @@ public class CardDatabase : ScriptableObject
     [Title("스프라이트를 찾을 폴더 (CSV의 sprite 열에 적은 이름으로 검색)")]
     [SerializeField] string spriteFolder = "Assets/Sprites";   // 예: Assets/Sprites/Cards  (좁을수록 빠르고 이름 충돌이 적음)
 
+    [Title("오디오를 찾을 폴더 (CSV의 bgm 열에 적은 이름으로 검색)")]
+    [SerializeField] string audioFolder = "Assets/Sounds";
+
     [Title("게임씬 DB")]
     public CsvSet<PlayerData> players = new CsvSet<PlayerData>();
     public CsvSet<MonsterData> monsters = new CsvSet<MonsterData>();
@@ -71,7 +74,7 @@ public class CardDatabase : ScriptableObject
     [Button("CSV 모두 불러오기")]
     public void ImportAll()
     {
-        CsvTable.PrepareImport(spriteFolder);   // 스프라이트 검색 폴더 지정 + 캐시 초기화
+        CsvTable.PrepareImport(spriteFolder, audioFolder);   // 스프라이트·오디오 검색 폴더 지정 + 캐시 초기화
 
         int count = 0;
         const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;

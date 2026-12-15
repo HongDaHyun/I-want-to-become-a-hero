@@ -1,2 +1,29 @@
-- 방패 내구도 1일때 체력 1 아이콘으로 바꾸기
-- 방패 분산해서 데미지 받기
+- 효과음
+[우선 순위 높음]
+1. pop: 펑 효과 (카드가 바뀌거나 사라질 때)				[완]
+2. equip: 무기,방패 등 장비카드 얻을 때					[완]
+3. equip-break: 장비카드 부서질때							[완]
+4. chest-open: 상자를 열때 (두구두구)
+5. promotion: 승진 시험 합격이나 직급이 오를 때
+6. gameover: 게임오버나 해고 컷신
+7. enhance-success, enhance-fail: 강화 성공 or 파괴
+8. repair: 수리
+9. coin-drop: 코인 떨어질 때								[완]
+10. gem-drop: 젬 떨어질 때								
+11. chest-shake: 상자 흔들릴 때
+[후순위]
+elevator: 엘리베이터로 층을 이동 시
+boss-appear: 보스 등장 시
+perk-buy: 퍽 구매 시
+coin-spend: 코인이 가방에서 나갈 때
+ending-unlock: 새 엔딩을 얻을 때
+page-turn: 장면 전환 페이지 넘김 (종이 넘어가는 효과음)
+dialog-blip: 말풍선 글자 나올 때 나는 짧은 소리
+immune: 포션 면역 퍽 발동 시
+red-coin-upgrade: 노랑코인 -> 빨간코인
+
+- BGM
+1. 지하2층 지하창고 브금
+2. 면접 골렘 보스 전투 브금
+3. 파쇄기 전투 브금
+4. 인게임 외 브금(퍽, 구인 게시판, 튜토리얼)

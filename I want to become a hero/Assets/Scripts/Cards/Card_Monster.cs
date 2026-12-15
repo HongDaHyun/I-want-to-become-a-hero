@@ -120,7 +120,7 @@ public class Card_Monster : Card
             board.PlayHitFx(this, def);
             player.PlayHit(true);                // 플레이어는 하늘색으로 흔들림 (피해 없음)
         });
-        atk.Insert(0.15f, PlayHit());
+        atk.Insert(0.15f, PlayHit(false, true));   // 몬스터는 소리 없이 연출만 (방패 소리만 나도록)
         yield return atk.WaitForCompletion();
 
         defeated = false;   // 몬스터는 남음 → 이 칸으로 이동하지 않음

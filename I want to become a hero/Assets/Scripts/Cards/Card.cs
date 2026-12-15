@@ -300,8 +300,10 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
     }
 
     // 피격: 모든 카드는 빨갛게 번쩍 + 흔들림. 캐릭터 카드(isCharacter)는 그림이 찌그러졌다 밀리는 동작까지
-    public Tween PlayHit(bool blocked = false)   // blocked: 방패가 다 막음 → 하늘색으로 번쩍, 아픈 표정 없음
+    public Tween PlayHit(bool blocked = false, bool silent = false)   // blocked: 방패가 다 막음 → 하늘색으로 번쩍, 아픈 표정 없음
     {
+        if (!silent) AudioManager.Play(blocked ? Sfx.ShieldBlock : Sfx.Hit);
+
         hitSeq?.Kill();   // 이전 피격 연출이 아직 돌고 있으면 멈추고 처음부터 (흔들림이 겹쳐 각도가 남는 것 방지)
         ResetHitVisual();
 

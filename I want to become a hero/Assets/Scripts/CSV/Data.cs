@@ -37,6 +37,7 @@ public struct DungeonData
     public string color;     // 바탕색 (16진수, 예: 3E3546)
     public int floor;        // 층 번호 (양수 = 지상 1F, 2F… / 음수 = 지하 B1, B2… / 0은 없음)
     public string boss;      // 이 던전의 진급 시험 보스 (PoolManager의 풀 이름, 예: Boss_Golem)
+    public AudioClip bgm;    // 이 던전의 BGM (Sounds 폴더의 파일 이름, 비우면 곡을 바꾸지 않음)
 
     public Color BgColor => ColorUtility.TryParseHtmlString("#" + color, out Color c) ? c : Color.black;
     public string FloorName => FloorLabel(floor);
@@ -85,6 +86,7 @@ public struct BossData
     public string appearLines;   // 등장 대사 ( | = 다음 말풍선, / = 줄 바꿈 )
     public string skillLines;    // 스킬 대사 후보 ( | 로 구분, 쓸 때 하나 무작위 )
     public string examinerLines; // 보스전 전 인사담당 안내 대사 ( | = 다음 말풍선, / = 줄 바꿈 )
+    public AudioClip bgm;        // 보스전 BGM (Sounds 폴더의 파일 이름, 비우면 던전 곡이 그대로 이어짐)
     public Sprite sprite;
     public Sprite hurtSprite;
 
@@ -103,7 +105,6 @@ public struct CountTrapData       // CountTraps.csv: 턴제형 (곰 덫, 가시 
 {
     public string name;
     public int dmg;                // 공격력 (실제 값 = dmg ± 스테이지 레벨)
-    public int minCount, maxCount; // 활성 카운트 범위
     public Sprite sprite;          // 활성 그림
     public Sprite offSprite;       // 비활성 그림
 }
@@ -397,4 +398,16 @@ public class TutorialStep
     [TextArea] public string lines;    // | = 다음 말풍선, / = 줄 바꿈
 
     public string[] Lines => string.IsNullOrEmpty(lines) ? new string[0] : lines.Replace('/', '\n').Split('|');
+}
+
+// ───────── 사운드 ─────────
+
+// 효과음 종류 (Assets/Sounds/SFX의 파일 이름과 연결: card-move-1 → CardMove)
+public enum Sfx
+{
+    Arrow, CardMove, Click, Coin, Corruption, Explosion,
+    GemCollect, Heal, Hit, Potion, ShieldBlock, TimerTick,
+    Pop, Transform,
+    Equip, EquipBreak,
+    CoinDrop, GemDrop, ChestShake
 }

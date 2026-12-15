@@ -312,6 +312,7 @@ public class Card_Player : Card
         {
             int healed = Heal(RegenAmount);
             board.PlayHealFx(this, healed);
+            if (healed > 0) AudioManager.Play(Sfx.Heal);   // 재생 효과 틱
             RegenTurns--;
             RefreshStatus();
             if (healed > 0) yield return PlayHeal().WaitForCompletion();   // 하트 통통
@@ -322,9 +323,10 @@ public class Card_Player : Card
             SetLastHit(DeathCause.Poison);   // 서서히 퍼진 독: 누구인지는 비움
             TakeDmg(PoisonAmount);                 // 독은 방패로 막을 수 없다
             board.PlayPoisonFx(this, PoisonAmount);
+            AudioManager.Play(Sfx.Corruption);   // 디버프 중 피해를 받을 때마다
             PoisonTurns--;
             RefreshStatus();
-            yield return PlayHit().WaitForCompletion();
+            yield return PlayHit(false, true).WaitForCompletion();
         }
     }
 

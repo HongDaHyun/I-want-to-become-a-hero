@@ -72,6 +72,7 @@ public class CoinBagUI : MonoBehaviour
 
         Vector2 from = (Vector2)fxLayer.InverseTransformPoint(worldFrom) - fxLayer.rect.center;
         Open();
+        DOVirtual.DelayedCall(0.1f, () => AudioManager.Play(Sfx.CoinDrop)).SetLink(gameObject);
 
         for (int i = 0; i < count; i++)
         {
@@ -117,6 +118,7 @@ public class CoinBagUI : MonoBehaviour
     void OnPieceArrive(int value)
     {
         gm.AddCoin(value);
+        AudioManager.Play(Sfx.Coin);
 
         RectTransform bag = bagImg.rectTransform;
         bag.DOKill(true);

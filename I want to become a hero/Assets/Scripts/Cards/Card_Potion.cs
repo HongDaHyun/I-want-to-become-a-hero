@@ -69,6 +69,8 @@ public class Card_Potion : Card
 
     public override IEnumerator OnInteract(Card_Player player, CardManager board)
     {
+        AudioManager.Play(Sfx.Potion);
+
         if (PerkManager.PotionImmune(Current.name))   // 퍽: 이 포션 무시
         {
             board.PlayImmuneFx(player);
