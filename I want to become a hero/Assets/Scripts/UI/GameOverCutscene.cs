@@ -102,6 +102,8 @@ public class GameOverCutscene : MonoBehaviour
         cardCanvas.sortingOrder = cardSortOrder;
 
         // ── 1. 화면 어둡게 + 카드 줌인 ──
+        AudioManager.Play(Sfx.UiDim);
+        AudioManager.Play(Sfx.GameOverSound);
         cardRt.DOKill();
         Sequence zoomIn = DOTween.Sequence().SetLink(gameObject);
         zoomIn.Join(dim.DOFade(dimAlpha, zoomDuration));
@@ -116,6 +118,7 @@ public class GameOverCutscene : MonoBehaviour
         yield return promotion.Stamp(cardRt, endTab.ToString(), ink);
 
         // ── 3. 카드와 도장이 함께 서서히 흑백 ──
+        AudioManager.Play(Sfx.UiFade);
         grayInstance = new Material(grayMaterial);
         grayInstance.SetFloat("_GrayAmount", 0f);
         card.GetComponentsInChildren(true, cardImages);
@@ -151,6 +154,7 @@ public class GameOverCutscene : MonoBehaviour
         }
 
         // 캐릭터만 원래 색으로 + 박스 든 모습
+        AudioManager.Play(Sfx.GameOverStep);   // 카드가 상자 든 인턴으로 바뀌는 순간
         card.Portrait.material = null;   // 캐릭터는 원래 색으로
 
         // 박스 그림을 캐릭터 그림 위에 같은 크기로 겹침 (직급마다 모습이 달라도 박스 하나로)
@@ -173,11 +177,19 @@ public class GameOverCutscene : MonoBehaviour
         float endX = ((RectTransform)portraitRt.parent).InverseTransformPoint(screenRight).x + portraitRt.rect.width;
         float baseY = portraitRt.anchoredPosition.y;
 
+        bool walking = false;   // 출발 전 제자리 들썩임에서는 발소리 없음
+        int halfSteps = 0;
         Tween bob = portraitRt.DOAnchorPosY(baseY + bobHeight, stepTime * 0.5f)
-            .SetEase(Ease.OutQuad).SetLoops(-1, LoopType.Yoyo).SetLink(gameObject);
+            .SetEase(Ease.OutQuad).SetLoops(-1, LoopType.Yoyo).SetLink(gameObject)
+            .OnStepComplete(() =>
+            {
+                halfSteps++;
+                if (walking && halfSteps % 2 == 0) AudioManager.Play(Sfx.GameOverStep);   // 내려와 땅에 닿는 순간
+            });
         Tween waddle = portraitRt.DOLocalRotate(new Vector3(0f, 0f, -waddleAngle), stepTime)
             .SetEase(Ease.InOutSine).SetLoops(-1, LoopType.Yoyo).SetLink(gameObject);
         yield return new WaitForSeconds(0.25f);   // 박스 든 모습을 잠깐 보여 주고 출발
+        walking = true;
         yield return portraitRt.DOAnchorPosX(endX, walkDuration).SetEase(Ease.InSine).SetLink(gameObject).WaitForCompletion();
         bob.Kill();
         waddle.Kill();
@@ -192,6 +204,7 @@ public class GameOverCutscene : MonoBehaviour
         panelGroup.gameObject.SetActive(true);
         panel.localScale = Vector3.one * 0.95f;
 
+        AudioManager.Play(Sfx.UiPanel);
         Sequence show = DOTween.Sequence().SetLink(gameObject);
         show.Join(cardGroup.DOFade(0f, panelFade));
         show.Join(panelGroup.DOFade(1f, panelFade));

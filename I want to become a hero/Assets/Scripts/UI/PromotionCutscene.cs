@@ -84,6 +84,7 @@ public class PromotionCutscene : MonoBehaviour
         cardCanvas.sortingOrder = cardSortOrder;
 
         // ── 화면 어둡게 + 카드 줌인 ──
+        AudioManager.Play(Sfx.UiPanel);
         cardRt.DOKill();
         Sequence zoomIn = DOTween.Sequence().SetLink(gameObject);
         zoomIn.Join(dim.DOFade(dimAlpha, zoomDuration));
@@ -118,6 +119,7 @@ public class PromotionCutscene : MonoBehaviour
         }
 
         // ── 원래 자리로 + 화면 밝게 ──
+        AudioManager.Play(Sfx.UiFade);
         Sequence zoomOut = DOTween.Sequence().SetLink(gameObject);
         zoomOut.Join(dim.DOFade(0f, zoomDuration));
         zoomOut.Join(cardRt.DOMove(homePos, zoomDuration).SetEase(Ease.InOutCubic));
@@ -163,6 +165,7 @@ public class PromotionCutscene : MonoBehaviour
         markGroup.alpha = 1f;
         markRt.SetParent(cardRt, true);   // 자국을 카드의 자식으로 → 카드와 같이 눌리고 흔들림 (보이는 위치·크기는 그대로)
         markRt.SetAsLastSibling();        // 카드 그림과 숫자보다 위에
+        AudioManager.Play(Sfx.StampHit);   // 도장이 찍히는 순간
         markRt.localScale = Vector3.one * (front.lossyScale.x / cardRt.lossyScale.x);   // 카드 확대 배율을 상쇄해서 원래 크기 유지
         if (shakeCamera != null)
             shakeCamera.transform.DOShakePosition(shakeDuration, shakeStrength, 25, 90f, false, true).SetLink(gameObject);

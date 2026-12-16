@@ -163,6 +163,7 @@ public class XPBar : MonoBehaviour
     // 사원증 가운데에서 이펙트 (젬과 같은 fxLayer 위에)
     void PlayPromotePop()
     {
+        AudioManager.Play(Sfx.Transform);   // 사원증이 뿅 하고 바뀔 때 (pop-1, 2)
         Effect fx = PoolManager.Instance.GetFromPool<Effect>(promotePop);
         fx.transform.SetParent(fxLayer, false);
 

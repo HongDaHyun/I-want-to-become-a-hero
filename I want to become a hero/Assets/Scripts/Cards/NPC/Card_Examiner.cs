@@ -45,8 +45,9 @@ public class Card_Examiner : Card_Npc
             bool pass = board.RollPromotion();
             Debug.Log($"[정규직 전환 시험] {(pass ? "성공" : "실패")} (보이는 확률 {board.PromotionChance:P0}, 실제 {board.ExamChanceDebug:P0})");
 
-            yield return board.Say(this, resultLines);                // 1. 수고하셨습니다 → 결과 알려드리겠습니다
+            yield return board.Say(this, resultLines, false, board.Tension);   // 1. 긴장감 소리와 함께: 수고하셨습니다 → 결과 알려드리겠습니다
             yield return board.PlayExamResult(pass);                  // 2~6. 줌인 → 도장 쾅 → (합격) 연기 펑 + 승진
+            if (pass) AudioManager.Play(Sfx.PromotionSound);   // 축하 대사와 함께
             yield return board.Say(this, pass ? passLines : failLines);   // 7. 축하 / 불합격 대사
 
             // 7-1. 불합격: 기회를 다 썼으면 해고(게임 오버), 남았으면 남은 횟수 안내

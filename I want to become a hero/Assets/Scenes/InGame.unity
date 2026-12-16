@@ -15189,6 +15189,69 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1193911865}
   m_CullTransparentMesh: 1
+--- !u!1 &1204109572
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1204109573}
+  - component: {fileID: 1204109574}
+  m_Layer: 0
+  m_Name: TensionAudio
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1204109573
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1204109572}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1204109574
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1204109572}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8d20c9658cb844c4c8801e09f8b4d81c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TensionAudio
+  droneLoop: {fileID: 8300000, guid: 3d58465122fa1dd4d9139498099be42b, type: 3}
+  heartbeatLoops:
+  - {fileID: 8300000, guid: 3b686d298b95c0c4e98396a296843514, type: 3}
+  - {fileID: 8300000, guid: 44e97b11a5407fb4e953688ea212d066, type: 3}
+  - {fileID: 8300000, guid: 5b3d11a747ab32b45b6e3c1652f7f20d, type: 3}
+  - {fileID: 8300000, guid: 66473b826bca0ae46bb870b5ea15587a, type: 3}
+  - {fileID: 8300000, guid: dfc589adce98bd24ca5df6d0996102cd, type: 3}
+  - {fileID: 8300000, guid: c280e966137f29049b0034085e87b0c5, type: 3}
+  rise: {fileID: 8300000, guid: c0790de3bc5e0b34dbc38fa4b1ab8c58, type: 3}
+  levels:
+  - 0.18
+  - 0.28
+  - 0.4
+  - 0.52
+  - 0.66
+  - 0.8
+  fadeTime: 0.3
+  heartbeatVolume: 0.8
+  riseVolume: 0.9
 --- !u!1 &1212192217
 GameObject:
   m_ObjectHideFlags: 0
@@ -16031,6 +16094,7 @@ MonoBehaviour:
   arrowSize: 0.3
   muzzleRatio: 0.25
   speechBubble: {fileID: 1624011221}
+  tension: {fileID: 1204109574}
   choiceBubble: {fileID: 1848787933}
   promotionCutscene: {fileID: 1721147402}
   gameOverCutscene: {fileID: 1721147404}
@@ -24084,6 +24148,7 @@ SceneRoots:
   - {fileID: 1291622106}
   - {fileID: 2072104486}
   - {fileID: 435146607}
+  - {fileID: 1204109573}
   - {fileID: 1212192221}
   - {fileID: 139099522}
   - {fileID: 1373491498}

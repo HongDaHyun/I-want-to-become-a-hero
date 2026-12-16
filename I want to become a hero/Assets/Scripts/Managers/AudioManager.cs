@@ -40,6 +40,9 @@ public class AudioManager : PersistentSingleton<AudioManager>
     int gemStep;
     float lastGem;
     readonly List<RaycastResult> uiHits = new List<RaycastResult>();
+    // 버튼마다 다른 클릭음을 쓰고 싶을 때 등록 (등록 안 한 버튼은 Sfx.Click)
+    readonly Dictionary<UnityEngine.UI.Button, Sfx> buttonSfx = new Dictionary<UnityEngine.UI.Button, Sfx>();
+    public static void SetButtonSfx(UnityEngine.UI.Button b, Sfx id) => Ensure().buttonSfx[b] = id;
 
     // 없으면 만들어서 돌려준다
     public static AudioManager Ensure()
@@ -138,6 +141,31 @@ public class AudioManager : PersistentSingleton<AudioManager>
     // 경험치 젬 소리: 먹을 때마다 한 음씩 올라가고, 높은 도에서 멈춘다
     public static void PlayGem() => Ensure().PlayGemStep();
 
+    // 그 종류의 소리를 서서히 줄여서 끔 (엘리베이터 이동음처럼 길게 나는 소리용)
+    public static void Stop(Sfx id, float fade = 0.15f)
+    {
+        if (HasInstance) Instance.StopVoices(id, fade);
+    }
+
+    void StopVoices(Sfx id, float fade)
+    {
+        for (int i = 0; i < voices.Length; i++)
+            if (voices[i].isPlaying && voiceSfx[i] == id) StartCoroutine(FadeOutVoice(voices[i], fade));
+    }
+
+    IEnumerator FadeOutVoice(AudioSource src, float fade)
+    {
+        AudioClip clip = src.clip;
+        float from = src.volume;
+        for (float t = 0f; t < fade; t += Time.unscaledDeltaTime)
+        {
+            if (!src.isPlaying || src.clip != clip) yield break;   // 그 사이 다른 소리가 이 채널을 쓰면 건드리지 않음
+            src.volume = Mathf.Lerp(from, 0f, t / fade);
+            yield return null;
+        }
+        if (src.clip == clip) src.Stop();
+    }
+
     void PlayGemStep()
     {
         float now = Time.unscaledTime;
@@ -218,6 +246,7 @@ public class AudioManager : PersistentSingleton<AudioManager>
         if (uiHits.Count == 0) return;
 
         UnityEngine.UI.Button b = uiHits[0].gameObject.GetComponentInParent<UnityEngine.UI.Button>();
-        if (b != null && b.IsInteractable()) Play(Sfx.Click);
+        if (b != null && b.IsInteractable())
+            Play(buttonSfx.TryGetValue(b, out Sfx custom) ? custom : Sfx.Click);
     }
 }

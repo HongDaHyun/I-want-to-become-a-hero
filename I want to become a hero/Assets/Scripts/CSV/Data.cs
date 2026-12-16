@@ -407,7 +407,9 @@ public enum Sfx
 {
     Arrow, CardMove, Click, Coin, Corruption, Explosion,
     GemCollect, Heal, Hit, Potion, ShieldBlock, TimerTick,
-    Pop, Transform,
-    Equip, EquipBreak,
-    CoinDrop, GemDrop, ChestShake
+    Pop, Transform, Equip, EquipBreak,
+    CoinDrop, GemDrop, ChestShake, StampHit, Tukttak,
+    EnhanceSuccess, BubbleClick,
+    UiDim, UiFade, UiPanel, GameOverStep, GameOverSound, PromotionSound,
+    Typing, TypingEnd, ElevatorMove, ElevatorMoveImpact, ElevatorArriveImpact, ElevatorArriveDing
 }

@@ -36,6 +36,8 @@ public class CardManager : Singleton<CardManager>
 
     [Title("NPC / 보스")]
     [SerializeField] SpeechBubble speechBubble;
+    [SerializeField] TensionAudio tension;   // 인사담당 시험 결과 대화의 긴장감 소리 (비워 두면 소리 없이 진행)
+    public TensionAudio Tension => tension;
     [SerializeField] ChoiceBubble choiceBubble;
     [SerializeField] PromotionCutscene promotionCutscene;
     [SerializeField] GameOverCutscene gameOverCutscene;
@@ -665,13 +667,18 @@ public class CardManager : Singleton<CardManager>
 
     public void PlayRepairFx(Card target, int amount)
     {
-        if (amount > 0) ShowPopup($"+{amount}", GameColors.I.skyBlue, target.Index);
+        if (amount > 0)
+        {
+            ShowPopup($"+{amount}", GameColors.I.skyBlue, target.Index);
+            AudioManager.Play(Sfx.Tukttak);   // 수리 (무기·방패 공통)
+        }
     }
 
     // 강화 결과: 강화 카드 위치에 성공! / 실패! 팝업
     public void PlayEnhanceFx(Card target, bool success)
     {
         ShowPopup(success ? "강화!" : "파괴!", success ? GameColors.I.gold : GameColors.I.red, target.Index);
+        if (success) AudioManager.Play(Sfx.EnhanceSuccess);   // 강화 실패는 장비가 파괴되며 equip-break가 따로 남 (HandUI)
     }
 
     public void PlayCoinFx(Card target, int amount)
@@ -727,10 +734,10 @@ public class CardManager : Singleton<CardManager>
     }
 
     // 카드 위 말풍선으로 대사 (말풍선이 없으면 건너뜀)
-    public IEnumerator Say(Card speaker, IList<string> lines, bool keepOpen = false)
+    public IEnumerator Say(Card speaker, IList<string> lines, bool keepOpen = false, ISayEvents events = null)
     {
         if (speechBubble == null || lines == null || lines.Count == 0) yield break;
-        yield return speechBubble.Say((RectTransform)speaker.transform, lines, keepOpen);
+        yield return speechBubble.Say((RectTransform)speaker.transform, lines, keepOpen, events);
     }
 
     public IEnumerator CloseSay()
@@ -859,7 +866,7 @@ public class CardManager : Singleton<CardManager>
             yield break;   // 이름표·examRunning 정리는 엘리베이터가 끝난 뒤에
         }
 
-        if (pass && !ride) PlayDungeonBgm();
+        if (!pass && !firedPending) PlayDungeonBgm();   // 불합격이지만 재시험이 남았으면 던전 곡으로 복귀
         if (pass && xpBar != null) xpBar.SetRank(next, true);   // 이름표 팝 + 변경
         examRunning = false;
     }

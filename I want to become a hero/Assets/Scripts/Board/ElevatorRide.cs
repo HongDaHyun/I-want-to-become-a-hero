@@ -63,6 +63,7 @@ public class ElevatorRide : MonoBehaviour
     void OnDisable()
     {
         if (!riding) return;
+        AudioManager.Stop(Sfx.ElevatorMove, 0.1f);
         blink?.Kill();
         doorL.DOKill();
         doorR.DOKill();
@@ -96,11 +97,13 @@ public class ElevatorRide : MonoBehaviour
         CacheLook();
         plate.color = GameColors.I.outline;
         nameText.color = GameColors.I.red;
+        AudioManager.Play(Sfx.ElevatorMove);   // 이동 시작 (도착하면 서서히 꺼짐)
 
         for (int i = 0; i < floors.Count; i++)
         {
             nameText.text = (GoingUp ? upArrow : downArrow) + floors[i];
             onFloor?.Invoke(i);   // 판 한 층 올리기 (CardManager)
+            AudioManager.Play(Sfx.ElevatorMoveImpact);   // 층 하나 지날 때마다
             Rattle(1f);
             Blink();
             yield return new WaitForSeconds(floorInterval);
@@ -108,6 +111,9 @@ public class ElevatorRide : MonoBehaviour
 
         // ── 도착 ──
         nameText.text = DungeonData.FloorLabel(toFloor);   // 도착: 화살표 빼고 층 이름만
+        AudioManager.Stop(Sfx.ElevatorMove, 0.15f);   // 이동음은 도착하며 서서히 꺼짐
+        AudioManager.Play(Sfx.ElevatorArriveImpact);
+        AudioManager.Play(Sfx.ElevatorArriveDing);
         blink?.Kill();
         SetTint(0f);
         yield return new WaitForSeconds(0.3f);

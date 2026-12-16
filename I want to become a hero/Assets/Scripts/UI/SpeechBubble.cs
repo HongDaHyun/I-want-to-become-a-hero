@@ -29,13 +29,14 @@ public class SpeechBubble : MonoBehaviour
     void Awake()
     {
         blocker.onClick.AddListener(() => tapped = true);
+        AudioManager.SetButtonSfx(blocker, Sfx.BubbleClick);   // 말풍선 탭은 click 대신 이 소리
         basePivotX = bubble.pivot.x;
         tailBasePos = tail.anchoredPosition;
 
         gameObject.SetActive(false);
     }
 
-    public IEnumerator Say(RectTransform speaker, IList<string> lines, bool keepOpen = false)
+    public IEnumerator Say(RectTransform speaker, IList<string> lines, bool keepOpen = false, ISayEvents events = null)
     {
         if (lines == null || lines.Count == 0) yield break;
 
@@ -44,9 +45,11 @@ public class SpeechBubble : MonoBehaviour
         transform.SetAsLastSibling();
 
         bubble.DOKill();
+        events?.OnSayStart(lines.Count);
         for (int i = 0; i < lines.Count; i++)
         {
             string line = lines[i];
+            if (i > 0) events?.OnAdvance(i + 1, lines.Count);   // 탭해서 다음 대사로 넘어온 순간
             text.text = line;
             text.maxVisibleCharacters = 0;
 
@@ -66,14 +69,19 @@ public class SpeechBubble : MonoBehaviour
             // 한 글자씩
             tapped = false;
             float shown = 0f;
+            int prevShown = 0;
             while (text.maxVisibleCharacters < total)
             {
                 if (tapped) break;   // 탭하면 바로 전부 보여 줌
                 shown += Time.deltaTime * charsPerSecond;
-                text.maxVisibleCharacters = Mathf.Min(total, (int)shown);
+                int now = Mathf.Min(total, (int)shown);
+                text.maxVisibleCharacters = now;
+                if (HasNewVisibleChar(prevShown, now)) AudioManager.Play(Sfx.Typing);   // 글자가 나올 때마다
+                prevShown = now;
                 yield return null;
             }
             text.maxVisibleCharacters = total;
+            if (!tapped) AudioManager.Play(Sfx.TypingEnd);   // 끝까지 글자로 나왔을 때 (탭으로 넘긴 경우는 제외)
 
             // 마지막 대사를 띄워 둔 채로 끝냄 (선택지 등). 닫을 때는 Close()
             if (keepOpen && i == lines.Count - 1)
@@ -85,9 +93,20 @@ public class SpeechBubble : MonoBehaviour
             // 다음 대사로 넘어가려면 탭
             tapped = false;
             yield return new WaitUntil(() => tapped);
+            if (i == lines.Count - 1 && events != null)
+                yield return events.OnSayEnd();   // 말풍선과 탭 막이는 그대로 둔 채 실행 (그동안 클릭 무시)
         }
 
         yield return Close();
+    }
+
+    // from ~ to 사이에 새로 보이는 글자가 있는지 (공백·줄바꿈은 소리 내지 않음)
+    bool HasNewVisibleChar(int from, int to)
+    {
+        TMP_TextInfo info = text.textInfo;
+        for (int i = from; i < to && i < info.characterCount; i++)
+            if (!char.IsWhiteSpace(info.characterInfo[i].character)) return true;
+        return false;
     }
 
     // 말풍선 닫기 (열어 둔 채 끝낸 말풍선도 이걸로 닫는다)

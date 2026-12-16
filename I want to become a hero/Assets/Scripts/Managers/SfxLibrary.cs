@@ -42,7 +42,9 @@ public class SfxLibrary : ScriptableObject
 
 #if UNITY_EDITOR
     [Button("폴더에서 불러오기", ButtonSizes.Large)]
-    public void Import()
+    public void Import() => Import(true);
+
+    public void Import(bool verbose)
     {
         // 기존 설정(볼륨 등)은 이름이 같으면 그대로 유지
         var old = new Dictionary<Sfx, Entry>();
@@ -77,6 +79,7 @@ public class SfxLibrary : ScriptableObject
         EditorUtility.SetDirty(this);
         AssetDatabase.SaveAssets();
 
+        if (!verbose) return;   // 자동 갱신일 때는 조용히
         foreach (Sfx s in Enum.GetValues(typeof(Sfx)))
             if (!groups.ContainsKey(s)) Debug.LogWarning($"[SfxLibrary] {s}: 소리 파일이 없습니다");
         Debug.Log($"[SfxLibrary] {entries.Count}종류 불러옴");
@@ -98,6 +101,13 @@ public class SfxLibrary : ScriptableObject
             case Sfx.Corruption:
             case Sfx.Potion:
             case Sfx.ShieldBlock: e.cooldown = 0.1f; e.maxVoices = 2; break;
+            case Sfx.ElevatorMove: e.cooldown = 0f; e.maxVoices = 1; e.pitchRandom = 0f; break;
+            case Sfx.ElevatorMoveImpact: e.cooldown = 0f; e.maxVoices = 3; e.pitchRandom = 0.03f; break;
+            case Sfx.ElevatorArriveImpact:
+            case Sfx.ElevatorArriveDing: e.cooldown = 0f; e.maxVoices = 1; e.pitchRandom = 0f; break;
+            case Sfx.PromotionSound: e.cooldown = 0f; e.maxVoices = 1; e.pitchRandom = 0f; break;
+            case Sfx.Typing: e.cooldown = 0f; e.maxVoices = 4; e.pitchRandom = 0.04f; break;   // 글자마다 (초당 30번쯤)
+            case Sfx.TypingEnd: e.cooldown = 0.05f; e.maxVoices = 1; e.pitchRandom = 0f; break;
             default: e.cooldown = 0.04f; e.maxVoices = 3; break;
         }
     }
@@ -109,6 +119,20 @@ public class SfxLibrary : ScriptableObject
             if (w.Length > 0) r += char.ToUpper(w[0]) + w.Substring(1);
         return r;
     }
+
+    // ----- 자동 갱신 -----
+    const string AssetPath = "Assets/Resources/SfxLibrary.asset";
+
+    public static void AutoImport()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+        SfxLibrary lib = AssetDatabase.LoadAssetAtPath<SfxLibrary>(AssetPath);
+        if (lib != null) lib.Import(false);
+    }
+
+    // 스크립트가 다시 컴파일된 뒤 (Data.cs에 enum을 추가했을 때 등)
+    [InitializeOnLoadMethod]
+    static void OnScriptsReloaded() => EditorApplication.delayCall += AutoImport;
 
     // 메뉴로 에셋 만들기 + 불러오기 (처음 한 번)
     [MenuItem("Tools/효과음/라이브러리 만들기 + 불러오기")]
@@ -124,6 +148,26 @@ public class SfxLibrary : ScriptableObject
         }
         lib.Import();
         Selection.activeObject = lib;
+    }
+#endif
+#if UNITY_EDITOR
+    // SFX 폴더에 소리 파일이 추가·삭제·이동되면 SfxLibrary를 자동으로 갱신
+    public class SfxAutoImport : AssetPostprocessor
+    {
+        const string Folder = "Assets/Sounds/SFX/";
+
+        static void OnPostprocessAllAssets(string[] imported, string[] deleted, string[] moved, string[] movedFrom)
+        {
+            if (!Touches(imported) && !Touches(deleted) && !Touches(moved) && !Touches(movedFrom)) return;
+            EditorApplication.delayCall += SfxLibrary.AutoImport;
+        }
+
+        static bool Touches(string[] paths)
+        {
+            foreach (string p in paths)
+                if (p.StartsWith(Folder) && !p.EndsWith(".meta")) return true;
+            return false;
+        }
     }
 #endif
 }
