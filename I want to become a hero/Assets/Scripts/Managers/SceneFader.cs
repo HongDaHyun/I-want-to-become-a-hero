@@ -96,6 +96,7 @@ public class SceneFader : PersistentSingleton<SceneFader>
         }
         else
         {
+            AudioManager.Play(Sfx.Paper);
             yield return DOTween.To(() => curl.GetFloat("_Progress"), v => curl.SetFloat("_Progress", v), 1f, curlTime)
                                 .SetEase(Ease.InOutSine).SetUpdate(true).WaitForCompletion();
             page.gameObject.SetActive(false);

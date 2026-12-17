@@ -43,6 +43,7 @@ public class SpeechBubble : MonoBehaviour
         gameObject.SetActive(true);
         blocker.gameObject.SetActive(true);   // 열어 둔 채 끝났던 경우를 대비해 되돌림
         transform.SetAsLastSibling();
+        AudioManager.SetBgmMuffled(true);   // 대사 동안 BGM 먹먹하게
 
         bubble.DOKill();
         events?.OnSayStart(lines.Count);
@@ -113,6 +114,7 @@ public class SpeechBubble : MonoBehaviour
     public IEnumerator Close()
     {
         if (!gameObject.activeSelf) yield break;
+        AudioManager.SetBgmMuffled(false);
 
         bubble.DOKill();
         yield return bubble.DOScale(0f, 0.1f).SetEase(Ease.InBack).SetLink(gameObject).WaitForCompletion();

@@ -48,17 +48,27 @@ public class Card_Trap_Count : Card_Trap
 
     protected override IEnumerator OnTick(CardManager board)
     {
+        bool changed = false;   // 활성 ↔ 비활성이 바뀐 틱인지
         if (Active)
         {
             SetCount(Count - 1);
-            if (!Active) ChangePortrait(data.offSprite);   // 0 → 비활성
+            if (!Active)   // 0 → 비활성
+            {
+                changed = true;
+                ChangePortrait(data.offSprite);
+                AudioManager.Play(Sfx.TrapInactive);
+            }
         }
         else
         {
+            changed = true;
             SetCount(ranCount);                            // 못 밟고 지나감 → 다시 활성
             ChangePortrait(data.sprite);
+            AudioManager.Play(Sfx.TrapActive);
         }
-        yield return PlayTick().WaitForCompletion();
+        if (changed) ShowAboveFog(true);   // 안개에 가려도 상태가 바뀌는 건 보이게
+        yield return PlayTick(changed ? 0.2f : 0.08f).WaitForCompletion();
+        if (changed) ShowAboveFog(false);
     }
 
     public override IEnumerator OnInteract(Card_Player player, CardManager board)
@@ -68,9 +78,9 @@ public class Card_Trap_Count : Card_Trap
         yield return new WaitForSeconds(0.35f);
     }
 
-    Tween PlayTick()
+    Tween PlayTick(float strength)
     {
         transform.DOKill(true);
-        return transform.DOPunchScale(Vector3.one * 0.08f, 0.25f, 6, 0.5f).SetLink(gameObject);
+        return transform.DOPunchScale(Vector3.one * strength, 0.25f, 6, 0.5f).SetLink(gameObject);
     }
 }

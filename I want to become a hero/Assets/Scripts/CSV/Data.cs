@@ -38,6 +38,7 @@ public struct DungeonData
     public int floor;        // 층 번호 (양수 = 지상 1F, 2F… / 음수 = 지하 B1, B2… / 0은 없음)
     public string boss;      // 이 던전의 진급 시험 보스 (PoolManager의 풀 이름, 예: Boss_Golem)
     public AudioClip bgm;    // 이 던전의 BGM (Sounds 폴더의 파일 이름, 비우면 곡을 바꾸지 않음)
+    [CsvIgnore] public AudioClip bossBgm;   // 이 던전의 보스전 BGM (bgm 이름 + "-Boss" 파일을 자동 연결, CSV 열 없음)
 
     public Color BgColor => ColorUtility.TryParseHtmlString("#" + color, out Color c) ? c : Color.black;
     public string FloorName => FloorLabel(floor);
@@ -268,7 +269,7 @@ public struct PerkData
 public enum PerkState
 {
     Locked,      // 선행 노드가 없음
-    Available,   // 살 수 있음 (선행 노드 중 하나라도 보유)
+    Available,   // 살 수 있음 (선행 노드를 전부 보유)
     Owned,       // 보유
 }
 
@@ -411,5 +412,6 @@ public enum Sfx
     CoinDrop, GemDrop, ChestShake, StampHit, Tukttak,
     EnhanceSuccess, BubbleClick,
     UiDim, UiFade, UiPanel, GameOverStep, GameOverSound, PromotionSound,
-    Typing, TypingEnd, ElevatorMove, ElevatorMoveImpact, ElevatorArriveImpact, ElevatorArriveDing
+    Typing, TypingEnd, ElevatorMove, ElevatorMoveImpact, ElevatorArriveImpact, ElevatorArriveDing,
+    PopBoss, Paper, Pencil, PencilDrawing, TrapActive, TrapInactive, EndingUnlock
 }

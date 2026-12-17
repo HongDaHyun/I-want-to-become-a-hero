@@ -1813,6 +1813,7 @@ GameObject:
   m_Component:
   - component: {fileID: 468429173}
   - component: {fileID: 468429174}
+  - component: {fileID: 468429175}
   m_Layer: 5
   m_Name: PerkPopup
   m_TagString: Untagged
@@ -1900,6 +1901,18 @@ MonoBehaviour:
   dimAlpha: 0.55
   slideDuration: 0.35
   closeDelay: 0.45
+--- !u!114 &468429175
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 468429172}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e3ffdefc8a1e15446affd765aed8af2e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BgmMuffleWhenShown
 --- !u!1 &495572818
 GameObject:
   m_ObjectHideFlags: 0

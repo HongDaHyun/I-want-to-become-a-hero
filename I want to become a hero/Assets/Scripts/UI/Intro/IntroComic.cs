@@ -79,12 +79,14 @@ public class IntroComic : MonoBehaviour
             playing.Append(paper.DOAnchorPosY(target, scrollDuration).SetEase(Ease.InOutSine));
 
         c.root.localScale = Vector3.one * cutStartScale;
+        playing.AppendCallback(() => AudioManager.Play(Sfx.PencilDrawing));
         playing.Append(c.group.DOFade(1f, cutDuration));
         playing.Join(c.root.DOScale(1f, cutDuration).SetEase(Ease.OutBack));
 
         foreach (RectTransform b in c.bubbles)
         {
             playing.AppendInterval(bubbleDelay);
+            playing.AppendCallback(() => AudioManager.Play(Sfx.Pop));
             playing.Append(b.DOScale(1f, 0.25f).SetEase(Ease.OutBack));
         }
 

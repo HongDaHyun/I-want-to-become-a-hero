@@ -16,6 +16,18 @@ public class AudioManager : PersistentSingleton<AudioManager>
     [SerializeField, Range(0f, 1f)] float sfxVolume = 1f;
     [SerializeField, Min(0.01f)] float fadeTime = 1f;   // 곡이 바뀔 때 크로스페이드 시간
 
+    [Title("대사 중 BGM 로우패스필터")]
+    [SerializeField, Range(200f, 5000f)] float muffledCutoff = 900f;   // 낮을수록 먹먹함 (말풍선이 떠 있는 동안)
+    [SerializeField, Min(0.01f)] float muffleFade = 0.3f;              // 먹먹해지고 풀리는 시간
+    [SerializeField, Min(0f)] float releaseDelay = 0.8f;   // 말풍선이 닫힌 뒤 이 시간 동안 새 대사가 없으면 원래대로
+    [SerializeField, Range(0f, 1f)] float duckVolume = 0.5f;   // 대사 중 BGM 볼륨 배율 (낮을수록 작아짐)
+    readonly float[] bgmBase = new float[2];                   // 크로스페이드가 정한 기준 볼륨
+    float bgmDuck = 1f;                                        // 지금 적용 중인 배율
+    readonly HashSet<object> muffleOwners = new HashSet<object>();   // 먹먹하게 해 달라고 한 곳들 (하나라도 있으면 유지)
+    static readonly object DefaultMuffleOwner = new object();         // owner를 안 넘긴 호출 (말풍선)
+    AudioLowPassFilter bgmLpf;
+    Coroutine muffling;
+
     readonly AudioSource[] bgm = new AudioSource[2];    // 두 개를 번갈아 써서 크로스페이드
     AudioSource sfx;
     int cur;                 // 지금 나오는 쪽
@@ -56,13 +68,19 @@ public class AudioManager : PersistentSingleton<AudioManager>
         base.Awake();
         if (Instance != this) return;   // 중복이라 지워지는 쪽
 
+        // BGM만 따로 자식 오브젝트에 둔다 (로우패스 필터가 효과음까지 먹먹하게 만들지 않게)
+        GameObject bgmObj = new GameObject("Bgm");
+        bgmObj.transform.SetParent(transform, false);
         for (int i = 0; i < bgm.Length; i++)
         {
-            bgm[i] = gameObject.AddComponent<AudioSource>();
+            bgm[i] = bgmObj.AddComponent<AudioSource>();
             bgm[i].playOnAwake = false;
             bgm[i].loop = true;
             bgm[i].volume = 0f;
         }
+        bgmLpf = bgmObj.AddComponent<AudioLowPassFilter>();   // 소스들보다 나중에 붙여야 필터가 적용됨
+        bgmLpf.cutoffFrequency = 22000f;
+        bgmLpf.enabled = false;   // 평소엔 꺼 둠 (CPU 절약)
         sfx = gameObject.AddComponent<AudioSource>();
         sfx.playOnAwake = false;
 
@@ -86,6 +104,12 @@ public class AudioManager : PersistentSingleton<AudioManager>
         for (int i = 0; i < kinds; i++) { lastPlay[i] = -99f; lastClip[i] = -1; }
     }
 
+    protected override void OnDestroy()
+    {
+        base.OnDestroy();
+        AudioManager.SetBgmMuffled(false);
+    }
+
     // clip이 null이면 BGM을 끈다
     public void PlayBgm(AudioClip clip)
     {
@@ -97,31 +121,80 @@ public class AudioManager : PersistentSingleton<AudioManager>
 
     public void StopBgm() => PlayBgm(null);
 
+    // 기준 볼륨 × 대사 중 배율을 적용 (볼륨이 바뀌는 코루틴에서만 부름)
+    void ApplyBgmVolume()
+    {
+        for (int i = 0; i < bgm.Length; i++)
+            bgm[i].volume = bgmBase[i] * bgmDuck;
+    }
+
+    public static void SetBgmMuffled(bool on, object owner = null)
+    {
+        if (HasInstance) Instance.Muffle(on, owner ?? DefaultMuffleOwner);
+    }
+
+    void Muffle(bool on, object owner)
+    {
+        if (on) muffleOwners.Add(owner);
+        else muffleOwners.Remove(owner);
+
+        if (muffling != null) StopCoroutine(muffling);
+        muffling = StartCoroutine(MuffleRoutine(muffleOwners.Count > 0 ? muffledCutoff : 22000f));   // 한 곳이라도 남아 있으면 계속 먹먹
+    }
+
+    IEnumerator MuffleRoutine(float target)
+    {
+        bool on = target < 22000f;
+        float duckTarget = on ? duckVolume : 1f;
+        if (!on) yield return new WaitForSecondsRealtime(releaseDelay);   // 새 말풍선이 뜨면 이 코루틴이 취소됨
+
+        bgmLpf.enabled = true;
+        float from = bgmLpf.cutoffFrequency;
+        float duckFrom = bgmDuck;
+        for (float t = 0f; t < muffleFade; t += Time.unscaledDeltaTime)
+        {
+            float k = t / muffleFade;
+            bgmLpf.cutoffFrequency = Mathf.Exp(Mathf.Lerp(Mathf.Log(from), Mathf.Log(target), k));
+            bgmDuck = Mathf.Lerp(duckFrom, duckTarget, k);
+            ApplyBgmVolume();
+            yield return null;
+        }
+        bgmLpf.cutoffFrequency = target;
+        bgmDuck = duckTarget;
+        ApplyBgmVolume();
+        if (!on) bgmLpf.enabled = false;
+        muffling = null;
+    }
+
     IEnumerator Crossfade(AudioClip clip)
     {
-        AudioSource from = bgm[cur];
+        int fi = cur;
         cur = 1 - cur;
-        AudioSource to = bgm[cur];
+        int ti = cur;
+        AudioSource to = bgm[ti];
 
         if (clip != null)
         {
             to.clip = clip;
+            bgmBase[ti] = 0f;
             to.volume = 0f;
             to.Play();
         }
 
-        float fromStart = from.volume;
+        float fromStart = bgmBase[fi];
         for (float t = 0f; t < fadeTime; t += Time.unscaledDeltaTime)
         {
             float k = t / fadeTime;
-            from.volume = Mathf.Lerp(fromStart, 0f, k);
-            if (clip != null) to.volume = Mathf.Lerp(0f, bgmVolume, k);
+            bgmBase[fi] = Mathf.Lerp(fromStart, 0f, k);
+            if (clip != null) bgmBase[ti] = Mathf.Lerp(0f, bgmVolume, k);
+            ApplyBgmVolume();
             yield return null;
         }
 
-        from.Stop();
-        from.volume = 0f;
-        if (clip != null) to.volume = bgmVolume;
+        bgm[fi].Stop();
+        bgmBase[fi] = 0f;
+        if (clip != null) bgmBase[ti] = bgmVolume;
+        ApplyBgmVolume();
         fading = null;
     }
 

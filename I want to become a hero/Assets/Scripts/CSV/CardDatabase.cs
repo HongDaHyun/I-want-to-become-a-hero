@@ -89,8 +89,22 @@ public class CardDatabase : ScriptableObject
         }
 
 #if UNITY_EDITOR
+        LinkBossBgm();
         UnityEditor.EditorUtility.SetDirty(this);   // 불러온 결과(스프라이트 연결 포함)를 에셋에 저장
 #endif
         Debug.Log($"[CardDatabase] {name}: CSV {count}개를 불러왔습니다.");
     }
+
+#if UNITY_EDITOR
+    // 던전 곡 이름 + "-Boss" 파일이 있으면 그 던전의 보스전 곡으로 자동 연결
+    void LinkBossBgm()
+    {
+        for (int i = 0; i < dungeons.rows.Count; i++)
+        {
+            DungeonData d = dungeons.rows[i];
+            d.bossBgm = d.bgm != null ? CsvTable.FindClip(d.bgm.name + "-Boss") : null;
+            dungeons.rows[i] = d;
+        }
+    }
+#endif
 }

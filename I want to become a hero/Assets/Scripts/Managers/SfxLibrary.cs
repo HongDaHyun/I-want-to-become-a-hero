@@ -108,6 +108,9 @@ public class SfxLibrary : ScriptableObject
             case Sfx.PromotionSound: e.cooldown = 0f; e.maxVoices = 1; e.pitchRandom = 0f; break;
             case Sfx.Typing: e.cooldown = 0f; e.maxVoices = 4; e.pitchRandom = 0.04f; break;   // 글자마다 (초당 30번쯤)
             case Sfx.TypingEnd: e.cooldown = 0.05f; e.maxVoices = 1; e.pitchRandom = 0f; break;
+            case Sfx.Paper:
+            case Sfx.Pencil:
+            case Sfx.PencilDrawing: e.cooldown = 0.05f; e.maxVoices = 1; break;
             default: e.cooldown = 0.04f; e.maxVoices = 3; break;
         }
     }

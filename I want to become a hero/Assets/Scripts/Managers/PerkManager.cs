@@ -103,11 +103,10 @@ public class PerkManager : PersistentSingleton<PerkManager>
         if (owned.Contains(id)) return PerkState.Owned;
         if (!byId.TryGetValue(id, out PerkData data)) return PerkState.Locked;
 
-        string[] parents = data.Parents;
-        if (parents.Length == 0) return PerkState.Available;   // 가운데에 바로 연결
+        string[] parents = data.Parents;   // 비어 있으면 가운데에 바로 연결 (조건 없음)
         foreach (string p in parents)
-            if (owned.Contains(p)) return PerkState.Available;   // 선행 노드 중 하나라도 보유
-        return PerkState.Locked;
+            if (!owned.Contains(p)) return PerkState.Locked;   // 선행 노드를 하나라도 못 샀으면 잠김
+        return PerkState.Available;   // 선행 노드를 전부 보유
     }
 
     public bool CanBuy(string id) =>
@@ -118,6 +117,7 @@ public class PerkManager : PersistentSingleton<PerkManager>
         if (!CanBuy(id)) return false;
 
         if (!GameManager.HasInstance || !GameManager.Instance.TryWithdraw(byId[id].cost)) return false;
+        AudioManager.Play(Sfx.Pencil);
         owned.Add(id);
         Recalc();
         Save();

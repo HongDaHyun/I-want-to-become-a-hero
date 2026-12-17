@@ -405,6 +405,13 @@ MonoBehaviour:
   - "\uB354 \uC774\uC0C1 \uAE30\uD68C\uB294 \uC5C6\uC2B5\uB2C8\uB2E4."
   - "\uADF8\uB3D9\uC548 \uC218\uACE0 \uB9CE\uC73C\uC168\uC2B5\uB2C8\uB2E4."
   retryFormat: "\uC7AC\uC2DC\uD5D8 \uAE30\uD68C\uB294\n{0}\uBC88 \uB0A8\uC558\uC2B5\uB2C8\uB2E4."
+  idleLines:
+  - turn: 5
+    line: "\uC800\uAE30\uC694...?"
+  - turn: 8
+    line: "\uB611\uB611.."
+  - turn: 12
+    line: "...\uC2DC\uAC04\uC774 \uB2E4 \uB410\uB124\uC694."
 --- !u!1 &7030063200873733837
 GameObject:
   m_ObjectHideFlags: 0

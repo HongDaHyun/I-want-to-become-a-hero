@@ -208,10 +208,11 @@ public class CardManager : Singleton<CardManager>
         if (clip != null) AudioManager.Ensure().PlayBgm(clip);
     }
 
-    // 보스전 곡 (Bosses.csv의 bgm). 비어 있으면 던전 곡이 그대로 이어진다
     void PlayBossBgm(BossData boss)
     {
-        if (boss.bgm != null) AudioManager.Ensure().PlayBgm(boss.bgm);
+        // Bosses.csv에 bgm을 적으면 그 곡이 우선, 비어 있으면 던전 곡 이름 + "-Boss"
+        AudioClip clip = boss.bgm != null ? boss.bgm : Dungeon.bossBgm;
+        if (clip != null) AudioManager.Ensure().PlayBgm(clip);
     }
 
     protected override void OnDestroy()
@@ -1192,7 +1193,7 @@ public class CardManager : Singleton<CardManager>
         int running = 0;
         foreach (Card c in turnCards)
         {
-            if (c is Card_Boss) continue;
+            if (c is Card_Boss || c is Card_Examiner) continue;   // 말하는 카드는 일반 카드가 끝난 뒤에
             running++;
             StartCoroutine(RunThen(c.OnTurnEnd(this), () => running--));
         }
@@ -1200,8 +1201,8 @@ public class CardManager : Singleton<CardManager>
 
         // 2) 보스는 그다음에 (스킬이 다른 카드 처리와 겹치지 않게). 이미 쓰러졌으면 건너뜀
         foreach (Card c in turnCards)
-            if (c is Card_Boss boss && cards[boss.Index] == boss)
-                yield return boss.OnTurnEnd(this);
+            if ((c is Card_Boss || c is Card_Examiner) && cards[c.Index] == c)
+                yield return c.OnTurnEnd(this);
 
         yield return CheckCoinLines();   // 가로·세로 한 줄이 모두 노란 코인이면 빨간 코인으로
     }
@@ -1492,6 +1493,7 @@ public class CardManager : Singleton<CardManager>
         // 이미 보드에서 빠졌거나(다른 카드로 바뀜), 지금 사라지는 중이면 무시
         if (cards[idx] != old || !replacing.Add(old)) yield break;
         if (old is Card_Monster dead && dead.IsDead) GameManager.Instance.kills++;   // 보스 포함, 트랩으로 죽어도 집계
+        bool bossAppear = spawn != null && spawn.Equals((System.Func<int, Card>)SpawnBoss);   // 보스로 바뀌는 중인가
 
         Sequence seq = DOTween.Sequence().SetLink(gameObject);
         old.transform.SetAsLastSibling();
@@ -1500,7 +1502,7 @@ public class CardManager : Singleton<CardManager>
         seq.InsertCallback(0.06f, () =>
         {
             PlayPop(1, idx, 1.3f);          // 동시에 더 큰 팝 이펙트
-            AudioManager.Play(Sfx.Pop);
+            AudioManager.Play(bossAppear ? Sfx.PopBoss : Sfx.Pop);   // 보스가 나올 때는 다른 팝 소리
         });
         seq.InsertCallback(spawnDelay, () =>
         {

@@ -188,6 +188,15 @@ public static class CsvTable
                 clipCache[clip.name] = clip;
         }
     }
+
+    // 이름으로 오디오 클립 찾기 (없으면 null)
+    public static AudioClip FindClip(string clipName)
+    {
+        if (string.IsNullOrEmpty(clipName)) return null;
+        if (clipCache == null) BuildClipCache();
+        clipCache.TryGetValue(clipName, out AudioClip clip);
+        return clip;
+    }
 #else
     static bool TryFindSprite(string spriteName, out object value)
     {

@@ -1,9 +1,9 @@
 id,name,desc,parents,cost,stat,value,key,size,sprite
-lic_1,자격증,무기 다루는 법을 정식으로 배웠다.,,20,,0,magicClub,Big,Icon_License_Sword
-lic_2a,무기 기능사,소드마스터를 꿈꾼다.,lic_1,50,,0,longSword,Small,Icon_License_Sword
-lic_2b,방패 기능사,막는 것도 기술이다.,lic_1,40,,0,ironShield,Small,Icon_Shield_Normal
-lic_3a,무기 산업기사,실기가 힘들다고 들었다.,lic_2a,120,,0,ironMace,Small,Icon_License_Sword
-lic_3b,방패 산업기사,자격증이 너무 비싸다.,lic_2b,100,,0,slimeShield,Small,Icon_Shield_Normal
-lic_3c,방패처리 산업기사,어째 외울게 더 많아진 것 같다.,lic_2b,120,,0,demonShield,Small,Icon_Shield_Normal
-lic_4a,무기 기사,왠만한 무기는 다 다뤄보았다./(초과된 피해량만큼 체력을 흡수함).,lic_3a,300,,0,enchantAxe,Mid,Icon_License_EnchantAxe
-lic_4b,방패 기사,왠만한 방패는 다 다뤄보았다./(내구도 이상의 피해도 완전히 방어함),lic_3b;lic_3c,280,,0,paladinShield,Mid,Icon_License_PaladinShield
+lic_1,자격증,무기 다루는 법을 정식으로 배웠다.,,60,,0,magicClub,Big,Icon_License_Sword
+lic_2a,무기 기능사,소드마스터를 꿈꾼다.,lic_1,110,,0,longSword,Small,Icon_License_Sword
+lic_2b,방패 기능사,막는 것도 기술이다.,lic_1,100,,0,ironShield,Small,Icon_Shield_Normal
+lic_3a,무기 산업기사,실기가 힘들다고 들었다.,lic_2a,350,,0,ironMace,Small,Icon_License_Sword
+lic_3b,방패 산업기사,자격증이 너무 비싸다.,lic_2b,300,,0,slimeShield,Small,Icon_Shield_Normal
+lic_3c,방패처리 산업기사,어째 외울게 더 많아진 것 같다.,lic_2b,310,,0,demonShield,Small,Icon_Shield_Normal
+lic_4a,무기 기사,왠만한 무기는 다 다뤄보았다./(초과된 피해량만큼 체력을 흡수함).,lic_3a,2000,,0,enchantAxe,Mid,Icon_License_EnchantAxe
+lic_4b,방패 기사,왠만한 방패는 다 다뤄보았다./(내구도 이상의 피해도 완전히 방어함),lic_3b;lic_3c,1500,,0,paladinShield,Mid,Icon_License_PaladinShield

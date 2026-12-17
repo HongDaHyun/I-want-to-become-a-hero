@@ -5317,6 +5317,10 @@ MonoBehaviour:
   bgmVolume: 0.3
   sfxVolume: 1
   fadeTime: 1
+  muffledCutoff: 600
+  muffleFade: 0.3
+  releaseDelay: 0.8
+  duckVolume: 0.5
   sfxHeadroom: 0.8
   voiceCount: 12
   crowdPenalty: 0.12
@@ -5724,6 +5728,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 472602508}
+  - component: {fileID: 472602509}
   m_Layer: 5
   m_Name: Root
   m_TagString: Untagged
@@ -5752,6 +5757,18 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &472602509
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 472602507}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e3ffdefc8a1e15446affd765aed8af2e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BgmMuffleWhenShown
 --- !u!1 &480136015
 GameObject:
   m_ObjectHideFlags: 0
@@ -20115,6 +20132,7 @@ GameObject:
   - component: {fileID: 1721147403}
   - component: {fileID: 1721147402}
   - component: {fileID: 1721147404}
+  - component: {fileID: 1721147405}
   m_Layer: 5
   m_Name: CutScene(Promote, GameOver)
   m_TagString: Untagged
@@ -20260,6 +20278,18 @@ MonoBehaviour:
   turnFormat: "{0}\uC77C"
   killFormat: "{0}\uB9C8\uB9AC"
   perkTreeScene: PerkTree
+--- !u!114 &1721147405
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1721147400}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e3ffdefc8a1e15446affd765aed8af2e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BgmMuffleWhenShown
 --- !u!1 &1725339945
 GameObject:
   m_ObjectHideFlags: 0
@@ -23246,6 +23276,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2063144535}
+  - component: {fileID: 2063144536}
   m_Layer: 5
   m_Name: DetailRoot
   m_TagString: Untagged
@@ -23274,6 +23305,18 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &2063144536
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2063144534}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e3ffdefc8a1e15446affd765aed8af2e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BgmMuffleWhenShown
 --- !u!1 &2072104485
 GameObject:
   m_ObjectHideFlags: 0

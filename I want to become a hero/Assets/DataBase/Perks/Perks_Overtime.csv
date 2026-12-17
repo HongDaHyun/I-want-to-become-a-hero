@@ -1,14 +1,14 @@
 id,name,desc,parents,cost,stat,value,key,size,sprite
-ot_1,야근,남들 퇴근할 때 한 번 더 배운다.,,10,,0.1,,Big,
-ot_2,철야,해 뜨는 사무실 풍경이 익숙해졌다.,ot_1,30,,0.1,,Small,
-ot_3,주말 출근,월화수목금금금.,ot_2,80,,0.1,,Small,Icon_Overtime_Weekend
-ot_4a,워라불,Work-Life 불균형,ot_3,260,,0.2,,Small,Icon_Overtime_WorkLife
-ot_4b,조기 출근,아침형 인간이 되었다.,ot_3,260,,0.2,,Small,Icon_Overtime_Early
-ot_5,안전 점검,덫 하나에 보고서 한장.../(덫을 제거하면 경험치를 획득함),ot_4a;ot_4b,400,TrapExp,0.5,,Mid,Icon_Overtime_SafetyIn
-ot_6a,잡무,일을 짬처리 당했다.,ot_5,600,,0.2,,Small,Icon_Overtime_Chores
-ot_6b,에이스,일이 익숙해지면 편해질 것 같았다./하지만 편해진만큼 일이 늘어난다.,ot_5,600,,0.2,,Small,Icon_Overtime_Ace
-ot_6c,정기 점검,덫이 이제 실적으로 보이기 시작했다.,ot_5,750,TrapExp,0.5,,Small,Icon_Overtime_RegularIn
-ot_7a,수면 부족,에디슨 수면법이 익숙해졌다./이제 하루 4시간이면 충분하다.,ot_6a;ot_6b,800,,0.2,,Small,Icon_Overtime_Sleepless
-ot_7b,긴급 점검,점검을 위해 일을 한다./이게 맞는걸까?,ot_6c,800,,0.5,,Small,Icon_Overtime_EmergencyIn
-ot_8a,업무 자동화,엑셀 매크로를 배웠다./(진급에 필요한 경험치 감소),ot_7a,1000,PromoteExpCut,0.1,,Mid,Icon_Overtime_Auto
-ot_8b,사냥꾼,덫을 보면 미소가 지어진다.,ot_7b,800,TrapExp,1.0,,Small,Icon_Overtime_Hunter
+ot_1,야근,남들 퇴근할 때 한 번 더 배운다.,,50,,0.1,,Big,
+ot_2,철야,해 뜨는 사무실 풍경이 익숙해졌다.,ot_1,80,,0.1,,Small,
+ot_3,주말 출근,월화수목금금금.,ot_2,120,,0.1,,Small,Icon_Overtime_Weekend
+ot_4a,워라불,Work-Life 불균형,ot_3,260,,0.1,,Small,Icon_Overtime_WorkLife
+ot_4b,조기 출근,아침형 인간이 되었다.,ot_3,280,,0.1,,Small,Icon_Overtime_Early
+ot_5,안전 점검,덫 하나에 보고서 한장.../(덫을 제거하면 경험치를 획득함),ot_4a;ot_4b,500,TrapExp,0.5,,Mid,Icon_Overtime_SafetyIn
+ot_6a,잡무,일을 짬처리 당했다.,ot_5,600,,0.1,,Small,Icon_Overtime_Chores
+ot_6b,에이스,일이 익숙해지면 편해질 것 같았다./하지만 편해진만큼 일이 늘어난다.,ot_5,650,,0.1,,Small,Icon_Overtime_Ace
+ot_6c,정기 점검,덫이 이제 실적으로 보이기 시작했다.,ot_5,1000,TrapExp,0.5,,Small,Icon_Overtime_RegularIn
+ot_7a,수면 부족,에디슨 수면법이 익숙해졌다./이제 하루 4시간이면 충분하다.,ot_6a;ot_6b,1000,,0.2,,Small,Icon_Overtime_Sleepless
+ot_7b,긴급 점검,점검을 위해 일을 한다./이게 맞는걸까?,ot_6c,1200,,0.2,,Small,Icon_Overtime_EmergencyIn
+ot_8a,업무 자동화,엑셀 매크로를 배웠다./(진급에 필요한 경험치 감소),ot_7a,3000,PromoteExpCut,0.1,,Mid,Icon_Overtime_Auto
+ot_8b,사냥꾼,덫을 보면 미소가 지어진다.,ot_7b,5000,TrapExp,1.0,,Small,Icon_Overtime_Hunter

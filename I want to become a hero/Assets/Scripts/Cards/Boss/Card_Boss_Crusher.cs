@@ -29,7 +29,11 @@ public class Card_Boss_Crusher : Card_Boss
         fog = board.Fog;
         fogLeft = Mathf.Max(1, SkillValue) + (appearing ? 1 : 0);   // 안개 턴 수 = Bosses.csv의 skillValue
         RaiseAboveFog(true);
-        if (fog != null && !fog.IsOn) yield return fog.SetOn(true)?.WaitForCompletion();
+        if (fog != null && !fog.IsOn)
+        {
+            AudioManager.Play(Sfx.UiFade);   // 화면이 어두워짐
+            yield return fog.SetOn(true)?.WaitForCompletion();
+        }
 
         // 2) 파쇄기 상하좌우 카드를 전부 갈아서 새 카드로 (무작위 종류). 플레이어는 제외
         picks.Clear();
@@ -66,7 +70,11 @@ public class Card_Boss_Crusher : Card_Boss
     {
         fogLeft = 0;
         RaiseAboveFog(false);
-        if (fog != null && fog.IsOn) fog.SetOn(false);
+        if (fog != null && fog.IsOn)
+        {
+            AudioManager.Play(Sfx.UiPanel);   // 안개가 걷힘
+            fog.SetOn(false);
+        }
     }
 
     // 보스 카드만 안개보다 위에 그리기 (켜면 루트 캔버스보다 한 칸 위 순서)

@@ -281,6 +281,7 @@ public class JobBoard : MonoBehaviour
     // 공고를 펜 동그라미로 감싸기 (큰 공고 = Tall, 작은 공고 = Wide)
     void DrawCircle(JobPostingUI p)
     {
+        AudioManager.Play(Sfx.Pencil);
         RectTransform pen = penCircle.rectTransform;
         RectTransform target = p.Rect;
         Vector2 size = target.rect.size;

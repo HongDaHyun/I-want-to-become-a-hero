@@ -75,6 +75,7 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
     [Title("컴포넌트")]
     RectTransform rect;
     CanvasGroup dimGroup;
+    Canvas fogCanvas;
 
     public int Index { get; private set; }
 
@@ -402,5 +403,19 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
         rect.DOKill();
         rect.localScale = Vector3.one;
         rect.anchoredPosition = pos;
+    }
+
+    // 안개가 켜져 있을 때만, 이 카드를 안개 위로 올림 (트랩 연출이 안개에 가려 안 보이지 않게). 끝나면 false로 되돌림
+    public void ShowAboveFog(bool on)
+    {
+        if (on && (CardManager.Instance == null || CardManager.Instance.Fog == null || !CardManager.Instance.Fog.IsOn)) return;
+        if (fogCanvas == null && !TryGetComponent(out fogCanvas))
+        {
+            if (!on) return;
+            fogCanvas = gameObject.AddComponent<Canvas>();
+            gameObject.AddComponent<UnityEngine.UI.GraphicRaycaster>();   // 올린 동안에도 눌리게
+        }
+        fogCanvas.overrideSorting = on;
+        if (on && fogCanvas.rootCanvas != null) fogCanvas.sortingOrder = fogCanvas.rootCanvas.sortingOrder + 1;
     }
 }

@@ -18,26 +18,42 @@ public class Card_Examiner : Card_Npc
     [SerializeField, TextArea] string retryFormat = "재시험 기회는\n{0}번 남았습니다.";                          // 불합격 (기회 남음). {0} = 남은 횟수
     readonly string[] oneLine = new string[1];
 
+    [System.Serializable]
+    public struct IdleLine
+    {
+        public int turn;                  // 방치한 턴 수 (인사담당이 나온 뒤, 누르지 않고 지나간 턴)
+        [TextArea] public string line;
+    }
+
+    [Title("방치 대사 (누르지 않고 턴만 보내면. 마지막 항목의 턴이 되면 대사 뒤 바로 보스를 부름)")]
+    [SerializeField]
+    IdleLine[] idleLines =
+    {
+        new IdleLine { turn = 5,  line = "저기요...?" },
+        new IdleLine { turn = 8,  line = "똑똑.." },
+        new IdleLine { turn = 12, line = "흠.. 그냥 시작하겠습니다" },
+    };
+
+    int idleTurns;       // 방치한 턴 수
+    int nextIdle;        // 다음에 할 방치 대사 번호
+    bool skipTick;       // 나온 턴은 세지 않음
+
     public Phase CurrentPhase { get; private set; }
 
     public void Setup(int index, NpcData npc, Phase phase)
     {
         CurrentPhase = phase;
+        idleTurns = 0;
+        nextIdle = 0;
+        skipTick = phase == Phase.Intro;   // 나온 그 턴의 끝은 세지 않음
         Setup(index, npc);
     }
 
     public override IEnumerator OnInteract(Card_Player player, CardManager board)
     {
-        int idx = Index;
-
         if (CurrentPhase == Phase.Intro)
         {
-            string[] guide = board.DungeonBoss.ExaminerLines;                  // 보스마다 다른 안내 (Bosses.csv)
-            yield return board.Say(this, guide.Length > 0 ? guide : introLines);   // 비어 있으면 프리팹 기본 안내
-            yield return board.ReplaceCard(this, board.SpawnBoss);   // 그 자리에 보스
-
-            if (board.Cards[idx] is Card_Boss boss)
-                yield return boss.OnAppear(board);                   // 보스 등장 패턴
+            yield return StartExam(board);
         }
         else
         {
@@ -71,5 +87,34 @@ public class Card_Examiner : Card_Npc
             }
             yield return board.ReplaceCard(this);                     // 8. 인사 담당 사라짐 (불합격 / 엘리베이터 끔)
         }
+    }
+
+    // 턴이 끝날 때: 방치 대사 (인사담당은 일반 카드가 다 끝난 뒤에 불림)
+    public override IEnumerator OnTurnEnd(CardManager board)
+    {
+        if (CurrentPhase != Phase.Intro || idleLines == null || idleLines.Length == 0) yield break;
+        if (skipTick) { skipTick = false; yield break; }
+
+        idleTurns++;
+        if (nextIdle >= idleLines.Length || idleTurns < idleLines[nextIdle].turn) yield break;
+
+        bool last = nextIdle == idleLines.Length - 1;
+        oneLine[0] = idleLines[nextIdle].line;
+        nextIdle++;
+        yield return board.Say(this, oneLine);
+
+        if (last) yield return StartExam(board);   // 마지막 대사 뒤 바로 보스를 부름
+    }
+
+    // 시험 안내 → 그 자리에 보스 → 보스 등장 패턴 (누르거나, 방치하다 마지막 대사가 끝나면)
+    IEnumerator StartExam(CardManager board)
+    {
+        int idx = Index;
+        string[] guide = board.DungeonBoss.ExaminerLines;                  // 보스마다 다른 안내 (Bosses.csv)
+        yield return board.Say(this, guide.Length > 0 ? guide : introLines);   // 비어 있으면 프리팹 기본 안내
+        yield return board.ReplaceCard(this, board.SpawnBoss);   // 그 자리에 보스
+
+        if (board.Cards[idx] is Card_Boss boss)
+            yield return boss.OnAppear(board);                   // 보스 등장 패턴
     }
 }

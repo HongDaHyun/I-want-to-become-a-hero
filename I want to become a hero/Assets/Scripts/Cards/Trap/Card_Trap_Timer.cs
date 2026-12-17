@@ -44,10 +44,12 @@ public class Card_Trap_Timer : Card_Trap
         SetCount(Count - 1);
         if (Count > 0)
         {
+            ShowAboveFog(true);
             ChangePortrait(FuseSprite(Count));   // 도화선이 한 칸 짧아짐
             AudioManager.Play(Sfx.TimerTick);
             transform.DOKill(true);
             yield return transform.DOPunchScale(Vector3.one * 0.08f, 0.25f, 6, 0.5f).SetLink(gameObject).WaitForCompletion();
+            ShowAboveFog(false);
             yield break;
         }
         yield return Explode(board);
@@ -55,6 +57,7 @@ public class Card_Trap_Timer : Card_Trap
 
     IEnumerator Explode(CardManager board)
     {
+        ShowAboveFog(true);   // 터지는 동안 안개 위에
         // 터지기 직전 부들부들
         transform.DOKill(true);
         yield return transform.DOShakeRotation(0.4f, new Vector3(0f, 0f, 15f), 25, 90f, false)
@@ -75,6 +78,7 @@ public class Card_Trap_Timer : Card_Trap
 
         yield return new WaitForSeconds(0.35f);
         yield return board.RemoveCards(removeList);
+        ShowAboveFog(false);
     }
 
     // 밟으면 피해 없이 해체

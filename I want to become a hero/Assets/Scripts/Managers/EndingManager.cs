@@ -150,6 +150,7 @@ public class EndingManager : PersistentSingleton<EndingManager>
     void Commit()
     {
         if (justUnlocked.Count == 0) return;
+        AudioManager.Play(Sfx.EndingUnlock);   // 새 엔딩을 얻는 순간
         Recalc();
         Save();
         Changed?.Invoke();
