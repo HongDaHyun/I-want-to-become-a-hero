@@ -488,6 +488,8 @@ https://github.com/user-attachments/assets/08595ded-27b5-4355-a1c1-9764f07ff76b
 <details>
 <summary><b>Day 19</b> · 연출 사운드 (승진·게임오버·엘리베이터), 말풍선 타자음</summary>
 
+https://github.com/user-attachments/assets/a3d01faa-f4ce-44ae-acbf-c0e89d708ec4
+
 **🔊 연출 사운드**
 - 인사담당 시험 결과 대화: 긴장감 연출
   - 대화가 시작되면 BGM을 끄고 낮은 드론을 깔고, 탭할 때마다 드론 볼륨이 6단계로 커짐
