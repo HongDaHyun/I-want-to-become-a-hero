@@ -418,8 +418,7 @@ public class JobBoard : MonoBehaviour
 
     // ───────── 테스트 ─────────
 
-    [Button("다시 찍기 (테스트)"), EnableIf("@UnityEngine.Application.isPlaying")]
-    void TestPublish()
+    public void TestPublish()
     {
         ClearSelection();
         Publish(top, topIssue);

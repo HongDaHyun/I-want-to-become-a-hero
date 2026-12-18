@@ -8,7 +8,11 @@ using UnityEngine;
 //   엑셀에서 한글이 깨지지 않게 UTF-8 BOM으로 저장
 public static class RunLog
 {
-    public static bool Enabled = true;   // 출시할 때 false로
+#if UNITY_WEBGL && !UNITY_EDITOR
+    public static bool Enabled = false;   // 웹은 로그 파일을 볼 수 없어서 끔
+#else
+    public static bool Enabled = true;    // 디버그 로그
+#endif
 
     const string RunsFile = "runs.csv";
     const string ExamsFile = "exams.csv";

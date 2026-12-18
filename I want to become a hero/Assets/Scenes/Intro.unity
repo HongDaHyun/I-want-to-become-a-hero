@@ -1133,7 +1133,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PerkManager
   db: {fileID: 11400000, guid: 0b887f351f32c7c49a228b5d691129ea, type: 2}
-  saveFile: perks.json
 --- !u!4 &624253418
 Transform:
   m_ObjectHideFlags: 0
@@ -2804,8 +2803,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   coin: 0
-  saveFile: game.json
-  rank: 1
+  rank: 0
   promotionBonus: 0
   examFails: 0
   hasOffer: 0

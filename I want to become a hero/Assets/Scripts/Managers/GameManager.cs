@@ -1,75 +1,89 @@
-using DG.Tweening;
+ï»¿using DG.Tweening;
 using Sirenix.OdinInspector;
 using System;
 using System.Collections.Generic;
-using System.IO;
 using UnityEngine;
 
-// ¾ÀÀÌ ¹Ù²î¾îµµ ³²´Â ÇÑ ÆÇÀÇ °ª (±ÔÄ¢Àº CardManager°¡ Ã³¸®)
-public class GameManager : PersistentSingleton<GameManager>
+// ì”¬ì´ ë°”ë€Œì–´ë„ ë‚¨ëŠ” í•œ íŒì˜ ê°’ (ê·œì¹™ì€ CardManagerê°€ ì²˜ë¦¬)
+public partial class GameManager : PersistentSingleton<GameManager>
 {
     [SerializeField] public int coin;
     public event Action CoinChanged;
 
-    [Title("ÅëÀå (¸ğµç ÆÇ¿¡ °ÉÃÄ ÀúÀå)")]
-    [SerializeField] string saveFile = "game.json";
+    [Title("í†µì¥ (ëª¨ë“  íŒì— ê±¸ì³ ì €ì¥)")]
     int bank;
     public int Bank => bank;
     public event Action BankChanged;
 
-    [Title("°æ·Â (¸ğµç ÆÇ¿¡ °ÉÃÄ ÀúÀå)")]
+    [Title("ê²½ë ¥ (ëª¨ë“  íŒì— ê±¸ì³ ì €ì¥)")]
     int totalDays;
     Rank bestRank;
     public int TotalDays => totalDays;
     public Rank BestRank => bestRank;
 
-    [Title("Á÷±Ş / ½ÂÁø")]
-    [SerializeField] public Rank rank;                                  // Áö±İ Á÷±Ş
-    [SerializeField, Range(0f, 1f)] public float promotionBonus;        // Ãß°¡ ½ÂÁø È®·ü (µ¿±â NPC µîÀÌ ¿Ã·Á ÁÜ)
-    public int examFails;   // ÀÌ¹ø Á÷±Ş¿¡¼­ ½ÂÁø ½ÃÇè¿¡ ¶³¾îÁø È½¼ö (½ÂÁøÇÏ¸é 0)
+    [Title("ì§ê¸‰ / ìŠ¹ì§„")]
+    [SerializeField] public Rank rank;                                  // ì§€ê¸ˆ ì§ê¸‰
+    [SerializeField, Range(0f, 1f)] public float promotionBonus;        // ì¶”ê°€ ìŠ¹ì§„ í™•ë¥  (ë™ê¸° NPC ë“±ì´ ì˜¬ë ¤ ì¤Œ)
+    public int examFails;   // ì´ë²ˆ ì§ê¸‰ì—ì„œ ìŠ¹ì§„ ì‹œí—˜ì— ë–¨ì–´ì§„ íšŸìˆ˜ (ìŠ¹ì§„í•˜ë©´ 0)
 
-    [Title("ÀÌ¹ø ÆÇ È¸»ç (±¸Á÷ ½Å¹®¿¡¼­ °í¸¥ °ø°í)")]
-    public bool hasOffer;     // °ø°í¸¦ °í¸£°í µé¾î¿Ô´ÂÁö (°ÔÀÓ ¾ÀÀ» ¹Ù·Î ÄÑ¸é false ¡æ ±âº»°ª)
+    [Title("ì´ë²ˆ íŒ íšŒì‚¬ (êµ¬ì§ ì‹ ë¬¸ì—ì„œ ê³ ë¥¸ ê³µê³ )")]
+    public bool hasOffer;     // ê³µê³ ë¥¼ ê³ ë¥´ê³  ë“¤ì–´ì™”ëŠ”ì§€ (ê²Œì„ ì”¬ì„ ë°”ë¡œ ì¼œë©´ false â†’ ê¸°ë³¸ê°’)
     public JobOffer offer;
-    public float Salary => hasOffer ? offer.salary : 1f;   // ¾ò´Â ÄÚÀÎ ¹èÀ²
+    public float Salary => hasOffer ? offer.salary : 1f;   // ì–»ëŠ” ì½”ì¸ ë°°ìœ¨
 
-    [Title("ÀÌ¹ø ÆÇ ±â·Ï (ÀÎ»ç±â·ÏÄ«µå)")]
-    public int turns;         // ±Ù¹« ÀÏ¼ö (»óÈ£ÀÛ¿ë È½¼ö)
-    public int kills;         // Ã³Ä¡ÇÑ ¸ó½ºÅÍ
-    public int coinsEarned;   // ¸ğÀº ÄÚÀÎ (¾´ ÄÚÀÎ°ú »ó°ü¾øÀÌ ´©Àû)
+    [Title("ì´ë²ˆ íŒ ê¸°ë¡ (ì¸ì‚¬ê¸°ë¡ì¹´ë“œ)")]
+    public int turns;         // ê·¼ë¬´ ì¼ìˆ˜ (ìƒí˜¸ì‘ìš© íšŸìˆ˜)
+    public int kills;         // ì²˜ì¹˜í•œ ëª¬ìŠ¤í„°
+    public int coinsEarned;   // ëª¨ì€ ì½”ì¸ (ì“´ ì½”ì¸ê³¼ ìƒê´€ì—†ì´ ëˆ„ì )
 
-    public event System.Action TurnChanged;   // ±Ù¹« ÀÏ¼ö°¡ ¹Ù²î¸é (D-day ÅÇ °»½Å¿ë)
+    public event System.Action TurnChanged;   // ê·¼ë¬´ ì¼ìˆ˜ê°€ ë°”ë€Œë©´ (D-day íƒ­ ê°±ì‹ ìš©)
 
-    [Title("ÀÎÆ®·Î ½ÃÃ» Ã¼Å©")]
+    [Title("ì¸íŠ¸ë¡œ ì‹œì²­ ì²´í¬")]
     bool introDone;
     public bool IntroDone => introDone;
 
-    public void MarkIntroDone()   // Æ©Åä¸®¾óÀÌ ³¡³¯ ¶§ ºÎ¸§
+    public void MarkIntroDone()   // íŠœí† ë¦¬ì–¼ì´ ëë‚  ë•Œ ë¶€ë¦„
     {
         introDone = true;
         Save();
     }
 
-    [Serializable]
-    class SaveData
+    // â”€â”€â”€â”€â”€â”€â”€â”€â”€ ì €ì¥ (ES3) â€” ëª¨ë“  ì €ì¥ì€ ì—¬ê¸°ë¡œ â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    //   íŒŒì¼ í•˜ë‚˜(save.es3)ì— keyë³„ë¡œ ë“¤ì–´ê°„ë‹¤. ë‹¤ë¥¸ ë§¤ë‹ˆì €ëŠ” GameManager.SaveValue / LoadValueë§Œ ë¶€ë¥¸ë‹¤
+    //   staticì´ë¼ GameManagerê°€ ì•„ì§ ì—†ì–´ë„ ë¶€ë¥¼ ìˆ˜ ìˆë‹¤ (ë§¤ë‹ˆì €ë“¤ì˜ Awake ìˆœì„œì™€ ìƒê´€ì—†ìŒ)
+    //   ì›¹(WebGL) ë¹Œë“œì—ì„œëŠ” íŒŒì¼ ëŒ€ì‹  ë¸Œë¼ìš°ì € ì €ì¥ì†Œ(PlayerPrefs)ì— ë“¤ì–´ê°„ë‹¤
+    const string SaveFileName = "save.es3";
+    static ES3Settings saveSettings;
+
+    static ES3Settings SaveSettings
     {
-        public int bank;
-        public int totalDays;    // ´©Àû ±Ù¹« ÀÏ¼ö (¸ğµç ÆÇÀÇ ÅÏ ÇÕ) ¡æ ±¸Á÷ °ø°íÀÇ "°æ·Â"
-        public Rank bestRank;    // ÃÖ°í µµ´Ş Á÷±Ş ¡æ ±¸Á÷ °ø°íÀÇ "¡Û¡Û±Ş ÀÌ»ó", ¸ğÁı Á÷±Ş ¹üÀ§
-        public bool introDone;   // ÀÎÆ®·Î + Æ©Åä¸®¾óÀ» ³¡³Â´ÂÁö (Æ©Åä¸®¾óÀÌ ³¡³ª¾ß true)
+        get
+        {
+            if (saveSettings == null)
+            {
+#if UNITY_WEBGL && !UNITY_EDITOR
+                saveSettings = new ES3Settings(SaveFileName, ES3.Location.PlayerPrefs);
+#else
+                saveSettings = new ES3Settings(SaveFileName);
+#endif
+            }
+            return saveSettings;
+        }
     }
 
-    string SavePath => Path.Combine(Application.persistentDataPath, saveFile);
+    public static void SaveValue<T>(string key, T value) => ES3.Save(key, value, SaveSettings);
+    public static T LoadValue<T>(string key, T defaultValue) => ES3.Load(key, defaultValue, SaveSettings);
+    public static void DeleteAllSaves() => ES3.DeleteFile(SaveSettings);
 
     protected override void Awake()
     {
         base.Awake();
-        if (Instance != this) return;   // Áßº¹ÀÌ¶ó Áö¿öÁö´Â ÂÊ
+        if (Instance != this) return;   // ì¤‘ë³µì´ë¼ ì§€ì›Œì§€ëŠ” ìª½
         DOTween.SetTweensCapacity(500, 50);
         Load();
     }
 
-    // Åğ»çÇÒ ¶§ ±× ÆÇÀÇ ÄÚÀÎÀ» ÅëÀåÀ¸·Î
+    // í‡´ì‚¬í•  ë•Œ ê·¸ íŒì˜ ì½”ì¸ì„ í†µì¥ìœ¼ë¡œ
     public void Deposit(int amount)
     {
         if (amount <= 0) return;
@@ -78,7 +92,7 @@ public class GameManager : PersistentSingleton<GameManager>
         BankChanged?.Invoke();
     }
 
-    // ÅëÀå¿¡¼­ ²¨³» ¾²±â (ÆÜ ±¸¸Å, ±¸Á÷ ½Å¹® ´ÙÀ½ È£ µî). ¸ğÀÚ¶ó¸é false
+    // í†µì¥ì—ì„œ êº¼ë‚´ ì“°ê¸° (í½ êµ¬ë§¤, êµ¬ì§ ì‹ ë¬¸ ë‹¤ìŒ í˜¸ ë“±). ëª¨ìë¼ë©´ false
     public bool TryWithdraw(int amount)
     {
         if (amount < 0 || bank < amount) return false;
@@ -88,7 +102,7 @@ public class GameManager : PersistentSingleton<GameManager>
         return true;
     }
 
-    // ½ÂÁøÇÒ ¶§: ÃÖ°í Á÷±Ş °»½Å
+    // ìŠ¹ì§„í•  ë•Œ: ìµœê³  ì§ê¸‰ ê°±ì‹ 
     public void ReachRank(Rank r)
     {
         if (r <= bestRank) return;
@@ -96,7 +110,7 @@ public class GameManager : PersistentSingleton<GameManager>
         Save();
     }
 
-    // ÆÇÀÌ ³¡³¯ ¶§ (°ÔÀÓ ¿À¹ö / ÇØ°í): ±Ù¹« ÀÏ¼ö ´©Àû
+    // íŒì´ ëë‚  ë•Œ (ê²Œì„ ì˜¤ë²„ / í•´ê³ ): ê·¼ë¬´ ì¼ìˆ˜ ëˆ„ì 
     public void EndRun()
     {
         totalDays += Mathf.Max(0, turns);
@@ -106,22 +120,18 @@ public class GameManager : PersistentSingleton<GameManager>
 
     void Load()
     {
-        SaveData save = new SaveData();
-        if (File.Exists(SavePath))
-        {
-            try { save = JsonUtility.FromJson<SaveData>(File.ReadAllText(SavePath)) ?? new SaveData(); }
-            catch (Exception e) { Debug.LogError($"[GameManager] ÀúÀå ÆÄÀÏÀ» ÀĞÁö ¸øÇß½À´Ï´Ù: {e.Message}"); }
-        }
-        bank = save.bank;
-        totalDays = save.totalDays;
-        bestRank = save.bestRank;
-        introDone = save.introDone;
+        bank = LoadValue("game.bank", 0);
+        totalDays = LoadValue("game.totalDays", 0);
+        bestRank = (Rank)LoadValue("game.bestRank", 0);
+        introDone = LoadValue("game.introDone", false);
     }
 
     void Save()
     {
-        SaveData save = new SaveData { bank = bank, totalDays = totalDays, bestRank = bestRank, introDone = introDone };
-        File.WriteAllText(SavePath, JsonUtility.ToJson(save, true));
+        SaveValue("game.bank", bank);
+        SaveValue("game.totalDays", totalDays);
+        SaveValue("game.bestRank", (int)bestRank);
+        SaveValue("game.introDone", introDone);
     }
 
     public void NextTurn()
@@ -130,7 +140,7 @@ public class GameManager : PersistentSingleton<GameManager>
         TurnChanged?.Invoke();
     }
 
-    // ÄÚÀÎ ¾ò±â/¾²±â: ¾òÀ» ¶§¸¸ ¿¬ºÀ ¹èÀ² (¹İ¿Ã¸²)
+    // ì½”ì¸ ì–»ê¸°/ì“°ê¸°: ì–»ì„ ë•Œë§Œ ì—°ë´‰ ë°°ìœ¨ (ë°˜ì˜¬ë¦¼)
     public void AddCoin(int amount)
     {
         if (amount > 0) amount = Mathf.Max(1, Mathf.RoundToInt(amount * Salary));
@@ -139,50 +149,25 @@ public class GameManager : PersistentSingleton<GameManager>
         CoinChanged?.Invoke();
     }
 
-    // ¹èÀ² ¾øÀÌ ¹Ù·Î ÁÖ±â (ÀÔ»ç Áö¿ø±İ µî)
+    // ë°°ìœ¨ ì—†ì´ ë°”ë¡œ ì£¼ê¸° (ì…ì‚¬ ì§€ì›ê¸ˆ ë“±)
     public void GiveCoin(int amount)
     {
         coin += amount;
         CoinChanged?.Invoke();
     }
 
-    // ÀçÀÔ»ç: ÇÑ ÆÇ ±â·ÏÀ» Ã³À½ »óÅÂ·Î (GameManager´Â ¾ÀÀÌ ¹Ù²î¾îµµ ³²¾Æ ÀÖÀ¸¹Ç·Î Á÷Á¢ ÃÊ±âÈ­)
+    // ì¬ì…ì‚¬: í•œ íŒ ê¸°ë¡ì„ ì²˜ìŒ ìƒíƒœë¡œ (GameManagerëŠ” ì”¬ì´ ë°”ë€Œì–´ë„ ë‚¨ì•„ ìˆìœ¼ë¯€ë¡œ ì§ì ‘ ì´ˆê¸°í™”)
     public void ResetRun()
     {
         coin = 0;
-        rank = Rank.ÀÎÅÏ; promotionBonus = 0f; examFails = 0;
+        rank = Rank.ì¸í„´; promotionBonus = 0f; examFails = 0;
         turns = 0; kills = 0; coinsEarned = 0;
         hasOffer = false;
         offer = default;
 
-        if (EndingManager.HasInstance) EndingManager.Instance.ResetRunCounts();   // ÀÌ¹ø ÆÇ Á¶°Ç È½¼ö (Ä¿ÇÇ ¸î ¹ø µî)
+        if (EndingManager.HasInstance) EndingManager.Instance.ResetRunCounts();   // ì´ë²ˆ íŒ ì¡°ê±´ íšŸìˆ˜ (ì»¤í”¼ ëª‡ ë²ˆ ë“±)
     }
 
-    [ShowInInspector, ReadOnly, Title("ÅëÀå (ÇÃ·¹ÀÌ Áß)")] int BankView => bank;
-    [ShowInInspector, ReadOnly] string CareerView => $"±Ù¹« {totalDays}ÀÏ ¡¤ ÃÖ°í {bestRank}";
-
-    [Button("Å×½ºÆ®: °æ·Â ÃÊ±âÈ­"), EnableIf("@UnityEngine.Application.isPlaying")]
-    void TestResetCareer()
-    {
-        totalDays = 0;
-        bestRank = Rank.ÀÎÅÏ;
-        Save();
-    }
-
-    [Button("Å×½ºÆ®: µ· ÃÊ±âÈ­"), EnableIf("@UnityEngine.Application.isPlaying")]
-    void TestResetBank()
-    {
-        bank = 0;
-        Save();
-    }
-
-    [Button("Å×½ºÆ®: ÀÔ±İ 100"), EnableIf("@UnityEngine.Application.isPlaying")]
-    void TestDeposit() => Deposit(100);
-
-    [Button("Å×½ºÆ®: ÀÎÆ®·Î ´Ù½Ã º¸±â"), EnableIf("@UnityEngine.Application.isPlaying")]
-    void TestResetIntro()
-    {
-        introDone = false;
-        Save();
-    }
+    [ShowInInspector, ReadOnly, Title("í†µì¥ (í”Œë ˆì´ ì¤‘)")] int BankView => bank;
+    [ShowInInspector, ReadOnly] string CareerView => $"ê·¼ë¬´ {totalDays}ì¼ Â· ìµœê³  {bestRank}";
 }

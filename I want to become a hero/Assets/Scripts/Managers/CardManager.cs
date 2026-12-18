@@ -1610,19 +1610,14 @@ public class CardManager : Singleton<CardManager>
 
     // ----------------- 테스트 -----------------
 
-    [Title("테스트")]
-    [SerializeField] int testDmg = 99;   // 테스트 피해량 (크게 두면 한 번에 전부 처치)
-
-    [Button("모든 몬스터에게 피해"), EnableIf("@UnityEngine.Application.isPlaying")]
-    void TestHitAllMonsters()
+    public void TestHitAllMonsters(int dmg = 99)
     {
         if (inputLocked) return;   // 연출 중에는 무시
-        StartCoroutine(TestHitAllMonstersRoutine());
+        StartCoroutine(TestHitAllMonstersRoutine(dmg));
     }
 
     // 버튼 옆 ▶를 펼쳐 층을 입력하고 누르면 판과 함께 from층 → to층 (직급은 그대로, 바탕색은 다음 직급 던전 색)
-    [Button("엘리베이터 테스트 (같은 직급)"), EnableIf("@UnityEngine.Application.isPlaying")]
-    void TestDescend(int from = 3, int to = -3)
+    public void TestDescend(int from = 3, int to = -3)
     {
         if (inputLocked) return;
         StartCoroutine(TestElevatorRoutine(from, to));
@@ -1637,33 +1632,18 @@ public class CardManager : Singleton<CardManager>
         inputLocked = false;
     }
 
-    IEnumerator TestHitAllMonstersRoutine()
+    IEnumerator TestHitAllMonstersRoutine(int dmg)
     {
         inputLocked = true;
 
         List<Card> dead = new List<Card>();
         foreach (Card c in cards)
-            if (c is Card_Monster && HitCard(c, testDmg)) dead.Add(c);   // 플레이어와 다른 카드는 건드리지 않음
+            if (c is Card_Monster && HitCard(c, dmg)) dead.Add(c);   // 플레이어와 다른 카드는 건드리지 않음
 
         yield return new WaitForSeconds(0.35f);   // 피격 연출
         yield return RemoveCards(dead);           // 죽은 몬스터 → 코인 카드
         yield return CheckCoinLines();            // 줄이 모두 노란 코인이면 파란 코인으로
 
         inputLocked = false;
-    }
-
-
-    // 경험치 바를 가득 채움 → 다음에 새 카드가 생길 때 인사담당 등장 (진급 시험 흐름 테스트)
-    [Button("경험치 가득 채우기"), EnableIf("@UnityEngine.Application.isPlaying")]
-    void TestFillExp() => AddExp(ExpToPromote);
-
-
-    [Button("판 기록 폴더 열기")]
-    void OpenRunLogFolder()
-    {
-        Debug.Log($"[RunLog] {RunLog.Folder}");
-#if UNITY_EDITOR
-        UnityEditor.EditorUtility.RevealInFinder(RunLog.Folder + "/");
-#endif
     }
 }

@@ -190,8 +190,7 @@ public class ElevatorRide : MonoBehaviour
 
 #if UNITY_EDITOR
     // 버튼 옆 ▶를 펼쳐 층을 입력하고 누르면 from층 → to층으로 내려감 (판은 안 움직임)
-    [Button("엘리베이터 테스트 (판 없이)")]
-    void TestRide(int from = 3, int to = -3)
+    public void TestRide(int from = 3, int to = -3)
     {
         // 프리팹 편집 화면에서 돌리면 중간 상태가 프리팹에 저장되므로 막음
         if (!Application.isPlaying || UnityEditor.SceneManagement.PrefabStageUtility.GetCurrentPrefabStage() != null)

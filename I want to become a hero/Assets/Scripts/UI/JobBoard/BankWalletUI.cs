@@ -126,7 +126,6 @@ public class BankWalletUI : MonoBehaviour
     }
 
 #if UNITY_EDITOR
-    [Button("테스트: 5코인 쓰기 연출"), EnableIf("@UnityEngine.Application.isPlaying")]
-    void TestSpend() => Spend(5);
+    public void TestSpend() => Spend(5);
 #endif
 }

@@ -66,6 +66,7 @@ public class GameOverCutscene : MonoBehaviour
     [Title("인사기록카드 글자")]
     [SerializeField] string turnFormat = "{0}일";
     [SerializeField] string killFormat = "{0}마리";
+    [SerializeField] string severanceFormat = "{2}";   // 퇴직금 칸: {0} 직급 퇴직금 / {1} 이번 판에서 모은 코인 / {2} 합계 (통장에 들어간 금액). 나눠 보이려면 "{0} + {1}"
     [SerializeField] string perkTreeScene = "PerkTree";   // 스펙업 하러 가기로 넘어갈 씬 (Build Profiles의 Scene List에 있어야 함)
 
     readonly List<Image> cardImages = new List<Image>();
@@ -228,7 +229,8 @@ public class GameOverCutscene : MonoBehaviour
         // 사진 + 사진 옆 3줄
         if (photo != null) photo.sprite = data.sprite;
         if (rankTxt != null) rankTxt.text = data.JobName;
-        if (severanceTxt != null) severanceTxt.text = severance.ToString();
+        if (severanceTxt != null)
+            severanceTxt.text = string.Format(severanceFormat, severance, gm.coin, severance + gm.coin);
 
         // 아래 4줄
         if (turnTxt != null) turnTxt.text = string.Format(turnFormat, gm.turns);

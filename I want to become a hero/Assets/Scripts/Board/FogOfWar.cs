@@ -198,12 +198,4 @@ public class FogOfWar : MonoBehaviour
         r.sizeDelta = Vector2.zero;
         return r;
     }
-
-    // ───────── 테스트 ─────────
-
-    [Button("안개 켜기"), EnableIf("@UnityEngine.Application.isPlaying")]
-    void TestOn() => SetOn(true);
-
-    [Button("안개 끄기"), EnableIf("@UnityEngine.Application.isPlaying")]
-    void TestOff() => SetOn(false);
 }

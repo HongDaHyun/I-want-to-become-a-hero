@@ -35,6 +35,7 @@ public class LayoutManager : MonoBehaviour
     [SerializeField] float xpDesignWidth = 860f;         // 배치한 XPBar의 Width (이 폭일 때 크기 1배)
     [SerializeField] float xpWidthRatio = 1f;            // 판 폭 대비 바 폭
     [SerializeField] float xpGap = 40f;                  // 판과 바 사이 간격 (바 크기와 함께 비례)
+    [SerializeField] float xpOffsetX = 50f;              // 이름표가 왼쪽으로 튀어나온 만큼 바를 오른쪽으로 보정 (바 크기와 함께 비례)
 
     [Title("상태 UI")]
     [SerializeField] RectTransform buffBar;              // Pivot (0.5, 1)
@@ -100,7 +101,7 @@ public class LayoutManager : MonoBehaviour
 
         // 판 아래쪽 가운데에서 간격만큼 내려간 지점 (board 좌표 → 월드 좌표)
         Vector2 local = board.rect.center + new Vector2(r.center.x, r.yMin - xpGap * s);
-        xpBar.position = board.TransformPoint(local);
+        xpBar.position = board.TransformPoint(local + new Vector2(xpOffsetX * s, 0f));
 
         // 상태 UI: 경험치 바 바로 아래 가운데, 바와 같은 비율로 크기 조절
         if (buffBar != null)

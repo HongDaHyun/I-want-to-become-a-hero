@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using Sirenix.OdinInspector;
 using UnityEngine;
 
@@ -13,15 +12,8 @@ public class PerkManager : PersistentSingleton<PerkManager>
 {
     [Title("데이터")]
     [SerializeField, Required] CardDatabase db;
-    [SerializeField] string saveFile = "perks.json";
 
-    [Serializable]
-    class SaveData
-    {
-        public List<string> owned = new List<string>();
-    }
-
-    SaveData save = new SaveData();
+    const string OwnedKey = "perks.owned";   // 저장 key (GameManager 저장 창구에 보관)
 
     readonly Dictionary<string, PerkData> byId = new Dictionary<string, PerkData>();
     readonly Dictionary<PerkBranch, float> branchTotals = new Dictionary<PerkBranch, float>();   // 분기 기본 효과 합
@@ -53,7 +45,6 @@ public class PerkManager : PersistentSingleton<PerkManager>
             if (p.key == potionName) return true;
         return false;
     }
-    string SavePath => Path.Combine(Application.persistentDataPath, saveFile);
 
     protected override void Awake()
     {
@@ -166,25 +157,14 @@ public class PerkManager : PersistentSingleton<PerkManager>
 
     void Load()
     {
-        save = new SaveData();
-        if (File.Exists(SavePath))
-        {
-            try { save = JsonUtility.FromJson<SaveData>(File.ReadAllText(SavePath)) ?? new SaveData(); }
-            catch (Exception e) { Debug.LogError($"[PerkManager] 저장 파일을 읽지 못했습니다: {e.Message}"); }
-        }
-
         owned.Clear();
-        foreach (string id in save.owned)
+        foreach (string id in GameManager.LoadValue(OwnedKey, new List<string>()))
             if (byId.ContainsKey(id)) owned.Add(id);   // CSV에서 지워진 노드는 무시
 
         Recalc();
     }
 
-    void Save()
-    {
-        save.owned = new List<string>(owned);
-        File.WriteAllText(SavePath, JsonUtility.ToJson(save, true));
-    }
+    void Save() => GameManager.SaveValue(OwnedKey, new List<string>(owned));
 
     // ───────── 테스트 (인스펙터) ─────────
 
@@ -193,18 +173,15 @@ public class PerkManager : PersistentSingleton<PerkManager>
     [ShowInInspector, ReadOnly] Dictionary<PerkStat, float> TotalsView => new Dictionary<PerkStat, float>(totals);
     [ShowInInspector, ReadOnly] List<string> UnlockedView => new List<string>(unlocked);
 
-    [Button("테스트: 노드 구매"), EnableIf("@UnityEngine.Application.isPlaying")]
-    void TestBuy(string id)
+    public void TestBuy(string id)
     {
         PerkState state = GetState(id);
         if (!TryBuy(id)) Debug.Log($"[PerkManager] {id} 구매 실패 (상태 {state}, 통장 {Bank})");
         else Debug.Log($"[PerkManager] {id} 구매 (통장 {Bank})");
     }
 
-    [Button("테스트: 저장 초기화"), EnableIf("@UnityEngine.Application.isPlaying")]
-    void TestResetSave()
+    public void ResetSave()
     {
-        save = new SaveData();
         owned.Clear();
         Recalc();
         Save();

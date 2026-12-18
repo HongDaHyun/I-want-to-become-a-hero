@@ -6,7 +6,6 @@ using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using static UnityEditor.ShaderData;
 
 // 시험 결과 연출 (합격 / 불합격 공통)
 //   화면 어둡게 + 플레이어 카드 줌인

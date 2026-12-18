@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using Sirenix.OdinInspector;
 using UnityEngine;
 
@@ -14,7 +13,6 @@ public class EndingManager : PersistentSingleton<EndingManager>
 {
     [Title("데이터")]
     [SerializeField, Required] CardDatabase db;
-    [SerializeField] string saveFile = "endings.json";
 
     [Title("유형 (사망 원인별 글. 인사기록카드와 엔딩 상세 패널에 표시)")]
     [SerializeField] string typeMonster = "업무상 재해";
@@ -26,11 +24,7 @@ public class EndingManager : PersistentSingleton<EndingManager>
     [SerializeField] string typeExam = "시험 탈락";
     [SerializeField] string typeNone = "기타";   // 죽지 않은 엔딩 (퇴사, 특수)
 
-    [Serializable]
-    class SaveData
-    {
-        public List<string> owned = new List<string>();
-    }
+    const string OwnedKey = "endings.owned";   // 저장 key (GameManager 저장 창구에 보관)
 
     readonly Dictionary<string, EndingData> byId = new Dictionary<string, EndingData>();
     readonly HashSet<string> owned = new HashSet<string>();
@@ -67,8 +61,6 @@ public class EndingManager : PersistentSingleton<EndingManager>
             default: return typeNone;
         }
     }
-
-    string SavePath => Path.Combine(Application.persistentDataPath, saveFile);
 
     protected override void Awake()
     {
@@ -177,28 +169,14 @@ public class EndingManager : PersistentSingleton<EndingManager>
 
     void Load()
     {
-        SaveData save = new SaveData();
-        if (File.Exists(SavePath))
-        {
-            try { save = JsonUtility.FromJson<SaveData>(File.ReadAllText(SavePath)) ?? new SaveData(); }
-            catch (Exception e) { Debug.LogError($"[EndingManager] 저장 파일을 읽지 못했습니다: {e.Message}"); }
-        }
-
         owned.Clear();
-        foreach (string id in save.owned)
+        foreach (string id in GameManager.LoadValue(OwnedKey, new List<string>()))
             if (byId.ContainsKey(id)) owned.Add(id);   // CSV에서 지워진 엔딩은 무시
 
         Recalc();
     }
 
-    void Save()
-    {
-        SaveData save = new SaveData
-        {
-            owned = new List<string>(owned),
-        };
-        File.WriteAllText(SavePath, JsonUtility.ToJson(save, true));
-    }
+    void Save() => GameManager.SaveValue(OwnedKey, new List<string>(owned));
 
     // ───────── 테스트 (인스펙터) ─────────
 
@@ -207,14 +185,12 @@ public class EndingManager : PersistentSingleton<EndingManager>
     [ShowInInspector, ReadOnly] List<string> OwnedView => new List<string>(owned);
     [ShowInInspector, ReadOnly] Dictionary<string, int> RunCountView => new Dictionary<string, int>(runCounts);
 
-    [Button("테스트: 엔딩 수집"), EnableIf("@UnityEngine.Application.isPlaying")]
-    void TestUnlock(string id)
+    public void TestUnlock(string id)
     {
         Debug.Log(Unlock(id) ? $"[EndingManager] {id} 수집 (보너스 +{TotalBonus * 100f:0}%)" : $"[EndingManager] {id}: 이미 모았거나 없음");
     }
 
-    [Button("테스트: 저장 초기화"), EnableIf("@UnityEngine.Application.isPlaying")]
-    void TestResetSave()
+    public void ResetSave()
     {
         owned.Clear();
         runCounts.Clear();

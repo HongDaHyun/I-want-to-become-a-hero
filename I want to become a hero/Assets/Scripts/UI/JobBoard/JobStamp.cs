@@ -101,6 +101,7 @@ public class JobStamp : MonoBehaviour
             .WaitForCompletion();
 
         // 2) 쿵! 자국이 찍히고 흔들림
+        AudioManager.Play(Sfx.StampHit);   // 도장이 찍히는 순간
         if (hint != null) hint.SetActive(false);
         markImg.color = ink;
         markTxt.color = ink;

@@ -224,7 +224,6 @@ public class XPBar : MonoBehaviour
     }
 
 #if UNITY_EDITOR
-    [Button("Å×½ºÆ®: Áª 5°³"), EnableIf("@UnityEngine.Application.isPlaying")]
-    void TestGems() => PlayGems(fxLayer.position, 5, 150f);
+    public void TestGems() => PlayGems(fxLayer.position, 5, 150f);
 #endif
 }

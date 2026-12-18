@@ -168,7 +168,6 @@ public class CoinBagUI : MonoBehaviour
     }
 
 #if UNITY_EDITOR
-    [Button("테스트: 코인 30"), EnableIf("@UnityEngine.Application.isPlaying")]
-    void TestCoins() => PlayCoins(fxLayer.position, 30, 150f);
+    public void TestCoins() => PlayCoins(fxLayer.position, 30, 150f);
 #endif
 }

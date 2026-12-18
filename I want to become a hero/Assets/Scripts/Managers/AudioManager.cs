@@ -12,12 +12,12 @@ using UnityEngine.InputSystem;
 public class AudioManager : PersistentSingleton<AudioManager>
 {
     [Title("볼륨")]
-    [SerializeField, Range(0f, 1f)] float bgmVolume = 0.5f;
+    [SerializeField, Range(0f, 1f)] float bgmVolume = 0.3f;
     [SerializeField, Range(0f, 1f)] float sfxVolume = 1f;
     [SerializeField, Min(0.01f)] float fadeTime = 1f;   // 곡이 바뀔 때 크로스페이드 시간
 
     [Title("대사 중 BGM 로우패스필터")]
-    [SerializeField, Range(200f, 5000f)] float muffledCutoff = 900f;   // 낮을수록 먹먹함 (말풍선이 떠 있는 동안)
+    [SerializeField, Range(200f, 5000f)] float muffledCutoff = 600f;   // 낮을수록 먹먹함 (말풍선이 떠 있는 동안)
     [SerializeField, Min(0.01f)] float muffleFade = 0.3f;              // 먹먹해지고 풀리는 시간
     [SerializeField, Min(0f)] float releaseDelay = 0.8f;   // 말풍선이 닫힌 뒤 이 시간 동안 새 대사가 없으면 원래대로
     [SerializeField, Range(0f, 1f)] float duckVolume = 0.5f;   // 대사 중 BGM 볼륨 배율 (낮을수록 작아짐)
@@ -139,14 +139,15 @@ public class AudioManager : PersistentSingleton<AudioManager>
         else muffleOwners.Remove(owner);
 
         if (muffling != null) StopCoroutine(muffling);
-        muffling = StartCoroutine(MuffleRoutine(muffleOwners.Count > 0 ? muffledCutoff : 22000f));   // 한 곳이라도 남아 있으면 계속 먹먹
+        bool delayed = !on && ReferenceEquals(owner, DefaultMuffleOwner);   // 말풍선만 늦게 풀고, UI 패널은 바로 풀기
+        muffling = StartCoroutine(MuffleRoutine(muffleOwners.Count > 0 ? muffledCutoff : 22000f, delayed));   // 한 곳이라도 남아 있으면 계속 먹먹
     }
 
-    IEnumerator MuffleRoutine(float target)
+    IEnumerator MuffleRoutine(float target, bool delayed)
     {
         bool on = target < 22000f;
         float duckTarget = on ? duckVolume : 1f;
-        if (!on) yield return new WaitForSecondsRealtime(releaseDelay);   // 새 말풍선이 뜨면 이 코루틴이 취소됨
+        if (!on && delayed) yield return new WaitForSecondsRealtime(releaseDelay);   // 새 말풍선이 뜨면 이 코루틴이 취소됨
 
         bgmLpf.enabled = true;
         float from = bgmLpf.cutoffFrequency;
