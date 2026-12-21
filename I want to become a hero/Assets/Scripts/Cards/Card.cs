@@ -11,7 +11,7 @@ using System.Collections;
 
 public enum CardType { Player, Monster, Trap, Npc, Item, Equipment, Chest, Coin, Boss }
 
-public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
+public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
 {
     [Title("UI")]
     [SerializeField, Required] Image portrait;
@@ -124,8 +124,10 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
     } // 풀에서 다시 꺼낼 때 이전 구독 정리
 
     protected virtual void OnDisable()
-        {
+    {
         if (rect != null) rect.DOKill();
+        pressRoutine = null;
+        longPressed = false;
     }
 
     // ----------------- 설정 / 스탯 -----------------
@@ -134,6 +136,11 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
     // hp, dmg는 수치가 있는 카드만 넘긴다 (없으면 0)
     public string CardName { get; private set; }   // 화면 이름 (예: 풀슬라임)
     public string CardId { get; private set; }     // 엔딩 target 비교용 (id 없으면 이름)
+    public virtual string InfoKey => CardName;   // CardInfos.csv에서 이 카드를 찾을 이름 (포션처럼 화면 이름과 다르면 재정의)
+
+    // 설명 속 {main} {sub}를 카드에 보이는 숫자로 바꿈 (main = 큰 숫자, sub = 작은 숫자)
+    public string FillInfo(string text)
+        => string.IsNullOrEmpty(text) ? text : text.Replace("{main}", Hp.ToString()).Replace("{sub}", Dmg.ToString());
     protected void Init(int index, string name, Sprite sprite, Sprite hurtSprite = null, int hp = 0, int dmg = 0, string id = null)
     {
         Index = index;
@@ -253,7 +260,44 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler
 
     public void OnPointerClick(PointerEventData eventData)
     {
+        if (longPressed) { longPressed = false; return; }   // 길게 눌러 설명을 열었으면, 손을 뗄 때의 클릭은 무시
         Clicked?.Invoke(this);
+    }
+
+    // ----------------- 길게 누르기 (설명 말풍선) -----------------
+
+    [Title("길게 누르기")]
+    [SerializeField] float longPressTime = 0.4f;
+    Coroutine pressRoutine;
+    bool longPressed;   // 설명을 연 상태 (이어서 오는 클릭을 무시하려고)
+
+    public void OnPointerDown(PointerEventData eventData)
+    {
+        CancelPress();
+        longPressed = false;
+        pressRoutine = StartCoroutine(PressRoutine());
+    }
+
+    public void OnPointerUp(PointerEventData eventData) => CancelPress();
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        CancelPress();
+        longPressed = false;
+    }
+
+    IEnumerator PressRoutine()
+    {
+        yield return new WaitForSecondsRealtime(longPressTime);
+        pressRoutine = null;
+        if (CardManager.HasInstance && CardManager.Instance.ShowInfo(this)) longPressed = true;
+    }
+
+    void CancelPress()
+    {
+        if (pressRoutine == null) return;
+        StopCoroutine(pressRoutine);
+        pressRoutine = null;
     }
 
     // ----------------- 연출 -----------------

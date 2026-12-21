@@ -39,6 +39,15 @@ public class TutorialManager : MonoBehaviour
         new TutorialStep { target = 3,  lines = "다쳤을 땐 포션으로/회복해요.|왼쪽 포션을/마셔 보세요." },
     };
 
+    [Title("길게 누르기 안내 (steps의 이 번호 단계 앞에 끼워 넣음)")]
+    [SerializeField] int infoStepAt = 4;   // 0부터 센 번호. 4 = 곰 덫 단계 바로 앞
+    [SerializeField]
+    TutorialStep infoStep = new TutorialStep
+    {
+        target = 4,   // 길게 눌러 볼 칸 (곰 덫)
+        lines = "카드를 꾹 누르면/자세한 정보가 나와요.|곰 덫을/꾹 눌러 보세요!"
+    };
+
     [Title("경험치 바 (튜토리얼 끝에 등장)")]
     [SerializeField, Required] CanvasGroup xpGroup;       // 경험치 바 묶음 (사원증·승진 확률·D-day 포함)
     [SerializeField] float xpShowTime = 0.4f;
@@ -57,7 +66,10 @@ public class TutorialManager : MonoBehaviour
     [SerializeField] float arrowGap = 8f;                 // 카드 윗변과 화살표 사이
 
     RectTransform arrowTarget;
+    bool arrowBelow;      // true: 대상 아래에서 위를 가리킴 (화면 맨 위에 있는 경험치 바용)
+    float arrowBelowY;    // 대상의 보이는 영역 아랫변 (대상 기준 좌표)
     bool started, ended;
+    bool infoClosed;
 
     public bool ShouldRun => alwaysRun || (GameManager.HasInstance && !GameManager.Instance.IntroDone);
 
@@ -72,12 +84,18 @@ public class TutorialManager : MonoBehaviour
     {
         if (arrowTarget == null) return;
         Rect r = arrowTarget.rect;
-        arrow.position = arrowTarget.TransformPoint(new Vector3(r.center.x, r.yMax + arrowGap, 0f));
+        Vector3 local = arrowBelow ? new Vector3(r.center.x, arrowBelowY - arrowGap, 0f)   // 아랫변 아래
+                                   : new Vector3(r.center.x, r.yMax + arrowGap, 0f);       // 윗변 위
+        arrow.position = arrowTarget.TransformPoint(local);
     }
 
-    void ShowArrow(RectTransform target)
+    void ShowArrow(RectTransform target, bool below = false)
     {
         arrowTarget = target;
+        arrowBelow = below;
+        if (below)   // 이름표·탭까지 포함한 보이는 영역의 아랫변
+            arrowBelowY = RectTransformUtility.CalculateRelativeRectTransformBounds(target).min.y;
+        arrow.localScale = new Vector3(1f, below ? -1f : 1f, 1f);   // 아래에서 가리킬 때는 위아래 뒤집기
         arrow.gameObject.SetActive(true);
         LateUpdate();
     }
@@ -111,8 +129,11 @@ public class TutorialManager : MonoBehaviour
         board.InteractStarted += OnStarted;
         board.InteractEnded += OnEnded;
 
-        foreach (TutorialStep step in steps)
+        for (int si = 0; si < steps.Length; si++)
         {
+            if (si == infoStepAt) yield return InfoStep(board, guide);   // 길게 누르기 안내
+            TutorialStep step = steps[si];
+
             Card target = step.target >= 0 ? board.Cards[step.target] : null;
             Dim(board, guide, target);
 
@@ -148,7 +169,7 @@ public class TutorialManager : MonoBehaviour
                .Join(xpRect.DOScale(xpScale, xpShowTime).SetEase(Ease.OutBack));
         yield return new WaitForSeconds(xpShowTime);
 
-        ShowArrow(xpRect);
+        ShowArrow(xpRect, true);
         yield return board.Say(guide, xpStep.Lines);
         HideArrow();
 
@@ -168,6 +189,31 @@ public class TutorialManager : MonoBehaviour
         board.SetCountDays(true);    // 이제부터 근무 일수 셈 (D-0부터)
         if (GameManager.HasInstance) GameManager.Instance.MarkIntroDone();
     }
+
+    // 길게 누르면 자세한 정보가 나온다고 알려 주는 단계: 정해진 카드를 길게 눌러 설명을 보고 닫을 때까지 기다림
+    IEnumerator InfoStep(CardManager board, Card guide)
+    {
+        Card target = board.Cards[infoStep.target];
+        if (target == null) yield break;
+
+        Dim(board, guide, target);
+        yield return board.Say(guide, infoStep.Lines, true);   // 안내 후 말풍선을 열어 둠
+        board.SetInfoFilter(c => c == target);                 // 이 카드만 길게 눌러 볼 수 있음
+        ShowArrow((RectTransform)target.transform);
+
+        infoClosed = false;
+        board.InfoShown += OnInfoShown;
+        board.InfoClosed += OnInfoClosed;
+        yield return new WaitUntil(() => infoClosed);          // 길게 눌러 설명을 보고 닫을 때까지
+
+        board.InfoShown -= OnInfoShown;
+        board.InfoClosed -= OnInfoClosed;
+        board.SetInfoFilter(null);
+        HideArrow();
+    }
+
+    void OnInfoShown(Card c) => HideArrow();   // 설명이 열리면 화살표는 숨김
+    void OnInfoClosed(Card c) => infoClosed = true;
 
     void OnStarted(Card c) => started = true;
     void OnEnded() => ended = true;

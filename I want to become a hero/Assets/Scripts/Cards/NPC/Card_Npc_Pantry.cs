@@ -15,6 +15,7 @@ public class Card_Npc_Pantry : Card_Npc_Choice
     [SerializeField, Min(0)] int failWeight = 30;
     [SerializeField, Min(0)] int nothingWeight = 30;
     [SerializeField] Vector2Int failDamage = new Vector2Int(2, 4);   // 실패 피해 (둘 다 포함)
+    [SerializeField, Range(0f, 1f)] float healRatio = 0.3f;   // 성공 시 최대 체력 대비 회복 비율
     [SerializeField] int overHp = 1;   // 성공했는데 체력이 이미 가득이면 넘치게 해 주는 양
 
     [Title("결과 대사")]
@@ -37,9 +38,9 @@ public class Card_Npc_Pantry : Card_Npc_Choice
                     yield return player.PlayHeal().WaitForCompletion();
                     yield return board.Say(this, overLines);
                 }
-                else                             // 최대 체력까지 회복
+                else                             // 최대 체력의 일정 비율만큼 회복
                 {
-                    int healed = player.Heal(player.MaxHp);
+                    int healed = player.Heal(Mathf.Max(1, Mathf.CeilToInt(player.MaxHp * healRatio)));
                     board.PlayHealFx(player, healed);
                     yield return player.PlayHeal().WaitForCompletion();
                     yield return board.Say(this, successLines);

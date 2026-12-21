@@ -384,24 +384,12 @@ MonoBehaviour:
   mainValueTxt: {fileID: 5358293712960950225}
   subValueTxt: {fileID: 0}
   hpIcon: {fileID: 2451276080686088177}
-  hitMotion: 1
-  hitTint: 1
-  hitShake: 1
-  npcName: "\uD0D5\uBE44\uC2E4 \uC694\uC815"
-  npcSprite: {fileID: 21300000, guid: 5b8a5333582470341af04d69457cc4c5, type: 3}
-  npcHurtSprite: {fileID: 0}
-  hp: 1
-  invincible: 0
-  askLines:
-  - "\uB0B4\uAC00 \uC190\uC218 \uB9CC\uB4E0 \uC218\uC81C \uCEE4\uD53C \uB9C8\uC154 \uBCFC\uB798?"
-  noLines:
-  - "\uCE58... \uB2E4\uC74C\uC5D4 \uAF2D \uB9C8\uC154 \uC918!"
-  leaveAfterYes: 1
-  leaveAfterNo: 1
-  successWeight: 40
-  failWeight: 30
-  nothingWeight: 30
+  isCharacter: 1
+  successWeight: 30
+  failWeight: 50
+  nothingWeight: 20
   failDamage: {x: 2, y: 4}
+  healRatio: 0.3
   overHp: 1
   successLines:
   - "\uC5B4\uB54C? \uAE30\uC6B4\uC774\n\uD384\uD384 \uB098\uC9C0?"

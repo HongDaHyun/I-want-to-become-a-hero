@@ -32,10 +32,9 @@ public class LayoutManager : MonoBehaviour
     [SerializeField] float barSpace = 120f;              // 손 UI 위에 경험치 바가 들어갈 공간
 
     [Title("경험치 바")]
-    [SerializeField] float xpDesignWidth = 860f;         // 배치한 XPBar의 Width (이 폭일 때 크기 1배)
-    [SerializeField] float xpWidthRatio = 1f;            // 판 폭 대비 바 폭
+    [SerializeField] float xpWidthRatio = 1f;            // 판 폭 대비 경험치 바 폭 (1 = 카드 열 양 끝에 맞춤)
     [SerializeField] float xpGap = 40f;                  // 판과 바 사이 간격 (바 크기와 함께 비례)
-    [SerializeField] float xpOffsetX = 50f;              // 이름표가 왼쪽으로 튀어나온 만큼 바를 오른쪽으로 보정 (바 크기와 함께 비례)
+    [SerializeField] float xpTopMargin = 20f;            // 화면 맨 위(안전 영역 아래)와 경험치 바 사이 최소 여백 (바 크기와 함께 비례)
 
     [Title("상태 UI")]
     [SerializeField] RectTransform buffBar;              // Pivot (0.5, 1)
@@ -43,6 +42,12 @@ public class LayoutManager : MonoBehaviour
 
     RectTransform canvasRect;
     Vector2 lastSize;
+    float topInset;   // 판 위쪽에 비워 둘 높이 (바 크기에 맞춰 자동 계산)
+    float bottomInset;        // 판 아래쪽 여백 (ApplyScreen에서 확정)
+    float cardK = 0.568f;     // 카드 블록 가로/세로 비율 (첫 배치 후 실제 값으로 갱신)
+    bool startupLayout = true;   // 시작 때 한 번만 즉시 재배치
+    Bounds xpBounds;          // 경험치 바가 눈에 보이는 전체 영역 (바 기준 좌표, 처음 한 번만 잼)
+    bool xpBoundsReady;
 
     void Awake()
     {
@@ -87,28 +92,88 @@ public class LayoutManager : MonoBehaviour
 
         // 판 영역: 위 여백 + 아래는 손 높이와 경험치 바 공간만큼 비운다
         // (판 영역이 바뀌면 CardManager가 카드를 다시 배치하고 BoardLaidOut으로 알려 준다)
-        board.offsetMax = new Vector2(board.offsetMax.x, -boardTop);
-        board.offsetMin = new Vector2(board.offsetMin.x, handH + barSpace);
+        // 상태 UI: 코인 가방 바로 위 가운데 (가방·손과 같은 배율). 판은 상태 UI 윗변까지 아래로 늘어난다
+        float buffTop = 0f;   // 캔버스 아래에서부터 상태 UI 윗변까지의 높이
+        if (coinBag != null && buffBar != null)
+        {
+            buffBar.localScale = new Vector3(handScale, handScale, 1f);
+            float bagTop = coinBag.anchoredPosition.y + coinBag.rect.height * handScale;   // 가방 윗변
+            buffTop = bagTop + (buffGap + buffBar.rect.height) * handScale;
+            buffBar.anchoredPosition = new Vector2(coinBag.anchoredPosition.x, -size.y * 0.5f + buffTop);
+        }
+        bottomInset = Mathf.Max(handH, buffTop) + barSpace;
+        board.offsetMin = new Vector2(board.offsetMin.x, bottomInset);
+        topInset = CalcInset(size);
+        board.offsetMax = new Vector2(board.offsetMax.x, -topInset);
 
-        if (cardManager.HasLayout) PlaceXPBar(cardManager.BoardRect);
+        if (startupLayout && cardManager.HasLayout)
+        {
+            startupLayout = false;
+            cardManager.ForceLayout();   // 튜토리얼처럼 입력이 잠겨 있어도 처음 크기를 바로 맞춤 (BoardLaidOut으로 바도 같이 배치됨)
+        }
+        else if (cardManager.HasLayout) PlaceXPBar(cardManager.BoardRect);
     }
 
-    // 경험치 바: 실제 카드 판 아래에 붙고, 판 폭에 맞춰 바 전체 크기를 비례 조정
+    // 경험치 바: 카드 블록 윗변 위에 붙는다 (이름표·탭·D-day 글자까지 포함한 '보이는 영역' 기준)
+    // 상태 UI: 카드 블록 아랫변 아래 가운데에 붙는다. 둘 다 판 폭에 맞춰 크기 조절
     void PlaceXPBar(Rect r)
     {
-        float s = r.width * xpWidthRatio / xpDesignWidth;
+        // 바의 보이는 전체 영역을 처음 한 번만 잰다 (바 기준 좌표)
+        EnsureXpBounds();
+
+        float s = r.width * xpWidthRatio / xpBounds.size.x;
         xpBar.localScale = new Vector3(s, s, 1f);
 
-        // 판 아래쪽 가운데에서 간격만큼 내려간 지점 (board 좌표 → 월드 좌표)
-        Vector2 local = board.rect.center + new Vector2(r.center.x, r.yMin - xpGap * s);
-        xpBar.position = board.TransformPoint(local + new Vector2(xpOffsetX * s, 0f));
+        // 카드 블록 윗변에서 xpGap 위에 보이는 영역의 아랫변이 오도록 (판 좌표)
+        Vector2 center = board.rect.center;
+        float visBottom = r.yMax + xpGap * s;
+        Vector2 barLocal = center + new Vector2(r.center.x - xpBounds.center.x * s, visBottom - xpBounds.min.y * s);
+        Vector3 pos = board.TransformPoint(barLocal);
+        pos.z = xpBar.position.z;
+        xpBar.position = pos;
 
-        // 상태 UI: 경험치 바 바로 아래 가운데, 바와 같은 비율로 크기 조절
-        if (buffBar != null)
+        // 카드 블록 비율이 처음 확정될 때만 위쪽 여백을 다시 계산 (이후엔 값이 변하지 않아 반복되지 않음)
+        float k = r.height > 0f ? r.width / r.height : cardK;
+        if (Mathf.Abs(k - cardK) > 0.0005f)
         {
-            buffBar.localScale = new Vector3(s, s, 1f);
-            Vector2 under = local + new Vector2(0f, -(xpBar.rect.height + buffGap) * s);
-            buffBar.position = board.TransformPoint(under);
+            cardK = k;
+            float inset = CalcInset(canvasRect.rect.size);
+            if (Mathf.Abs(inset - topInset) > 0.5f)
+            {
+                topInset = inset;
+                board.offsetMax = new Vector2(board.offsetMax.x, -topInset);
+            }
         }
+    }
+
+    void EnsureXpBounds()
+    {
+        if (xpBoundsReady) return;
+
+        // 숨겨진 뱃지까지 포함해서 재야, 나중에 뱃지가 켜져도 위쪽 여백이 줄지 않는다
+        Transform badge = xpBar.Find("NameTag/Badge");
+        bool wasOn = badge != null && badge.gameObject.activeSelf;
+        if (badge != null) badge.gameObject.SetActive(true);
+
+        xpBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(xpBar);   // 바 자기 좌표 기준이라 크기와 무관
+
+        if (badge != null) badge.gameObject.SetActive(wasOn);
+        xpBoundsReady = true;
+    }
+
+    // 판 위쪽 여백 = 화면 맨 위 여백 + 바 전체 높이 + 간격 (바 크기는 카드 블록 폭에 비례)
+    // 서로 맞물린 관계라서 반복하지 않고 식으로 한 번에 푼다
+    float CalcInset(Vector2 size)
+    {
+        EnsureXpBounds();
+        float safeTop = Mathf.Max(0f, (Screen.height - Screen.safeArea.yMax) * size.y / Screen.height);   // 노치 (픽셀 → 캔버스 단위)
+        float c = (xpTopMargin + xpBounds.size.y + xpGap) * xpWidthRatio / xpBounds.size.x;
+        float avail = size.y - bottomInset;
+        float boardW = size.x + board.offsetMax.x - board.offsetMin.x;
+
+        float inset = (safeTop + c * cardK * avail) / (1f + c * cardK);   // 세로가 먼저 한계일 때
+        if (cardK * (avail - inset) >= boardW)                             // 가로가 먼저 한계일 때
+            inset = safeTop + c * boardW;
+        return Mathf.Max(boardTop, inset);
     }
 }

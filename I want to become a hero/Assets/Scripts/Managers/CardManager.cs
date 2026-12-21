@@ -41,6 +41,7 @@ public class CardManager : Singleton<CardManager>
     [SerializeField] ChoiceBubble choiceBubble;
     [SerializeField] PromotionCutscene promotionCutscene;
     [SerializeField] GameOverCutscene gameOverCutscene;
+    [SerializeField] DemoEndPanel demoEndPanel;   // 데모 종료 패널 (파쇄기 처치 시)
     [SerializeField, ReadOnly] int exp;   // 지금 경험치 (Inspector에서 확인용)
     public int Exp => exp;                // 밖에서는 읽기만 (XPBar 표시용)
     bool examRunning;   // 진급 시험 진행 중 (인사 담당이 또 나오지 않게)
@@ -133,12 +134,29 @@ public class CardManager : Singleton<CardManager>
 
     [Title("카드 DB")]
     [SerializeField, Required] CardDatabase cardDB;
+    // 처음 만났을 때 설명한 카드 목록 (ES3에 저장 → 게임을 껐다 켜도 한 번만 설명)
+    const string SeenInfoKey = "cardinfo.seen";
+    static HashSet<string> seenInfo;
+    static HashSet<string> SeenInfo => seenInfo ??= new HashSet<string>(GameManager.LoadValue(SeenInfoKey, new List<string>()));
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ClearSeenInfoCache() => seenInfo = null;   // 에디터에서 Play를 다시 눌렀을 때 저장된 값을 새로 읽음
+
+    // 테스트용: 카드 설명을 처음부터 다시 보기
+    public static void ResetSeenInfo()
+    {
+        seenInfo = new HashSet<string>();
+        GameManager.SaveValue(SeenInfoKey, new List<string>());
+    }
 
     [Title("튜토리얼")]
     [SerializeField] TutorialManager tutorial;   // 첫 판 튜토리얼 (없으면 튜토리얼 없음)
     System.Func<int, Card> spawnOverride;   // 튜토리얼: 새 카드를 정해진 것으로
     readonly Dictionary<Graphic, Color> darkened = new Dictionary<Graphic, Color>();   // 진급 엘리베이터 출발 때 어둡게 한 그림의 원래 색 (풀에 돌아가기 전 복구)
     System.Func<Card, bool> clickFilter;          // 튜토리얼: 이 조건을 통과한 카드만 누를 수 있음
+    System.Func<Card, bool> infoFilter;           // 튜토리얼: 이 조건을 통과한 카드만 길게 눌러 설명을 볼 수 있음 (null이면 평소 규칙)
+    public event System.Action<Card> InfoShown;   // 설명 말풍선이 열릴 때
+    public event System.Action<Card> InfoClosed;  // 설명 말풍선이 닫힐 때
 
     public event System.Action<Card> InteractStarted;   // 카드를 눌러 상호작용이 시작될 때
     public event System.Action InteractEnded;           // 그 한 턴이 다 끝났을 때
@@ -741,6 +759,52 @@ public class CardManager : Singleton<CardManager>
         yield return speechBubble.Say((RectTransform)speaker.transform, lines, keepOpen, events);
     }
 
+    // 플레이어 상하좌우에 처음 보는 카드가 있으면 그 카드가 hint를 한 번 말한다 (한 턴에 하나)
+    IEnumerator ExplainNewCards()
+    {
+        if (clickFilter != null || cardDB == null) yield break;   // 튜토리얼 중에는 설명하지 않음
+
+        int px = playerIdx % width, py = playerIdx / width;
+        for (int n = 0; n < 4; n++)
+        {
+            int x = px + (n == 2 ? -1 : n == 3 ? 1 : 0);   // 위, 아래, 왼쪽, 오른쪽 순서
+            int y = py + (n == 0 ? -1 : n == 1 ? 1 : 0);
+            if (x < 0 || x >= width || y < 0 || y >= height) continue;
+
+            Card c = cards[y * width + x];
+            if (c == null || c is Card_Boss) continue;                       // 보스는 등장 연출이 따로 있음
+            if (!cardDB.TryGetInfo(c, out CardInfoData info)) continue;     // 설명이 없는 카드
+            if (info.Hints.Length == 0) continue;
+            if (!SeenInfo.Add(info.key)) continue;                           // 이미 본 설명
+            GameManager.SaveValue(SeenInfoKey, new List<string>(SeenInfo));  // 바로 저장
+
+            string[] lines = info.Hints;
+            for (int i = 0; i < lines.Length; i++) lines[i] = c.FillInfo(lines[i]);   // {main} {sub} 채움
+            yield return Say(c, lines);
+            yield break;   // 한 턴에 하나만
+        }
+    }
+
+    // 카드를 길게 눌렀을 때: 그 카드가 이름과 설명을 말풍선으로 보여 준다 (설명이 없거나 입력이 잠겨 있으면 false)
+    public bool ShowInfo(Card c)
+    {
+        if (cardDB == null || inputLocked) return false;
+        if (infoFilter != null ? !infoFilter(c) : clickFilter != null) return false;   // 튜토리얼 중에는 정해진 카드만
+        if (!cardDB.TryGetInfo(c, out CardInfoData info) || string.IsNullOrEmpty(info.desc)) return false;
+
+        StartCoroutine(InfoRoutine(c, $"<b>{c.CardName}</b>\n{c.FillInfo(info.Desc)}"));   // {main} {sub}를 카드 숫자로 채움
+        return true;
+    }
+
+    IEnumerator InfoRoutine(Card c, string text)
+    {
+        inputLocked = true;   // 설명을 보는 동안 다른 입력 막기 (말풍선이 닫히면 풀림)
+        InfoShown?.Invoke(c);
+        yield return Say(c, new[] { text });
+        inputLocked = false;
+        InfoClosed?.Invoke(c);
+    }
+
     public IEnumerator CloseSay()
     {
         if (speechBubble != null) yield return speechBubble.Close();
@@ -1053,6 +1117,14 @@ public class CardManager : Singleton<CardManager>
 
     // ───────── 레이아웃 ─────────
 
+    // 시작할 때 LayoutManager가 판 영역을 확정한 직후, 입력 잠금(튜토리얼)과 상관없이 바로 다시 배치
+    public void ForceLayout()
+    {
+        if (!built) return;
+        pendingLayout = false;
+        Layout();
+    }
+
     // 보드 영역의 크기가 바뀌면(해상도, 화면 회전) BoardAreaNotifier가 알려 준다
     void OnBoardAreaChanged()
     {
@@ -1173,6 +1245,8 @@ public class CardManager : Singleton<CardManager>
         inputLocked = true;   // AdvanceRoutine이 풀어 둔 잠금을 다시 건다
         yield return EndTurn();
         if (player.IsDead) { OnPlayerDead(); yield break; }
+
+        yield return ExplainNewCards();   // 처음 보는 카드 설명 (말하는 동안은 입력이 잠겨 있음)
 
         inputLocked = false;
         InteractEnded?.Invoke();
@@ -1321,6 +1395,7 @@ public class CardManager : Singleton<CardManager>
 
     public void SetSpawnOverride(System.Func<int, Card> spawn) => spawnOverride = spawn;
     public void SetClickFilter(System.Func<Card, bool> filter) => clickFilter = filter;
+    public void SetInfoFilter(System.Func<Card, bool> filter) => infoFilter = filter;
     bool countDays = true;   // 튜토리얼 동안은 근무 일수(D-day)를 세지 않음
     public void SetCountDays(bool on) => countDays = on;
 
@@ -1435,6 +1510,22 @@ public class CardManager : Singleton<CardManager>
         return severance;
     }
 
+    // 데모 종료: 판 정산(통장 입금 + 기록)을 하고 종료 패널을 띄운 뒤, 버튼으로 씬을 나갈 때까지 멈춰 둔다
+    IEnumerator DemoEndRoutine()
+    {
+        inputLocked = true;
+        PlayDungeonBgm();   // 보스 곡 끄고 던전 곡으로
+
+        if (EndingManager.HasInstance) GameManager.Instance.EndRun();   // 근무 일수 기록 (게임 오버와 같은 순서)
+        int severance = SettleRun();
+        LogRun(severance, "DemoClear");
+
+        yield return demoEndPanel.Play();
+        yield return new WaitUntil(() => false);   // 이 뒤로 턴이 이어지지 않게 멈춤 (씬을 떠나면 같이 사라짐)
+    }
+
+    public void TestDemoEnd() => StartCoroutine(DemoEndRoutine());   // 테스트 버튼용
+
     void OnPlayerDead()
     {
         inputLocked = true;
@@ -1516,6 +1607,7 @@ public class CardManager : Singleton<CardManager>
         replacing.Remove(old);   // 풀에 돌아갔으니 다음에 다시 나와도 처리되게
         // 보스가 쓰러지면 남은 질문 카드도 모두 다른 카드로
         if (old is Card_Boss) yield return ClearQuestions();
+        if (old is Card_Boss_Crusher && demoEndPanel != null) yield return DemoEndRoutine();   // 데모는 파쇄기까지
     }
 
     readonly List<Card> questions = new List<Card>();

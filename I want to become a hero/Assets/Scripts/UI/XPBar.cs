@@ -25,6 +25,11 @@ public class XPBar : MonoBehaviour
     [SerializeField] string promotePop = "Effect_Pop2";  // 승진 때 터지는 이펙트 풀 이름
     [SerializeField] float popSize = 1.4f;              // 이펙트 크기 (사원증 폭 대비)
 
+    [Title("사원증 알림 (엔딩을 모았는데 아직 퇴직증명서를 안 열어 봤을 때)")]
+    [SerializeField] float tagHintInterval = 2.5f;   // 이 간격마다 한 번 통통
+    [SerializeField] float tagHintScale = 0.18f;     // 커지는 비율
+    bool tagHint;
+
     [Title("승진 확률 탭")]
     [SerializeField, Required] TMP_Text promotionTxt;           // PromotionTab 안의 글자
     [SerializeField] float promotionPopupSize = 400f;   // 승진 확률 팝업 글자 크기 기준 (클수록 큼)
@@ -49,6 +54,7 @@ public class XPBar : MonoBehaviour
     Sequence seq;
     CardManager cm;
     int shownPercent = -1;   // 지금 탭에 보이는 승진 확률 (처음엔 튀지 않게 -1)
+    Vector3 promoBaseScale;   // 글자의 원래 크기 (PromotionTab을 뒤집어 둔 Scale Y -1 포함)
 
     void Awake()
     {
@@ -63,18 +69,34 @@ public class XPBar : MonoBehaviour
         cm = CardManager.Instance;
         cm.ExpChanged += OnExpChanged;
         cm.PromotionChanged += RefreshPromotion;
+        if (EndingManager.HasInstance) EndingManager.Instance.Changed += RefreshTagHint;
+        EndingPanel.Opened += RefreshTagHint;
+        RefreshTagHint();
         SetExp(cm.Exp, cm.ExpToPromote, false);
         RefreshPromotion();
     }
 
     void OnDestroy()
     {
+        // static 이벤트라 먼저 풀어야 함 (씬을 다시 불러도 사라진 XPBar가 남아서 오류 나지 않게)
+        EndingPanel.Opened -= RefreshTagHint;
+        if (EndingManager.HasInstance) EndingManager.Instance.Changed -= RefreshTagHint;
+
         if (cm == null) return;
         cm.ExpChanged -= OnExpChanged;
         cm.PromotionChanged -= RefreshPromotion;
     }
 
     void OnExpChanged() => SetExp(cm.Exp, cm.ExpToPromote);
+
+    // 엔딩을 하나라도 모았는데 퇴직증명서를 아직 안 열어 봤으면 사원증이 주기적으로 통통
+    void RefreshTagHint()
+    {
+        if (nameTag == null) return;   // 사라진 XPBar가 불려도 조용히 넘어감
+        tagHint = EndingManager.HasInstance && EndingManager.Instance.OwnedCount > 0
+                  && !GameManager.LoadValue(EndingPanel.SeenKey, false);
+        if (!tagHint && !DOTween.IsTweening(nameTag)) nameTag.localScale = Vector3.one;
+    }
 
     // 경험치 젬 연출: worldFrom에서 count개가 흩어져 나와, 하나씩 사원증으로 빨려 들어간다
     // 젬이 사원증에 닿을 때마다 경험치 +1 → 숫자와 바가 하나씩 오른다
@@ -103,6 +125,14 @@ public class XPBar : MonoBehaviour
 
     void Update()
     {
+        // 사원증 알림: 다른 연출(젬 통통, 승진)이 없을 때만 주기적으로 한 번 커졌다 작아짐
+        if (tagHint && !DOTween.IsTweening(nameTag))
+        {
+            float t = Time.unscaledTime % tagHintInterval;
+            float pulse = t < 0.5f ? Mathf.Sin(t / 0.5f * Mathf.PI) : 0f;   // 0.5초 동안 한 번 통통, 나머지는 쉼
+            nameTag.localScale = Vector3.one * (1f + tagHintScale * pulse);
+        }
+
         // 물결 프레임 넘기기 (차오르는 중에는 빠르게)
         frameTimer += Time.deltaTime * (rising ? riseFps : idleFps);
         if (frameTimer >= 1f)
@@ -170,7 +200,7 @@ public class XPBar : MonoBehaviour
         // NameTag의 Pivot이 오른쪽 끝(1, 0.5)이라 position 대신 사각형의 가운데를 씀
         Vector3 center = nameTag.TransformPoint(nameTag.rect.center);
         Vector2 pos = (Vector2)fxLayer.InverseTransformPoint(center) - fxLayer.rect.center;
-        fx.Play(pos, nameTag.rect.width * popSize);
+        fx.Play(pos, nameTag.rect.width * (nameTag.lossyScale.x / fxLayer.lossyScale.x) * popSize);
     }
 
     // 승진 확률 보너스 뱃지 (0.09 → "+9%")
@@ -204,8 +234,9 @@ public class XPBar : MonoBehaviour
         {
             RectTransform rt = promotionTxt.rectTransform;
             rt.DOKill(true);
-            rt.localScale = Vector3.one;
-            rt.DOPunchScale(Vector3.one * 0.25f, 0.3f, 6, 0.5f).SetLink(gameObject);
+            if (promoBaseScale == Vector3.zero) promoBaseScale = rt.localScale;   // 처음 한 번만 저장
+            rt.localScale = promoBaseScale;
+            rt.DOPunchScale(promoBaseScale * 0.25f, 0.3f, 6, 0.5f).SetLink(gameObject);
 
             if (percent > shownPercent)   // 올랐을 때만: NPC, 엔딩 수집, 퍽 등 원인과 상관없이
                 ShowPromotionPopup($"+{percent - shownPercent}%", GameColors.I.green);

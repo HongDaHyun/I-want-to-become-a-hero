@@ -27,6 +27,7 @@ public class Card_Potion : Card
     public int PerTurn { get; private set; }            // 서서히 효과의 한 번 적용량
 
     public PotionData Current { get; private set; }
+    public override string InfoKey => string.IsNullOrEmpty(Current.name) ? base.InfoKey : Current.name;   // "작은 회복 포션" 대신 "회복 포션"으로 찾음
 
     bool IsHeal => Current.effect == PotionEffect.Heal;
     bool IsOverTime => Current.maxTurns > 0;   // 횟수가 있으면 서서히 효과

@@ -18,6 +18,7 @@ public class FogOfWar : MonoBehaviour
     [SerializeField] float[] alphas = { 0.25f, 0.35f, 0.45f, 0.6f, 1f };   // 레이어별 투명도 (마지막 1 = 바깥 완전히 가림)
     [SerializeField, Range(0f, 3f)] float sight = 1f;                     // 시야 배율 (1 = 작은 십자가 플레이어 칸 + 상하좌우에 딱 맞음)
     static readonly Vector2 SpriteCell = new Vector2(258f, 336f);         // 그림 속 한 칸 간격(px). 안개 그림을 새로 그릴 때만 수정
+    static readonly Vector2 SpriteSize = new Vector2(2048f, 3072f);       // 안개 원본 그림 크기 (텍스처 Max Size를 줄여도 이 값 기준). 그림을 새로 그릴 때만 수정
     [SerializeField] float outer = 5000f;                    // 그림 바깥을 덮는 사각형 길이
 
     [Title("따라가기")]
@@ -138,7 +139,7 @@ public class FogOfWar : MonoBehaviour
         Vector2 scale = new Vector2(pitch.x / SpriteCell.x, pitch.y / SpriteCell.y) * sight;   // 칸 크기에 맞춘 뒤 시야 배율
         for (int i = 0; i < layerRects.Count; i++)
         {
-            Vector2 size = layers[i].rect.size;
+            Vector2 size = SpriteSize;
             layerRects[i].sizeDelta = new Vector2(size.x * scale.x, size.y * scale.y);
         }
     }

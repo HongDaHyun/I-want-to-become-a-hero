@@ -15,7 +15,7 @@ public partial class GameManager
 
     static T Find<T>() where T : UnityEngine.Object
     {
-        T found = UnityEngine.Object.FindAnyObjectByType<T>();
+        T found = UnityEngine.Object.FindAnyObjectByType<T>(FindObjectsInactive.Include);   // 꺼져 있는 오브젝트(안개 등)도 찾음
         if (found == null) Debug.LogWarning($"[GameManager 테스트] 이 씬에 {typeof(T).Name}이(가) 없습니다.");
         return found;
     }
@@ -46,6 +46,16 @@ public partial class GameManager
     {
         introDone = false;
         Save();
+    }
+
+    [Button("카드 설명 다시 보기"), FoldoutGroup(GSave), EnableIf(Playing)]
+    void TestResetCardInfo() => CardManager.ResetSeenInfo();
+
+    [Button("데모 종료 보기")]
+    void TestDemoEnd()
+    {
+        CardManager cm = Find<CardManager>();
+        if (cm != null) cm.TestDemoEnd();
     }
 
     [Button("퍽 노드 구매"), FoldoutGroup(GSave), EnableIf(Playing)]

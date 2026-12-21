@@ -22,6 +22,10 @@ public class SpeechBubble : MonoBehaviour
     [SerializeField] float charsPerSecond = 30f;
     [SerializeField] float gap = 10f;                   // 카드 윗변과 꼬리 끝 사이 간격
 
+    [Title("크기")]
+    [SerializeField] float minWidth = 240f;   // 말풍선 최소 폭 (짧은 대사)
+    [SerializeField] float maxWidth = 640f;   // 말풍선 최대 폭 (이보다 길면 줄 바꿈)
+
     bool tapped;
     float basePivotX;      // 평소 Pivot X (꼬리 끝 위치)
     Vector2 tailBasePos;   // 평소 꼬리 위치
@@ -56,6 +60,7 @@ public class SpeechBubble : MonoBehaviour
 
             // 대사 길이에 맞춰 크기가 바뀌니 대사마다 위치를 다시 잡는다
             bubble.localScale = Vector3.one;
+            FitWidth();   // 대사 길이에 맞춰 폭 정하기
             PlaceAbove(speaker);
             if (i == 0)   // 첫 대사: 톡 하고 나타남
             {
@@ -120,6 +125,16 @@ public class SpeechBubble : MonoBehaviour
         yield return bubble.DOScale(0f, 0.1f).SetEase(Ease.InBack).SetLink(gameObject).WaitForCompletion();
         gameObject.SetActive(false);
         blocker.gameObject.SetActive(true);
+    }
+
+    // 대사 길이에 맞춰 말풍선 폭을 정한다: 한 줄에 다 들어가면 그 길이만큼, 아니면 최대 폭에서 줄 바꿈
+    void FitWidth()
+    {
+        VerticalLayoutGroup group = bubble.GetComponent<VerticalLayoutGroup>();
+        float pad = group.padding.left + group.padding.right;
+        float oneLine = text.GetPreferredValues(text.text).x;   // 줄 바꿈 없이 펼쳤을 때의 폭 (직접 넣은 줄 바꿈은 반영됨)
+        float w = Mathf.Clamp(oneLine + pad + 4f, minWidth, maxWidth);
+        bubble.sizeDelta = new Vector2(w, bubble.sizeDelta.y);
     }
 
     // 말하는 카드의 윗변 가운데에 꼬리 끝을 맞춘다

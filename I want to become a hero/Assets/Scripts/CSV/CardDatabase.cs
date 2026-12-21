@@ -32,6 +32,7 @@ public class CardDatabase : ScriptableObject
     public CsvSet<DungeonData> dungeons = new CsvSet<DungeonData>();
     public CsvSet<EquipmentData> equipments = new CsvSet<EquipmentData>();
     public CsvSet<NpcData> npcs = new CsvSet<NpcData>();
+    public CsvSet<CardInfoData> cardInfos = new CsvSet<CardInfoData>();
 
     [Title("구직 DB")]
     public CsvSet<CompanyData> companies = new CsvSet<CompanyData>();
@@ -66,6 +67,20 @@ public class CardDatabase : ScriptableObject
     {
         foreach (BossData b in bosses.rows)
             if (b.id == id) { data = b; return true; }
+        data = default;
+        return false;
+    }
+
+    // 카드 설명 찾기: 카드 이름(InfoKey)이 같은 줄을 먼저, 없으면 카드 클래스 이름 줄
+    public bool TryGetInfo(Card card, out CardInfoData data)
+    {
+        foreach (CardInfoData i in cardInfos.rows)
+            if (i.key == card.InfoKey) { data = i; return true; }
+
+        string group = card.GetType().Name;   // 예: Card_Weapon
+        foreach (CardInfoData i in cardInfos.rows)
+            if (i.key == group) { data = i; return true; }
+
         data = default;
         return false;
     }

@@ -207,6 +207,18 @@ public struct NpcData
     static string[] Lines(string s) => string.IsNullOrEmpty(s) ? new string[0] : s.Replace('/', '\n').Split('|');
 }
 
+// CardInfos.csv: 카드 설명 (key = 카드 이름 또는 카드 클래스 이름)
+[Serializable]
+public struct CardInfoData
+{
+    public string key;
+    public string hint;   // 처음 만났을 때 말풍선 ( | = 다음 말풍선, / = 줄 바꿈 )
+    public string desc;   // 정보창 설명 ( / = 줄 바꿈, {main} {sub} = 카드 숫자 )
+
+    public string[] Hints => string.IsNullOrEmpty(hint) ? new string[0] : hint.Replace('/', '\n').Split('|');
+    public string Desc => string.IsNullOrEmpty(desc) ? "" : desc.Replace('/', '\n');
+}
+
 // 퍽트리(스펙업) 데이터. Perks.csv 한 줄 = 노드 하나
 // 분기 (가운데 플레이어에서 뻗어 나가는 6갈래)
 public enum PerkBranch

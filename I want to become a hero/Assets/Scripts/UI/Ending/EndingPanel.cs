@@ -13,6 +13,9 @@ using UnityEngine.UI;
 // 이 스크립트는 항상 켜져 있는 오브젝트에 붙이고, 실제 패널(root)만 켜고 끈다
 public class EndingPanel : MonoBehaviour
 {
+    public const string SeenKey = "ending.panelSeen";   // 퇴직증명서를 한 번이라도 열어 봤는지 (ES3)
+    public static event Action Opened;                  // 열릴 때 (사원증 알림 끄기용)
+
     [Serializable]
     public class Tab
     {
@@ -87,6 +90,8 @@ public class EndingPanel : MonoBehaviour
     {
         if (!EndingManager.HasInstance) return;
         if (!built) Build();
+        GameManager.SaveValue(SeenKey, true);
+        Opened?.Invoke();
 
         root.SetActive(true);
         Select(0);   // 열 때마다 전체 탭부터
