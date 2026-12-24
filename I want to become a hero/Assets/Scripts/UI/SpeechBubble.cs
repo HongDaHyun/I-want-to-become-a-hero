@@ -28,6 +28,9 @@ public class SpeechBubble : MonoBehaviour
 
     bool tapped;
     float basePivotX;      // 평소 Pivot X (꼬리 끝 위치)
+    float basePivotY;      // 평소 Pivot Y
+    bool below;            // true면 대상 아래에 뜸 (꼬리는 위를 가리킴). 말풍선을 닫으면 자동으로 꺼짐
+    public bool PlaceBelow { get => below; set => below = value; }
     Vector2 tailBasePos;   // 평소 꼬리 위치
 
     void Awake()
@@ -35,6 +38,7 @@ public class SpeechBubble : MonoBehaviour
         blocker.onClick.AddListener(() => tapped = true);
         AudioManager.SetButtonSfx(blocker, Sfx.BubbleClick);   // 말풍선 탭은 click 대신 이 소리
         basePivotX = bubble.pivot.x;
+        basePivotY = bubble.pivot.y;
         tailBasePos = tail.anchoredPosition;
 
         gameObject.SetActive(false);
@@ -125,6 +129,7 @@ public class SpeechBubble : MonoBehaviour
         yield return bubble.DOScale(0f, 0.1f).SetEase(Ease.InBack).SetLink(gameObject).WaitForCompletion();
         gameObject.SetActive(false);
         blocker.gameObject.SetActive(true);
+        below = false;   // 다음 말풍선은 다시 위쪽이 기본
     }
 
     // 대사 길이에 맞춰 말풍선 폭을 정한다: 한 줄에 다 들어가면 그 길이만큼, 아니면 최대 폭에서 줄 바꿈
@@ -142,7 +147,7 @@ public class SpeechBubble : MonoBehaviour
     void PlaceAbove(RectTransform speaker)
     {
         Rect r = speaker.rect;
-        Vector3 top = speaker.TransformPoint(new Vector3(r.center.x, r.yMax, 0f));
+        Vector3 top = speaker.TransformPoint(new Vector3(r.center.x, below ? r.yMin : r.yMax, 0f));   // 아래에 뜰 땐 대상의 아랫변
 
         SetFlip(false);
         MoveTo(top);
@@ -158,7 +163,7 @@ public class SpeechBubble : MonoBehaviour
     void MoveTo(Vector3 top)
     {
         bubble.position = top;
-        bubble.anchoredPosition += new Vector2(0f, gap);
+        bubble.anchoredPosition += new Vector2(0f, below ? -gap : gap);
         LayoutRebuilder.ForceRebuildLayoutImmediate(bubble);   // 대사 길이에 맞춰 크기가 정해진 뒤 계산
     }
 
@@ -174,16 +179,18 @@ public class SpeechBubble : MonoBehaviour
         if (min.x < a.xMin) push.x = a.xMin - min.x;
         if (max.x > a.xMax) push.x = a.xMax - max.x;   // 오른쪽으로 넘어가면 음수
         if (max.y > a.yMax) push.y = a.yMax - max.y;
+        if (min.y < a.yMin) push.y = a.yMin - min.y;
         return push;
     }
 
     // 좌우 반전: Pivot(꼬리 끝)과 꼬리 위치·방향을 거울처럼 뒤집는다
     void SetFlip(bool flip)
     {
-        bubble.pivot = new Vector2(flip ? 1f - basePivotX : basePivotX, bubble.pivot.y);
+        float py = below ? 1f - basePivotY : basePivotY;
+        bubble.pivot = new Vector2(flip ? 1f - basePivotX : basePivotX, py);
 
-        tail.anchorMin = tail.anchorMax = new Vector2(flip ? 1f : 0f, 0f);   // 왼쪽 아래 ↔ 오른쪽 아래
-        tail.anchoredPosition = new Vector2(flip ? -tailBasePos.x : tailBasePos.x, tailBasePos.y);
-        tail.localScale = new Vector3(flip ? -1f : 1f, 1f, 1f);              // 그림 좌우 반전
+        tail.anchorMin = tail.anchorMax = new Vector2(flip ? 1f : 0f, below ? 1f : 0f);   // 왼쪽·오른쪽 × 아래·위
+        tail.anchoredPosition = new Vector2(flip ? -tailBasePos.x : tailBasePos.x, below ? -tailBasePos.y : tailBasePos.y);
+        tail.localScale = new Vector3(flip ? -1f : 1f, below ? -1f : 1f, 1f);               // 그림 반전 (좌우, 위아래)
     }
 }

@@ -18,6 +18,7 @@ public class XPBar : MonoBehaviour
 
     [Title("사원증")]
     [SerializeField, Required] RectTransform nameTag;   // 사원증 전체 (젬이 빨려 드는 곳, 승진 때 뒤집힘)
+    public RectTransform NameTag => nameTag;   // 안내 말풍선이 사원증을 가리킬 때
     [SerializeField, Required] Image band;              // 밴드 (Icon_NameTag_Fill, 직급 색)
     [SerializeField, Required] TMP_Text rankTxt;        // 직급 이름
     [SerializeField] GameObject badge;                  // 승진 확률 보너스 뱃지 (0이면 숨김)

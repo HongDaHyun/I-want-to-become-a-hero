@@ -1,9 +1,12 @@
-id,name,tab,cause,target,count,reason,note,security,iconSprite,portraitSprite
-slime,슬라임에 순직,순직,Monster,grassSlime,1,슬라임과 대면 업무 중 부상,말랑해 보여서 방심했다./슬라임은 생각보다 아프다.,일반,EndIcon_slime,EndPortrait_slime
-golem,면접 골렘 탈락,순직,Boss,Boss_Golem,1,정규직 전환 면접 중 물리적 탈락,질문보다 주먹이 먼저 나왔다./면접관은 끝까지 웃고 있었다.,대외비,EndIcon_golem,EndPortrait_golem
-overwork,야근 중 과로,순직,None,,1,야근 중 쓰러짐,퇴근 버튼은 끝내 찾지 못했다./책상 위엔 식은 커피만 남았다.,일반,EndIcon_overwork,EndPortrait_overwork
-dismissal,권고사직,퇴사,Exam,,1,장기 근속 대비 성과 미달,오래 버틴 것도 능력이라 믿었다./회사는 그렇게 생각하지 않았다.,일반,EndIcon_dismissal,EndPortrait_dismissal
-resign,자진 퇴사,퇴사,None,,1,일신상의 사유,사직서는 생각보다 가벼웠다./뒤돌아보지 않았다.,일반,EndIcon_resign,EndPortrait_resign
-toad,금두꺼비 투자 실패,특수,None,,1,금두꺼비 투자 실패,두 배가 될 거라고 했다./두꺼비는 웃고만 있었다.,극비,EndIcon_toad,EndPortrait_toad
-coffee,커피 과다 복용,특수,None,,10,탕비실 커피 과다 섭취,심장이 키보드보다 빨리 뛴다./탕비실 요정은 손을 흔들었다.,일반,EndIcon_coffee,EndPortrait_coffee
-crusher,기밀 유지 완료,순직,Boss,Boss_Crusher,1,보안 문서 파기 업무 중 동반 파쇄,보안은 끝까지 지켜졌다./남은 건 A4 크기의 조각뿐.,극비,EndIcon_crusher,EndPortrait_crusher
+id,name,tab,cause,target,count,reason,note,hint,security,iconSprite,portraitSprite
+slime,슬라임에 순직,순직,Monster,grassSlime,1,슬라임과 대면 업무 중 부상,말랑해 보여서 방심했다./슬라임은 생각보다 아프다.,풀밭의 말랑한 녀석을 얕보면 안 된다.,일반,EndIcon_slime,EndPortrait_slime
+golem,면접 골렘 탈락,순직,Boss,Boss_Golem,1,정규직 전환 면접 중 물리적 탈락,질문보다 주먹이 먼저 나왔다./면접관은 끝까지 웃고 있었다.,면접관의 질문에 제대로 답하지 못하면... 탈락이다.,대외비,EndIcon_golem,EndPortrait_golem
+overwork,야근 중 과로,순직,None,,1,야근 중 쓰러짐,퇴근 버튼은 끝내 찾지 못했다./책상 위엔 식은 커피만 남았다.,퇴근 시간이 지나도 불은 꺼지지 않는다.,일반,EndIcon_overwork,EndPortrait_overwork
+dismissal,권고사직,퇴사,Exam,,1,장기 근속 대비 성과 미달,오래 버틴 것도 능력이라 믿었다./회사는 그렇게 생각하지 않았다.,승진 시험에서 계속 떨어지면 회사가 먼저 포기한다.,일반,EndIcon_dismissal,EndPortrait_dismissal
+resign,자진 퇴사,퇴사,None,,1,일신상의 사유,사직서는 생각보다 가벼웠다./뒤돌아보지 않았다.,"더는 못 버티겠다 싶을 때, 스스로 걸어 나가 보자.",일반,EndIcon_resign,EndPortrait_resign
+toad,금두꺼비 투자 실패,특수,None,,1,금두꺼비 투자 실패,두 배가 될 거라고 했다./두꺼비는 웃고만 있었다.,금빛 두꺼비의 달콤한 제안에 돈을 맡겨 보자.,극비,EndIcon_toad,EndPortrait_toad
+coffee,커피 과다 복용,특수,None,,10,탕비실 커피 과다 섭취,심장이 키보드보다 빨리 뛴다./탕비실 요정은 손을 흔들었다.,탕비실 요정의 수제 커피는 한 잔으로 끝나지 않는다.,일반,EndIcon_coffee,EndPortrait_coffee
+crusher,기밀 유지 완료,순직,Boss,Boss_Crusher,1,보안 문서 파기 업무 중 동반 파쇄,보안은 끝까지 지켜졌다./남은 건 A4 크기의 조각뿐.,지하 2층의 문서 파쇄기와 싸우다 지면...,극비,EndIcon_crusher,EndPortrait_crusher
+dust,청소 불량 사고,순직,Monster,dust,1,청소 구역 먼지 뭉치와 접촉 사고,재채기가 멈추지 않았다./청소부는 어디 갔을까.,청소가 덜 된 곳의 구석을 조심하자.,일반,EndIcon_dust,EndPortrait_dust
+coffeeDeath,수제 커피 시음 사고,순직,Npc,Npc_Pantry,1,탕비실 수제 커피 시음 중 쓰러짐,원두가 아니었다는 걸 알았어야 했다./요정은 미안하다며 손을 흔들었다.,체력이 바닥일 때 수제 커피를 마시면...,일반,EndIcon_coffeeDeath,EndPortrait_coffeeDeath
+idle,멍 때리다 해고,퇴사,None,,1,근무 시간 중 멍 때림,모니터만 바라보고 있었다./아무도 나를 찾지 않았다.,아무것도 하지 않고 가만히 있으면 어떻게 될까?,일반,EndIcon_idle,EndPortrait_idle

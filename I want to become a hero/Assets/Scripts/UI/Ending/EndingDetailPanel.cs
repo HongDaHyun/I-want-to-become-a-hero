@@ -45,9 +45,9 @@ public class EndingDetailPanel : MonoBehaviour
         root.SetActive(false);
     }
 
-    public void Open(EndingData e)
+    public void Open(EndingData e, bool locked = false)
     {
-        Fill(e);
+        Fill(e, locked);
 
         root.SetActive(true);
 
@@ -58,10 +58,11 @@ public class EndingDetailPanel : MonoBehaviour
 
         anim = DOTween.Sequence().SetLink(gameObject)
             .Join(dim.DOFade(dimAlpha, popDuration))
-            .Join(paper.DOScale(1f, popDuration).SetEase(Ease.OutBack))
-            .AppendInterval(stampDelay)
-            .AppendCallback(() => stamp.gameObject.SetActive(true))
-            .Append(StampTween());
+            .Join(paper.DOScale(1f, popDuration).SetEase(Ease.OutBack));
+        if (!locked)   // 못 모은 엔딩에는 도장이 없다
+            anim.AppendInterval(stampDelay)
+                .AppendCallback(() => stamp.gameObject.SetActive(true))
+                .Append(StampTween());
     }
 
     public void Close()
@@ -74,15 +75,25 @@ public class EndingDetailPanel : MonoBehaviour
             .OnComplete(() => root.SetActive(false));
     }
 
-    void Fill(EndingData e)
+    void Fill(EndingData e, bool locked)
     {
-        Color tabColor = EndingPanel.TabColor(e.tab);
+        Color tabColor = locked ? GameColors.I.gray : EndingPanel.TabColor(e.tab);
 
         band.color = tabColor;
 
-        portrait.sprite = e.portraitSprite;
+        portrait.sprite = locked ? null : e.portraitSprite;
         portrait.preserveAspect = true;
-        portrait.gameObject.SetActive(e.portraitSprite != null);
+        portrait.gameObject.SetActive(!locked && e.portraitSprite != null);
+
+        if (locked)   // 못 모은 엔딩: 정보는 ???로, 비고 자리에 힌트
+        {
+            securityTxt.text = "???";
+            typeTxt.text = "???";
+            reasonTxt.text = "???";
+            noteTxt.text = string.IsNullOrEmpty(e.hint) ? "아직 알려진 단서가 없습니다." : "[힌트]\n" + e.hint.Replace("/", "\n");
+            bonusTxt.text = $"+{(int)e.security}%";
+            return;
+        }
 
         securityTxt.text = e.security.ToString();
         typeTxt.text = EndingManager.TypeOf(e.cause);

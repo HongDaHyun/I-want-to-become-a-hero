@@ -67,6 +67,10 @@ public class PerkPopup : MonoBehaviour
 
     public event Action<string> Bought;                   // 구매 성공 (퍽 id)
 
+    public bool IsOpen => gameObject.activeSelf;                       // 도움말이 팝업이 떴는지 확인
+    public RectTransform BuyRect => (RectTransform)buyButton.transform; // 취득하기 버튼
+    public RectTransform EffectRect => effectValueTxt.rectTransform;    // 효과 칸
+
     static readonly string[] BranchNames = { "처세술", "재테크", "헬스", "자격증", "야근", "인맥" };
     static readonly string[] SizeNames = { "일반", "특별", "대표" };
 

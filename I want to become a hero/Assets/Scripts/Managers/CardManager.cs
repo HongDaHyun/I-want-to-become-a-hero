@@ -34,6 +34,12 @@ public class CardManager : Singleton<CardManager>
     [SerializeField] float arrowSize = 0.45f;       // 화살 크기 (카드 폭 대비)
     [SerializeField] float muzzleRatio = 0.25f;     // 카드 중심에서 발사구까지 거리 (카드 크기 대비)
 
+    [Title("시간 제한")]
+    [SerializeField, Min(5f)] float idleLimit = 20f;   // 이 시간(초) 동안 아무것도 안 하면 '멍 때리다 해고' 엔딩
+    float idleTimer;
+    bool idleEnded;
+    public bool IdleHold { get; set; }   // true인 동안은 방치 시간을 세지 않음 (퇴직증명서를 보는 중 등)
+
     [Title("NPC / 보스")]
     [SerializeField] SpeechBubble speechBubble;
     [SerializeField] TensionAudio tension;   // 인사담당 시험 결과 대화의 긴장감 소리 (비워 두면 소리 없이 진행)
@@ -89,6 +95,7 @@ public class CardManager : Singleton<CardManager>
     [SerializeField] bool useElevator = true;                      // 끄면 예전처럼 연기 펑
     [SerializeField] ElevatorShaft shaft;                          // 지나가는 빈 층
     [SerializeField] RectMask2D boardMask;                         // boardArea의 RectMask2D (평소엔 꺼 둠)
+    [SerializeField, Min(0)] int fadeEdge = 90;                    // 엘리베이터 중 판 위·아래 가장자리가 흐려지는 폭(px)
     [SerializeField, Range(0.3f, 1f)] float floorMoveRatio = 0.8f; // 층 간격 중 판이 움직이는 비율 (나머지는 멈춤)
     [SerializeField] Camera bgCamera;                              // 바탕색을 정하는 카메라 (Main Camera)
     [SerializeField] FogOfWar fog;                                 // 보스가 뿌리는 안개 (Canvas의 Fog)
@@ -977,7 +984,12 @@ public class CardManager : Singleton<CardManager>
 
         // 지나갈 빈 층 준비 (반드시 Ride보다 먼저: 여기서 실루엣 층이 만들어짐)
         if (shaft != null) shaft.Prepare(slotPos, playerIdx, cardSize, floorH);
-        if (boardMask != null) boardMask.enabled = true;   // 판 밖으로 나간 카드는 잘려 보이게
+        if (boardMask != null)
+        {
+            boardMask.enabled = true;
+            SetEdgeFade(0f);
+            DOVirtual.Float(0f, fadeEdge, 0.3f, SetEdgeFade).SetLink(gameObject);   // 가장자리가 서서히 흐려짐
+        }
         if (bgCamera != null) bgFrom = bgCamera.backgroundColor;   // 지금 바탕색에서 출발
         bgTo = bg;
         player.transform.SetAsLastSibling();
@@ -992,7 +1004,16 @@ public class CardManager : Singleton<CardManager>
 
         if (bgCamera != null) { bgCamera.DOKill(); bgCamera.backgroundColor = bgTo; }   // 마지막 색 확정
         if (shaft != null) shaft.Hide();
-        if (boardMask != null) boardMask.enabled = false;
+        if (boardMask != null)
+        {
+            yield return DOVirtual.Float(fadeEdge, 0f, 0.25f, SetEdgeFade).SetLink(gameObject).WaitForCompletion();   // 흐림이 풀린 뒤에 마스크를 끔
+            boardMask.enabled = false;
+        }
+    }
+
+    void SetEdgeFade(float v)
+    {
+        if (boardMask != null) boardMask.softness = new Vector2Int(0, Mathf.RoundToInt(v));   // 위·아래만 부드럽게
     }
 
     // ElevatorRide가 층마다 부름: 지금 보이는 층은 지나가고, 다음 층이 들어옴
@@ -1526,6 +1547,55 @@ public class CardManager : Singleton<CardManager>
 
     public void TestDemoEnd() => StartCoroutine(DemoEndRoutine());   // 테스트 버튼용
 
+    // 방치 엔딩: 입력할 수 있는 상태에서 화면을 한 번도 안 만지고 idleLimit초가 지나면 해고
+    void Update()
+    {
+        if (idleEnded || player == null || player.IsDead) return;
+
+        // 연출·튜토리얼·말풍선·패널을 보는 중이면 세지 않고 처음부터
+        if (inputLocked || clickFilter != null || IdleHold || !HasLayout) { idleTimer = 0f; return; }
+
+        var pointer = UnityEngine.InputSystem.Pointer.current;   // 마우스·터치
+        if (pointer != null && pointer.press.isPressed) { idleTimer = 0f; return; }   // 만지면 방치가 아님
+
+        idleTimer += Time.unscaledDeltaTime;
+        if (idleTimer < idleLimit) return;
+
+        idleEnded = true;
+        StartCoroutine(PlayIdleEnd());
+    }
+
+    // 방치로 해고: 죽지 않고 끝나는 게임 오버 (도장 = 퇴사)
+    IEnumerator PlayIdleEnd()
+    {
+        inputLocked = true;
+        PlayDungeonBgm();
+
+        var newEndings = new List<EndingData>();
+        if (EndingManager.HasInstance)
+        {
+            EndingManager.Instance.Unlock("idle");   // Endings.csv의 idle
+            GameManager.Instance.EndRun();           // 경력 기록 (근무 일수, 최고 직급)
+            newEndings.AddRange(EndingManager.Instance.RunUnlocked);
+        }
+
+        player.SetLastHit(DeathCause.None, null);   // 패널의 유형 칸 = 기타
+
+        int severance = SettleRun();
+        LogRun(severance, "Idle");   // 판 기록 (방치)
+
+        if (gameOverCutscene == null) { Debug.Log("Idle"); yield break; }
+        PlayerData data = cardDB.PlayerOf(GameManager.Instance.rank);
+        StartCoroutine(gameOverCutscene.Play(player, data, severance, newEndings, EndingTab.퇴사));
+    }
+
+    public void TestIdleEnd()   // 테스트 버튼용
+    {
+        if (idleEnded || player == null) return;
+        idleEnded = true;
+        StartCoroutine(PlayIdleEnd());
+    }
+
     void OnPlayerDead()
     {
         inputLocked = true;
@@ -1536,6 +1606,8 @@ public class CardManager : Singleton<CardManager>
         if (EndingManager.HasInstance)
         {
             EndingManager.Instance.ReportDeath(player.LastHit, player.LastHitBy);
+            if (player.LastHit == DeathCause.Question)   // 골렘의 질문 카드에 죽어도 '면접 골렘 탈락' 엔딩
+                EndingManager.Instance.ReportDeath(DeathCause.Boss, "Boss_Golem");
             GameManager.Instance.EndRun();   // 경력 기록 (근무 일수, 최고 직급)
             newEndings.AddRange(EndingManager.Instance.RunUnlocked);
         }

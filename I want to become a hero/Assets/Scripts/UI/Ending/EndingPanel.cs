@@ -91,6 +91,7 @@ public class EndingPanel : MonoBehaviour
         if (!EndingManager.HasInstance) return;
         if (!built) Build();
         GameManager.SaveValue(SeenKey, true);
+        if (CardManager.HasInstance) CardManager.Instance.IdleHold = true;
         Opened?.Invoke();
 
         root.SetActive(true);
@@ -108,6 +109,7 @@ public class EndingPanel : MonoBehaviour
     public void Close()
     {
         detail.Close();   // 상세 패널이 열려 있으면 같이 닫기
+        if (CardManager.HasInstance) CardManager.Instance.IdleHold = false;
 
         if (!root.activeSelf) return;
         anim?.Kill();
@@ -186,7 +188,7 @@ public class EndingPanel : MonoBehaviour
     void OnCardClicked(EndingCardUI card)
     {
         if (card.Owned) detail.Open(card.Data);
-        else card.PlayLocked();
+        else detail.Open(card.Data, true);   // 못 모은 카드: ???와 힌트
     }
 
     static Color TabColor(Tab t) => t.all ? GameColors.I.gold : TabColor(t.tab);

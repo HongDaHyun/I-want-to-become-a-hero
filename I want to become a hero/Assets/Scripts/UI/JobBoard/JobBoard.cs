@@ -61,6 +61,8 @@ public class JobBoard : MonoBehaviour
     readonly List<RectTransform> stack = new List<RectTransform>();    // 위에서부터
     readonly List<Color> depthColors = new List<Color>();              // 위에서부터 깊이별 종이 색
 
+    public NewsPage TopPage => top;              // 도움말이 가리킬 지금 면
+    public bool HasSelection => selected != null;   // 공고를 골랐는지
     NewsPage top;            // 지금 보이는 면
     int topIssue;            // 지금 호가 처음 호에서 몇 번째인지
     JobPostingUI selected;

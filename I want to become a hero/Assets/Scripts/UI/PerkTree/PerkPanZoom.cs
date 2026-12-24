@@ -41,6 +41,7 @@ public class PerkPanZoom : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndD
     Tween focusTween;
 
     public float Zoom => zoom;
+    public bool Locked { get; set; }   // true면 드래그·확대·축소를 막음 (도움말 중)
 
     void Start()
     {
@@ -64,6 +65,8 @@ public class PerkPanZoom : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndD
 
     public void OnBeginDrag(PointerEventData e)
     {
+        if (Locked) return;   // 드래그를 시작하지 않으면 OnDrag도 무시됨 (두 손가락 확대·축소도 같이 막힘)
+
         focusTween?.Kill();
         velocity = Vector2.zero;
         pointers[e.pointerId] = e.position;
@@ -96,6 +99,7 @@ public class PerkPanZoom : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndD
 
     public void OnScroll(PointerEventData e)
     {
+        if (Locked) return;
         focusTween?.Kill();
         ZoomAt(ToLocal(e.position), zoom * (1f + e.scrollDelta.y * wheelSpeed));
     }

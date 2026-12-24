@@ -62,6 +62,8 @@ public class GameOverCutscene : MonoBehaviour
     [SerializeField] float panelFade = 0.3f;
     [SerializeField, Range(0f, 1f)] float panelDimAlpha = 0.8f;
     [SerializeField] EndingReceipt receipt;              // 새로 모은 엔딩 영수증 (비우면 생략)
+    [SerializeField] SpeechBubble speechBubble;          // 첫 게임 오버 안내용 말풍선 (비우면 안내 생략)
+    const string GuideKey = "gameover.guideSeen";        // 안내를 이미 봤는지 (ES3)
 
     [Title("인사기록카드 글자")]
     [SerializeField] string turnFormat = "{0}일";
@@ -217,9 +219,45 @@ public class GameOverCutscene : MonoBehaviour
         if (receipt != null && newEndings != null && newEndings.Count > 0)
             yield return receipt.Play(newEndings);
 
+        yield return FirstGuide();   // 처음 게임 오버일 때만 퇴직금·퇴직증명서·사원증 안내
         panelGroup.interactable = true;
         specUpButton.onClick.RemoveAllListeners();
         specUpButton.onClick.AddListener(GoSpecUp);
+    }
+
+    // 처음 게임 오버가 됐을 때만: 퇴직금 / 퇴직증명서 / 사원증 안내 (한 번 보면 다시 안 나옴)
+    IEnumerator FirstGuide()
+    {
+        if (speechBubble == null || GameManager.LoadValue(GuideKey, false)) yield break;
+        GameManager.SaveValue(GuideKey, true);   // 도중에 넘겨도 한 번만 보이게 먼저 저장
+
+        // 1) 퇴직금 칸을 가리키며
+        RectTransform severanceRt = severanceTxt != null ? severanceTxt.rectTransform : panel;
+        yield return speechBubble.Say(severanceRt, new[]
+        {
+            "수고했어요!\n퇴직금은 이 회사에서 모은 돈에\n직급 퇴직금을 더한 금액이에요.",
+        });
+
+        // 2) 도장을 가리키며
+        RectTransform stampRt = panelStamp != null ? panelStamp.rectTransform : panel;
+        yield return speechBubble.Say(stampRt, new[]
+        {
+            "다양한 방식으로 퇴사할수록\n퇴직증명서가 한 장씩 모여요.",
+            "퇴직증명서를 모으면\n승진 확률이 올라가요!",
+        });
+
+        // 3) 사원증(이름표)을 가리키며 (말풍선이 사원증 아래에 뜸)
+        XPBar xp = FindAnyObjectByType<XPBar>();
+        bool tagFound = xp != null && xp.NameTag != null;
+        speechBubble.PlaceBelow = tagFound;
+        yield return speechBubble.Say(tagFound ? xp.NameTag : panel, new[]
+        {
+            tagFound ? "이 사원증을 누르면\n모은 퇴직증명서를 볼 수 있어요."
+                     : "게임 화면 왼쪽 위,\n직급이 적힌 사원증을 누르면\n모은 퇴직증명서를 볼 수 있어요.",
+        });
+
+        // 4) 스펙업 버튼 위에 열어 둠 (탭 막이 없이 → 버튼을 바로 누를 수 있음)
+        yield return speechBubble.Say((RectTransform)specUpButton.transform, new[] { "그럼 스펙업 하러\n가볼까요?" }, true);
     }
 
     void FillPanel(PlayerData data, DeathCause cause)
@@ -254,6 +292,7 @@ public class GameOverCutscene : MonoBehaviour
     {
         if (restarting) return;   // 연타 방지
         restarting = true;
+        if (speechBubble != null) StartCoroutine(speechBubble.Close());   // 열어 둔 말풍선 닫기 + BGM 먹먹함 해제
         SceneFader.Load(perkTreeScene);
     }
 

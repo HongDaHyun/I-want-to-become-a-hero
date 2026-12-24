@@ -1,10 +1,10 @@
 id,name,desc,parents,cost,stat,value,key,size,sprite
 net_1,인맥,아는 사람이 많으면 길이 보인다.,,40,,0.2,Npc_Pantry,Big,Icon_Network_Pantry
 net_2,탕비실 단골,나는 힘들ㄸㅐ마다 탕비실에 간ㄷr.,net_1,70,CoffeeLuck,0.05,,Small,Icon_Network_Coffee
-net_3,싸구려 커피,커피는 한잔에 10코인이 적당하다.,net_2,80,CoffeeLuck,0.05,,Small,Icon_Network_Coffee
-net_4,라인,회사는 라인이다.,net_3,300,,0.1,Npc_Toad,Mid,Icon_Network_Line
-net_5a,금꺼비와 친분,과장님이 은근슬쩍 좋은 정보를 흘려준다.,net_4,500,ToadChance,0.05,,Small,Icon_Network_Toad
-net_5b,무딘 입맛,커피맛에 둔감해졌다./카페인과 얼음만 있으면 된다.,net_4,400,CoffeeLuck,0.1,,Small,Icon_Network_Coffee
+net_3,싸구려 커피,커피는 한잔에 10코인이 적당하다.,net_2,90,CoffeeLuck,0.05,,Small,Icon_Network_Coffee
+net_4,라인,회사는 라인이다.,net_3,200,,0.1,Npc_Toad,Mid,Icon_Network_Line
+net_5a,금꺼비와 친분,과장님이 은근슬쩍 좋은 정보를 흘려준다.,net_4,400,ToadChance,0.05,,Small,Icon_Network_Toad
+net_5b,무딘 입맛,커피맛에 둔감해졌다./카페인과 얼음만 있으면 된다.,net_4,300,CoffeeLuck,0.1,,Small,Icon_Network_Coffee
 net_6a,금꺼비의 애착인형,과장님이 내가 마음에 드셨나보다./금요일 밤마다 나를 부른다.,net_5a,800,ToadChance,0.1,,Small,Icon_Network_Toad
 net_6b,황금비율,요정의 실력이 점점 늘어난다.,net_5b,700,CoffeeLuck,0.1,,Small,Icon_Network_Coffee
 net_7,청소 아주머니,새로운 청소부가 들어왔다./열정이 대단하시다던데...,net_6a;net_6b,1000,,0.1,Npc_Cleaner,Mid,Icon_Network_Slime

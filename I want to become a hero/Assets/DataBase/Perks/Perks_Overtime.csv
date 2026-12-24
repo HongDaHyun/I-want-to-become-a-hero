@@ -1,9 +1,9 @@
 id,name,desc,parents,cost,stat,value,key,size,sprite
-ot_1,야근,남들 퇴근할 때 한 번 더 배운다.,,50,,0.1,,Big,
-ot_2,철야,해 뜨는 사무실 풍경이 익숙해졌다.,ot_1,80,,0.1,,Small,
-ot_3,주말 출근,월화수목금금금.,ot_2,120,,0.1,,Small,Icon_Overtime_Weekend
-ot_4a,워라불,Work-Life 불균형,ot_3,260,,0.1,,Small,Icon_Overtime_WorkLife
-ot_4b,조기 출근,아침형 인간이 되었다.,ot_3,280,,0.1,,Small,Icon_Overtime_Early
+ot_1,야근,남들 퇴근할 때 한 번 더 배운다.,,40,,0.1,,Big,
+ot_2,철야,해 뜨는 사무실 풍경이 익숙해졌다.,ot_1,70,,0.1,,Small,
+ot_3,주말 출근,월화수목금금금.,ot_2,110,,0.1,,Small,Icon_Overtime_Weekend
+ot_4a,워라불,Work-Life 불균형,ot_3,220,,0.1,,Small,Icon_Overtime_WorkLife
+ot_4b,조기 출근,아침형 인간이 되었다.,ot_3,230,,0.1,,Small,Icon_Overtime_Early
 ot_5,안전 점검,덫 하나에 보고서 한장.../(덫을 제거하면 경험치를 획득함),ot_4a;ot_4b,500,TrapExp,0.5,,Mid,Icon_Overtime_SafetyIn
 ot_6a,잡무,일을 짬처리 당했다.,ot_5,600,,0.1,,Small,Icon_Overtime_Chores
 ot_6b,에이스,일이 익숙해지면 편해질 것 같았다./하지만 편해진만큼 일이 늘어난다.,ot_5,650,,0.1,,Small,Icon_Overtime_Ace

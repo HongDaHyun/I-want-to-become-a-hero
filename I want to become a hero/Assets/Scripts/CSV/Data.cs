@@ -311,6 +311,7 @@ public struct EndingData
     public int count;           // 조건 횟수 (순직은 1)
     public string reason;       // 사유
     public string note;         // 비고 (/ = 줄바꿈)
+    public string hint;         // 잠긴 엔딩을 눌렀을 때 보여 줄 힌트 (/ = 줄바꿈)
     public Security security;   // 보안 등급 (일반 +1% / 대외비 +2% / 극비 +3%)
     public Sprite iconSprite;      // 퇴직증명서 카드의 작은 그림 (비우면 없음)
     public Sprite portraitSprite;  // 퇴직 증명서의 큰 그림 (비우면 없음)

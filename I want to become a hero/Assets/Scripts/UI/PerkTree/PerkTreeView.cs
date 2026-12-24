@@ -70,6 +70,17 @@ public class PerkTreeView : MonoBehaviour
 
     PerkManager pm;
 
+    public System.Func<string, bool> ClickFilter { get; set; }   // 도움말 중에 누를 수 있는 노드만 허용 (null이면 전부)
+
+    public bool TryGetNode(string id, out RectTransform rect, out Vector2 position)
+    {
+        rect = null;
+        position = default;
+        if (!nodes.TryGetValue(id, out PerkNodeUI n) || !positions.TryGetValue(id, out position)) return false;
+        rect = (RectTransform)n.transform;
+        return true;
+    }
+
     void Start()
     {
         pm = PerkManager.Instance;
@@ -316,6 +327,7 @@ public class PerkTreeView : MonoBehaviour
     // 노드를 누르면 설명 팝업 (팝업이 없으면 예전처럼 바로 구매)
     void OnNodeClicked(PerkNodeUI node)
     {
+        if (ClickFilter != null && !ClickFilter(node.Id)) { node.PlayDeny(); return; }   // 도움말 중 다른 노드는 도리도리
         if (popup != null && pm.TryGetPerk(node.Id, out PerkData data))
         {
             popup.Show(data, IconFor(data));
