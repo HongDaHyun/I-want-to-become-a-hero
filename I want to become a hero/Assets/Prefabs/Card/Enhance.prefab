@@ -615,7 +615,8 @@ MonoBehaviour:
   subValueTxt: {fileID: 5358293712960950225}
   hpIcon: {fileID: 4126007636788735617}
   isCharacter: 0
-  shieldMul: 1.5
+  longPressTime: 0.4
+  shieldMul: 2
   suspense: 0.45
 --- !u!1 &7030063200873733837
 GameObject:

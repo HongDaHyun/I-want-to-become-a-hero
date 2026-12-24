@@ -15802,8 +15802,8 @@ RectTransform:
   - {fileID: 1442095971}
   - {fileID: 1624011220}
   - {fileID: 1848787929}
-  - {fileID: 1721147401}
   - {fileID: 1984974489}
+  - {fileID: 1721147401}
   - {fileID: 1120701624}
   - {fileID: 104804042}
   m_Father: {fileID: 0}
@@ -15842,6 +15842,10 @@ MonoBehaviour:
   xpWidthRatio: 1
   xpGap: 22
   xpTopMargin: 20
+  endingGrid: {fileID: 1142840035}
+  endingViewport: {fileID: 863094354}
+  endingSidePad: 22
+  endingCardRatio: 1.2265625
   buffBar: {fileID: 1340769793}
   buffGap: 14
 --- !u!1 &1214758442
@@ -17349,9 +17353,9 @@ MonoBehaviour:
   m_fontSize: 48
   m_fontSizeBase: 48
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_fontSizeMax: 48
   m_fontStyle: 0
   m_HorizontalAlignment: 4
   m_VerticalAlignment: 512
@@ -17365,7 +17369,7 @@ MonoBehaviour:
   m_charWidthMaxAdj: 0
   m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 1
+  m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
@@ -20830,6 +20834,7 @@ GameObject:
   - component: {fileID: 1721147402}
   - component: {fileID: 1721147404}
   - component: {fileID: 1721147405}
+  - component: {fileID: 1721147406}
   m_Layer: 5
   m_Name: CutScene(Promote, GameOver)
   m_TagString: Untagged
@@ -20989,6 +20994,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e3ffdefc8a1e15446affd765aed8af2e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BgmMuffleWhenShown
+--- !u!114 &1721147406
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1721147400}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc42784cf147c0c48a680349fa168899, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.GraphicRaycaster
+  m_IgnoreReversedGraphics: 1
+  m_BlockingObjects: 0
+  m_BlockingMask:
+    serializedVersion: 2
+    m_Bits: 55
 --- !u!1 &1725339945
 GameObject:
   m_ObjectHideFlags: 0

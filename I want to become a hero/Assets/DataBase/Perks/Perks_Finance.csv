@@ -1,13 +1,13 @@
 id,name,desc,parents,cost,stat,value,key,size,sprite
 fin_1,재테크,월급만으로는 부족하다. 돈이 일하게 하자.,,40,,0.05,,Big,
-fin_2,청약통장 가입,청약통장에 가입했다./집을 살 수 있을까?,fin_1,70,,0.05,,Small,Icon_Finance_Bank
-fin_3a,주식 공부,차트를 보는 눈이 생겼다. 아마도.,fin_2,110,,0.05,,Small,Icon_Finance_Stock
-fin_3b,주식 투자,주식으로 돈을 벌 수 있다. 아마도.,fin_2,120,,0.05,,Small,Icon_Finance_Stock
-fin_4,부동산 투자,집값이 오르는 걸 보면 마음이 편하다.,fin_3a;fin_3b,200,,0.1,,Small,Icon_Finance_House
-fin_5,재테크 전문가,돈이 돈을 번다. 이제 나는 부자./(30일마다 코인 이자를 받음),fin_4,500,CoinInterest,0.05,,Mid,Icon_Finance_Expert
-fin_6a,코인 투자,코인도 손을 대보았다./하지만 아직 잘 모르겠다.,fin_5,600,,0.1,,Small,Icon_Coin
-fin_6b,적금 가입,매달 조금씩 모으는 습관이 생겼다.,fin_5,800,CoinInterest,0.05,,Small,Icon_Finance_Bank
-fin_7a,단타,야수의 심장으로 내 감을 믿는다.,fin_6a,1000,,0.15,,Small,Icon_Finance_Stock
-fin_7b,장기 투자,존버는 언제나 옳다.,fin_6b,1500,CoinInterest,0.05,,Small,Icon_Finance_Stock
-fin_8a,연봉 협상,떠날 때도 당당하게.,fin_7a,3000,SeveranceBonus,0.5,,Mid,Icon_Finance_Negotiation
-fin_8b,성과급,승진은 곧 보너스다.,fin_7b,4500,BonusPay,0.4,,Mid,Icon_Finance_Salary
+fin_2,청약통장 가입,청약통장에 가입했다./집을 살 수 있을까?,fin_1,60,,0.05,,Small,Icon_Finance_Bank
+fin_3a,주식 공부,차트를 보는 눈이 생겼다. 아마도.,fin_2,90,,0.05,,Small,Icon_Finance_Stock
+fin_3b,주식 투자,주식으로 돈을 벌 수 있다. 아마도.,fin_2,100,,0.05,,Small,Icon_Finance_Stock
+fin_4,부동산 투자,집값이 오르는 걸 보면 마음이 편하다.,fin_3a;fin_3b,180,,0.1,,Small,Icon_Finance_House
+fin_5,재테크 전문가,돈이 돈을 번다. 이제 나는 부자./(30일마다 코인 이자를 받음),fin_4,350,CoinInterest,0.05,,Mid,Icon_Finance_Expert
+fin_6a,코인 투자,코인도 손을 대보았다./하지만 아직 잘 모르겠다.,fin_5,500,,0.1,,Small,Icon_Coin
+fin_6b,적금 가입,매달 조금씩 모으는 습관이 생겼다.,fin_5,600,CoinInterest,0.05,,Small,Icon_Finance_Bank
+fin_7a,단타,야수의 심장으로 내 감을 믿는다.,fin_6a,800,,0.15,,Small,Icon_Finance_Stock
+fin_7b,장기 투자,존버는 언제나 옳다.,fin_6b,900,CoinInterest,0.05,,Small,Icon_Finance_Stock
+fin_8a,연봉 협상,떠날 때도 당당하게.,fin_7a,1500,SeveranceBonus,0.5,,Mid,Icon_Finance_Negotiation
+fin_8b,성과급,승진은 곧 보너스다.,fin_7b,2000,BonusPay,0.4,,Mid,Icon_Finance_Salary

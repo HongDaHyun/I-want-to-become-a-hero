@@ -86,6 +86,18 @@ public class CoinBagUI : MonoBehaviour
         }
     }
 
+    // 코인 조각 하나가 worldFrom에서 튀어나와 target으로 날아간다 (코인 수는 바뀌지 않음, 고블린 도둑질용)
+    public void FlyPiece(Vector3 worldFrom, RectTransform target, float spread, System.Action onArrive)
+    {
+        Vector2 from = (Vector2)fxLayer.InverseTransformPoint(worldFrom) - fxLayer.rect.center;
+        Gem piece = PoolManager.Instance.GetFromPool<Gem>(piecePool);
+        piece.transform.SetParent(fxLayer, false);
+
+        AudioManager.Play(Sfx.CoinDrop);
+        Vector2 scatter = from + Random.insideUnitCircle * spread;
+        piece.Play(from, scatter, target, 0.05f, flyDuration, onArrive);
+    }
+
     // 가방에서 코인 조각이 빠져나가 target으로 날아간다 (숫자는 바로 줄어듦). 다 도착하면 onDone
     public void TakeCoins(RectTransform target, int amount, float spread, System.Action onDone)
     {

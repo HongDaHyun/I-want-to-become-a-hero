@@ -71,8 +71,20 @@ public struct MonsterData
     public Rank maxRank;   // 이 직급까지 등장 (비우면 끝까지)
     public Sprite sprite;
     public Sprite hurtSprite;
+    public MonsterTrait trait;   // 특성 (비우면 None)
+    public Sprite altSprite;     // 해골: 뼈더미 그림 (비우면 그림은 그대로, 흐려지기만 함)
 }
 
+// 몬스터 특성 (Monsters.csv의 trait 열)
+public enum MonsterTrait
+{
+    None,
+    Thief,    // 고블린: 옆 코인을 훔치고, 오래 두면 도망
+    Undead,   // 해골: 쓰러지면 뼈더미 → 안 밟으면 절반 체력으로 부활
+    Runner,   // 쥐: 한 방에 안 죽으면 다른 카드와 자리 바꿈
+    Split,    // 풀슬라임: 맞고 살아남으면 체력을 나눠 분신 생성
+    Mini,     // 분열 슬라임: 풀슬라임이 분열해서만 나옴 (무작위 등장에서 제외)
+}
 
 // 보스 (Bosses.csv). id = PoolManager의 풀 이름 = Dungeons.txt의 boss 칸
 [Serializable]

@@ -33,7 +33,7 @@ public class JobBoardGuide : SceneGuide
         // 1~2) 호수 = 경력
         yield return Say(issue, true, false, "신문의 '호'를 볼까요?\n호수로 내 경력을 알 수 있어요.");
         yield return Say(issue, true, false,
-            $"지금 {days + 1}호니까\n지금까지 {days}일을 일했다는 뜻이에요.",
+            $"지금 {days}호니까\n지금까지 {days}일을 일했다는 뜻이에요.",
             "이 일수가 지원 자격의\n'경력'이 돼요. 꼭 기억해 두세요!");
 
         // 3~4) 공고와 지원 자격

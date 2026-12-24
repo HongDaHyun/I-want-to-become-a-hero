@@ -64,6 +64,22 @@ public class Card_Coin : Card
         transform.DOPunchScale(Vector3.one * 0.2f, 0.3f, 6, 0.5f).SetLink(gameObject);
     }
 
+    // 고블린이 훔침 (최소 1은 남김)
+    public void Steal(int n)
+    {
+        Amount = Mathf.Max(1, Amount - n);
+        Init(Index, CurrentName, CurrentSprite, hp: Amount);
+        transform.DOKill(true);
+        transform.DOPunchScale(Vector3.one * 0.1f, 0.2f, 6, 0.5f).SetLink(gameObject);
+    }
+
+    // 고블린이 토해낸 코인을 더함
+    public void AddAmount(int n)
+    {
+        Amount += n;
+        Init(Index, CurrentName, CurrentSprite, hp: Amount);
+    }
+
     // 피격으로 숫자가 깎이면 실제 양과 그림(보따리 → 코인)도 맞춘다
     protected override void OnHitValueChanged(int value)
     {

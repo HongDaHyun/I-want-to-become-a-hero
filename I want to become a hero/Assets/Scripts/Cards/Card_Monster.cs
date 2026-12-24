@@ -9,6 +9,21 @@ public class Card_Monster : Card
 
     // 이번 상호작용으로 몬스터가 처치됐는지 → 처치됐을 때만 플레이어가 이 칸으로 이동한다
     bool defeated;
+
+    [Header("특성")]
+    [SerializeField] int stealPerTurn = 1;   // 고블린: 턴마다 훔치는 양
+    [SerializeField] int escapeAfter = 3;    // 고블린: 이만큼 훔치면 도망
+    [SerializeField] int reviveTurns = 3;    // 해골: 뼈더미가 부활하기까지 턴
+
+    MonsterData mData;
+    MonsterTrait trait;
+    public int Stolen { get; private set; }   // 고블린이 훔친 코인 (처치하면 돌려줌)
+    int stealCount, reviveLeft;
+    bool bones, revived;                      // 뼈더미 상태 / 이미 한 번 부활했음
+
+    bool WillRise => trait == MonsterTrait.Undead && !revived;   // 지금 쓰러지면 뼈더미가 되는가
+    const string BoneName = "뼈더미";
+
     public override bool AdvanceAfterInteract => false;   // 처치해도 플레이어는 이동하지 않음 (자리에 코인 카드가 생김)
 
     // 처치 시 경험치 (= 젬 개수) = 최대 체력 ÷ 2 (정수 나눗셈이라 자동 내림, 최소 1개)
@@ -16,13 +31,22 @@ public class Card_Monster : Card
 
     // 체력 = CSV 체력 ± 스테이지 레벨 (Card.RollByStage)
     // fixedHp: 0보다 크면 무작위 대신 이 체력 (튜토리얼)
-    public void Setup(int index, MonsterData data, int fixedHp = 0)
-        => Init(index, data.name, data.sprite, data.hurtSprite,
-                hp: fixedHp > 0 ? fixedHp : RollByStage(data.hp), id: data.id);   // 몬스터는 공격력 없음
+    public void Setup(int index, MonsterData data, int fixedHp = 0, bool noTrait = false)
+    {
+        this.mData = data;
+        trait = noTrait ? MonsterTrait.None : data.trait;
+        Init(index, data.name, data.sprite, data.hurtSprite,
+             hp: fixedHp > 0 ? fixedHp : RollByStage(data.hp), id: data.id);   // 몬스터는 공격력 없음
+        ShowCount(trait == MonsterTrait.Thief, escapeAfter);   // 고블린만 카운트 아이콘 (도망가기까지 남은 횟수)
+    }
+
+    public MonsterData Data => mData;
 
     protected override void OnReset()
     {
         defeated = false;
+        Stolen = 0; stealCount = 0; reviveLeft = 0;
+        bones = false; revived = false;
     }
 
     // 플레이어가 이 몬스터와 부딪혔을 때
@@ -30,10 +54,26 @@ public class Card_Monster : Card
     {
         defeated = false;
 
+        if (bones)   // 뼈더미를 밟음 → 완전 처치
+        {
+            yield return Stomp(player, board);
+            yield break;
+        }
+
         if (player.HasWeapon)
             yield return FightWithWeapon(player, board);
         else
             yield return FightBareHanded(player, board);
+
+        if (defeated && WillRise)   // 해골: 처치 대신 뼈더미
+        {
+            defeated = false;
+            yield return BecomeBones(board);
+        }
+        else if (!defeated && !IsDead && !player.IsDead)   // 살아남음 → 쥐 도주 / 슬라임 분열
+        {
+            yield return OnSurvived(board);
+        }
 
         if (defeated) yield return board.ReplaceCard(this);   // 추가: 처치 → 이 자리에 코인 카드
     }
@@ -69,7 +109,7 @@ public class Card_Monster : Card
         if (healed > 0) yield return player.PlayHeal().WaitForCompletion();   // 하트 통통
 
         defeated = IsDead;
-        if (defeated) board.PlayExpGems(this, Exp);
+        if (defeated && !WillRise) board.PlayExpGems(this, Exp);
     }
 
     // 무기가 없을 때: 몬스터의 현재 체력만큼 플레이어가 피해를 입는다
@@ -101,7 +141,7 @@ public class Card_Monster : Card
         if (defeated)
         {
             TakeDmg(Hp);                     // 맨손으로 잡아도 쓰러진 것 → 체력 0 (처치 집계, 사라지기 전 숫자도 0)
-            board.PlayExpGems(this, Exp);
+            if (!WillRise) board.PlayExpGems(this, Exp);
         }
     }
 
@@ -124,5 +164,118 @@ public class Card_Monster : Card
         yield return atk.WaitForCompletion();
 
         defeated = false;   // 몬스터는 남음 → 이 칸으로 이동하지 않음
+    }
+
+    // ───────── 특성 ─────────
+
+    // 턴이 끝날 때: 고블린 도둑질 / 뼈더미 부활 카운트
+    public override IEnumerator OnTurnEnd(CardManager board)
+    {
+        if (bones) { yield return ReviveTick(board); yield break; }
+        if (trait == MonsterTrait.Thief && !IsDead) yield return StealTick(board);
+    }
+
+    // 고블린: 옆 코인 카드(양 2 이상) 중 하나에서 훔침. escapeAfter번 훔치면 도망
+    IEnumerator StealTick(CardManager board)
+    {
+        Card_Coin target = null;
+        int seen = 0;
+        foreach (Vector2Int d in CardManager.AdjDirs)
+            if (board.GetNeighbor(Index, d.x, d.y) is Card_Coin c && c.Amount >= 2 && Random.Range(0, ++seen) == 0)
+                target = c;
+        if (target == null) yield break;
+
+        target.Steal(stealPerTurn);                        // 코인 카드 숫자는 바로 줄어듦
+        yield return board.FlyStolenCoin(target, this);    // 코인 조각이 튀어나와 고블린에게 날아감
+        Stolen += stealPerTurn;
+        stealCount++;
+        SetDmg(escapeAfter - stealCount);                  // 카운트 아이콘: 도망가기까지 남은 횟수
+        PunchCount();
+        yield return transform.DOPunchScale(Vector3.one * 0.12f, 0.2f, 6, 0.5f).SetLink(gameObject).WaitForCompletion();
+
+        if (stealCount >= escapeAfter)   // 훔친 코인을 들고 도망 (다른 카드로 바뀜)
+        {
+            board.PlayTextFx(this, "도망!", GameColors.I.gray);
+            yield return board.ReplaceCard(this, board.SpawnFresh);
+        }
+    }
+
+    // 해골: 쓰러지면 뼈더미 (Hp는 0 그대로, 이름 옆 숫자 = 부활까지 남은 턴)
+    IEnumerator BecomeBones(CardManager board)
+    {
+        bones = true;
+        reviveLeft = reviveTurns + 1;
+        SetName(BoneName);
+        ShowCount(true, reviveLeft);   // 부활까지 남은 턴
+        if (mData.altSprite != null) ChangePortrait(mData.altSprite);
+        board.PlayTextFx(this, "뼈더미!", GameColors.I.gray);
+        yield return transform.DOPunchScale(Vector3.one * 0.15f, 0.25f, 6, 0.5f).SetLink(gameObject).WaitForCompletion();
+    }
+
+    IEnumerator ReviveTick(CardManager board)
+    {
+        reviveLeft--;
+        if (reviveLeft > 0) { SetDmg(reviveLeft); PunchCount(); yield break; }
+
+        bones = false;
+        revived = true;   // 한 번만 부활
+        ChangePortrait(mData.sprite);
+        SetName(CardName);
+        SetHp(Mathf.CeilToInt(MaxHp / 2f));
+        board.PlayTextFx(this, "부활!", GameColors.I.lime);
+        yield return transform.DOPunchScale(Vector3.one * 0.2f, 0.3f, 6, 0.5f).SetLink(gameObject).WaitForCompletion();
+    }
+
+    // 뼈더미를 밟음: 완전 처치 (경험치 + 이 자리에 코인 카드)
+    IEnumerator Stomp(Card_Player player, CardManager board)
+    {
+        yield return player.PlayAttack().WaitForCompletion();
+        bones = false;
+        revived = true;
+        board.PlayExpGems(this, Exp);
+        defeated = true;
+        yield return board.ReplaceCard(this);   // Hp가 0이라 처치로 집계됨
+    }
+
+    // 맞고 살아남았을 때
+    IEnumerator OnSurvived(CardManager board)
+    {
+        switch (trait)
+        {
+            case MonsterTrait.Runner:
+                yield return board.SwapWithRandom(this);
+                break;
+            case MonsterTrait.Split:
+                yield return Split(board);
+                break;
+        }
+    }
+
+    // 풀슬라임: 남은 체력을 반으로 나눠, 나와 옆 카드를 둘 다 분열 슬라임으로 바꾼다
+    IEnumerator Split(CardManager board)
+    {
+        if (Hp < 2) yield break;
+        Card victim = board.PickSplitTarget(this);
+        if (victim == null) yield break;
+
+        int other = Hp / 2;   // 새로 생기는 쪽 (내림), 맞은 쪽은 올림
+        board.PlayTextFx(this, "분열!", GameColors.I.lime);
+        yield return board.SplitSlime(this, victim, Hp - other, other);
+    }
+
+    // 카운트 아이콘 (카드 오른쪽 위): 켜고 끄기 / 숫자 바꾸기
+    void ShowCount(bool on, int value = 0)
+    {
+        if (subValueIcon == null) return;
+        subValueIcon.gameObject.SetActive(on);
+        if (on) SetDmg(value);
+    }
+
+    void PunchCount()
+    {
+        if (subValueIcon == null) return;
+        subValueIcon.DOKill(true);
+        subValueIcon.localScale = Vector3.one;
+        subValueIcon.DOPunchScale(Vector3.one * 0.3f, 0.25f, 6, 0.5f).SetLink(gameObject);
     }
 }

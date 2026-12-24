@@ -15,6 +15,7 @@ public class EndingPanel : MonoBehaviour
 {
     public const string SeenKey = "ending.panelSeen";   // 퇴직증명서를 한 번이라도 열어 봤는지 (ES3)
     public static event Action Opened;                  // 열릴 때 (사원증 알림 끄기용)
+    public static event Action Shown;                   // 패널이 켜진 직후 (카드 칸 크기 계산용)
 
     [Serializable]
     public class Tab
@@ -95,6 +96,7 @@ public class EndingPanel : MonoBehaviour
         Opened?.Invoke();
 
         root.SetActive(true);
+        Shown?.Invoke();
         Select(0);   // 열 때마다 전체 탭부터
         scroll.verticalNormalizedPosition = 1f;   // 맨 위부터
 

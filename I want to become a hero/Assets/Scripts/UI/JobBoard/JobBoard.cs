@@ -249,7 +249,7 @@ public class JobBoard : MonoBehaviour
             int year = total / 360 + 1;
             int month = total % 360 / 30 + 1;
             int date = total % 30 + 1;
-            page.issueTxt.text = string.Format(issueFormat, day, year, month, date);
+            page.issueTxt.text = string.Format(issueFormat, day - 1, year, month, date);
         }
 
         if (page.priceTxt != null)

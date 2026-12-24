@@ -13,7 +13,7 @@ public class Card_Enhance : Card
     public override CardType Type => CardType.Item;
 
     const float BaseChance = 0.6f;                                    // 레벨 1일 때 성공 확률 (레벨이 오르면 ÷ 레벨)
-    [SerializeField] float shieldMul = 1.5f;                          // 방패 상승폭 = 레벨 × 이 값 (올림)
+    [SerializeField] float shieldMul = 2f;                          // 방패 상승폭 = 레벨 × 이 값 (올림)
 
     [Title("두근두근 연출")]
     [SerializeField] float suspense = 0.45f;   // 결과 전에 카드가 떨리는 시간
@@ -29,11 +29,18 @@ public class Card_Enhance : Card
 
         int maxLevel = Mathf.Max(1, data.maxLevel + StageLevel - 1);      // 스테이지마다 최대 +1 (1스테이지 = CSV 값 그대로)
         int level = UnityEngine.Random.Range(1, maxLevel + 1);            // 1 ~ maxLevel
-        Amount = IsWeapon ? level : Mathf.CeilToInt(level * shieldMul);   // 방패는 1.5배
+        Amount = IsWeapon ? level : Mathf.CeilToInt(level * shieldMul);   // 방패는 2배
         Percent = Mathf.RoundToInt(BaseChance * 100f / level);            // 60% ÷ 레벨
 
         Init(index, data.name, data.sprite, hp: Amount, dmg: Percent);    // main: 상승폭, sub: 확률
         subValueTxt.text = $"{Percent}<size=70%>%</size>";
+    }
+
+    // 숫자가 새로 그려질 때마다 확률에 %를 다시 붙임 (Card가 숫자만 덮어쓰기 때문)
+    protected override void RefreshStatsUI()
+    {
+        base.RefreshStatsUI();
+        if (subValueTxt != null) subValueTxt.text = $"{Percent}<size=70%>%</size>";
     }
 
     // 피격으로 숫자가 깎이면 실제 상승폭도 맞춘다 (main = 상승폭)

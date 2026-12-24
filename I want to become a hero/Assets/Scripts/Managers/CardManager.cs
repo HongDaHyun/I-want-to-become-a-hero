@@ -422,12 +422,12 @@ public class CardManager : Singleton<CardManager>
         return card;
     }
 
-    Card_Monster SpawnMonster(int idx)
+    Card_Monster SpawnMonster(int idx, bool noTrait = false)
     {
         Rank rank = GameManager.Instance.rank;
 
         // 지금 직급이 minRank ~ maxRank 사이인 몬스터만 후보
-        if (!cardDB.monsters.TryPickRandom(m => rank >= m.minRank && rank <= m.maxRank, out MonsterData data))
+        if (!cardDB.monsters.TryPickRandom(m => rank >= m.minRank && rank <= m.maxRank && m.trait != MonsterTrait.Mini, out MonsterData data))
         {
             Debug.LogWarning($"[CardManager] 직급 {rank}에 맞는 몬스터가 없습니다. 제한 없이 뽑습니다.");
 
@@ -439,7 +439,7 @@ public class CardManager : Singleton<CardManager>
         }
 
         Card_Monster card = Spawn<Card_Monster>("Monster", idx);
-        card.Setup(idx, data);
+        card.Setup(idx, data, 0, noTrait);
         return card;
     }
 
@@ -624,7 +624,9 @@ public class CardManager : Singleton<CardManager>
                 PlayDungeonBgm();   // 보스를 쓰러뜨리면 던전 곡으로 복귀
                 return SpawnExaminer(idx, Card_Examiner.Phase.Result);   // 보스를 쓰러뜨리면 인사 담당이 결과를 알려 줌
             case Card_Monster m:
-                return SpawnCoin(idx, m.MaxHp * monsterCoinMul);
+                Card_Coin loot = SpawnCoin(idx, m.MaxHp * monsterCoinMul);
+                if (m.Stolen > 0) loot.AddAmount(m.Stolen);   // 고블린이 훔친 코인을 도로 뱉음
+                return loot;
             case Card_Chest _ when Random.value < chestCoinChance:
                 return SpawnCoin(idx, Random.Range(chestCoinRange.x, chestCoinRange.y + 1));
             default:
@@ -746,6 +748,16 @@ public class CardManager : Singleton<CardManager>
 
         bool red = from is Card_Coin coin && coin.IsRed;   // 빨간 코인이면 빨간 조각
         coinBag.PlayCoins(from.transform.position, amount, cardSize.x * 0.45f, red);
+    }
+
+    // 고블린이 훔침: 코인 카드에서 코인 조각 하나가 튀어나와 고블린에게 날아간다 (도착할 때까지 대기)
+    public IEnumerator FlyStolenCoin(Card_Coin from, Card to)
+    {
+        if (coinBag == null) yield break;
+
+        bool done = false;
+        coinBag.FlyPiece(from.transform.position, (RectTransform)to.transform, cardSize.x * 0.3f, () => done = true);
+        yield return new WaitUntil(() => done);
     }
 
     // 플레이어 코인을 card 쪽으로 가져간다 (가방 → 카드로 조각이 날아감, 다 도착할 때까지 대기)
@@ -1412,6 +1424,84 @@ public class CardManager : Singleton<CardManager>
     public Card SpawnFresh(int idx) => SpawnRandom(idx);
 
 
+    // ───────── 몬스터 특성 도우미 ─────────
+
+    public static readonly Vector2Int[] AdjDirs =
+        { new Vector2Int(0, -1), new Vector2Int(0, 1), new Vector2Int(-1, 0), new Vector2Int(1, 0) };
+
+    public void PlayTextFx(Card target, string text, Color color) => ShowPopup(text, color, target.Index);
+
+    readonly List<Card> swapPool = new List<Card>();
+
+    // 쥐: 상하좌우 칸 중 플레이어와 가장 먼 칸의 카드와 자리를 바꾼다 (플레이어와는 바꾸지 않음)
+    //   지금 자리보다 플레이어에게서 멀어지는 칸이 없으면 제자리에 머문다
+    public IEnumerator SwapWithRandom(Card a)
+    {
+        Vector2Int pp = new Vector2Int(player.Index % width, player.Index / width);
+        int ax = a.Index % width, ay = a.Index / width;
+        int bestDist = (ax - pp.x) * (ax - pp.x) + (ay - pp.y) * (ay - pp.y);   // 현재 거리 (제곱)
+
+        swapPool.Clear();
+        foreach (Vector2Int d in AdjDirs)
+        {
+            Card c = GetNeighbor(a.Index, d.x, d.y);
+            if (c == null || c.Type == CardType.Player || c.Type == CardType.Boss
+                || c is Card_Examiner || replacing.Contains(c)) continue;
+
+            int cx = c.Index % width, cy = c.Index / width;
+            int dist = (cx - pp.x) * (cx - pp.x) + (cy - pp.y) * (cy - pp.y);
+            if (dist > bestDist) { bestDist = dist; swapPool.Clear(); swapPool.Add(c); }
+            else if (dist == bestDist && swapPool.Count > 0) swapPool.Add(c);   // 가장 먼 칸이 여러 개면 그중 무작위
+        }
+        if (swapPool.Count == 0) yield break;
+
+        Card b = swapPool[Random.Range(0, swapPool.Count)];
+        int ia = a.Index, ib = b.Index;
+        cards[ia] = b; cards[ib] = a;
+        a.SetIndex(ib); b.SetIndex(ia);
+
+        a.transform.SetAsLastSibling();
+        AudioManager.Play(Sfx.CardMove);
+        Sequence seq = DOTween.Sequence().SetLink(gameObject);
+        seq.Join(a.MoveTo(slotPos[ib], moveDuration));
+        seq.Join(b.MoveTo(slotPos[ia], moveDuration));
+        yield return seq.WaitForCompletion();
+    }
+
+    // 풀슬라임: 분신이 들어설 옆 카드 (플레이어·보스·NPC·몬스터·인사담당은 제외)
+    public Card PickSplitTarget(Card from)
+    {
+        Card pick = null;
+        int seen = 0;
+        foreach (Vector2Int d in AdjDirs)
+        {
+            Card c = GetNeighbor(from.Index, d.x, d.y);
+            if (c == null || replacing.Contains(c) || c is Card_Examiner) continue;
+            if (c.Type == CardType.Player || c.Type == CardType.Boss || c.Type == CardType.Npc || c.Type == CardType.Monster) continue;
+            if (Random.Range(0, ++seen) == 0) pick = c;
+        }
+        return pick;
+    }
+
+    // 체력을 정해서 몬스터 카드를 만든다
+    Card SpawnMonsterOf(MonsterData data, int idx, int hp)
+    {
+        Card_Monster card = Spawn<Card_Monster>("Monster", idx);
+        card.Setup(idx, data, hp);
+        return card;
+    }
+
+    // 풀슬라임 분열: slime(맞은 카드)과 victim(옆 카드)을 동시에 분열 슬라임(trait = Mini)으로 바꾼다
+    public IEnumerator SplitSlime(Card_Monster slime, Card victim, int hpSelf, int hpOther)
+    {
+        if (!cardDB.monsters.TryPickRandom(m => m.trait == MonsterTrait.Mini, out MonsterData child)) yield break;
+
+        int running = 2;
+        StartCoroutine(RunThen(ReplaceCard(slime, idx => SpawnMonsterOf(child, idx, hpSelf)), () => running--));
+        StartCoroutine(RunThen(ReplaceCard(victim, idx => SpawnMonsterOf(child, idx, hpOther)), () => running--));
+        yield return new WaitUntil(() => running == 0);
+    }
+
     // ───────── 튜토리얼 ─────────
 
     public void SetSpawnOverride(System.Func<int, Card> spawn) => spawnOverride = spawn;
@@ -1427,7 +1517,7 @@ public class CardManager : Singleton<CardManager>
     }
 
     // 튜토리얼 채움 카드: 턴마다 움직이지 않는 얌전한 카드 (몬스터)
-    public Card SpawnFiller(int idx) => SpawnMonster(idx);
+    public Card SpawnFiller(int idx) => SpawnMonster(idx, noTrait: true);
 
     // 엘리베이터로 fromFloor층 → 지금 직급 던전 층에 도착 (도착 층 카드는 SpawnRandom → spawnOverride)
     public IEnumerator ArriveByElevator(int fromFloor)
@@ -1462,7 +1552,7 @@ public class CardManager : Singleton<CardManager>
             case TutorialCard.Monster:
                 if (!cardDB.monsters.TryPickRandom(m => m.name == slot.name, out MonsterData md)) break;
                 Card_Monster monster = Spawn<Card_Monster>("Monster", idx);
-                monster.Setup(idx, md, slot.count);   // count = 고정 체력 (0이면 무작위)
+                monster.Setup(idx, md, slot.count, noTrait: true);
                 return monster;
 
             case TutorialCard.Potion:

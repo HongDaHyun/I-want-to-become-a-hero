@@ -45,20 +45,26 @@ MonoBehaviour:
       maxRank: 0
       sprite: {fileID: 21300000, guid: ff89d06096fc5e448a31fa32214a1036, type: 3}
       hurtSprite: {fileID: 0}
+      trait: 1
+      altSprite: {fileID: 0}
     - id: grassSlime
       name: "\uD480\uC2AC\uB77C\uC784"
-      hp: 4
+      hp: 5
       minRank: 0
       maxRank: 0
       sprite: {fileID: 21300000, guid: c845b0a31c5fd5c4eacd77ff3a0cb099, type: 3}
       hurtSprite: {fileID: 0}
+      trait: 4
+      altSprite: {fileID: 0}
     - id: mushroom
       name: "\uBC84\uC12F"
-      hp: 5
+      hp: 4
       minRank: 0
       maxRank: 0
       sprite: {fileID: 21300000, guid: deec9065ca793f44385c220e245549f0, type: 3}
       hurtSprite: {fileID: 0}
+      trait: 0
+      altSprite: {fileID: 0}
     - id: sheep
       name: "\uC591"
       hp: 3
@@ -66,6 +72,8 @@ MonoBehaviour:
       maxRank: 0
       sprite: {fileID: 21300000, guid: f1dc1df6ff41e964fb1cf98bf686b2d9, type: 3}
       hurtSprite: {fileID: 0}
+      trait: 0
+      altSprite: {fileID: 0}
     - id: dust
       name: "\uBA3C\uC9C0 \uBB49\uCE58"
       hp: 6
@@ -73,6 +81,8 @@ MonoBehaviour:
       maxRank: 1
       sprite: {fileID: 21300000, guid: 66b9015438237564c84672452d080d94, type: 3}
       hurtSprite: {fileID: 0}
+      trait: 0
+      altSprite: {fileID: 0}
     - id: skull
       name: "\uD574\uACE8"
       hp: 9
@@ -80,6 +90,8 @@ MonoBehaviour:
       maxRank: 1
       sprite: {fileID: 21300000, guid: 7dad6864a957a084783bf88490427c4f, type: 3}
       hurtSprite: {fileID: 0}
+      trait: 2
+      altSprite: {fileID: 21300000, guid: a24ef8ed0e405ea4eb4dbc7150e2e64d, type: 3}
     - id: mouse
       name: "\uC950"
       hp: 4
@@ -87,6 +99,17 @@ MonoBehaviour:
       maxRank: 1
       sprite: {fileID: 21300000, guid: cd1d8492f4577fd45a9574d855a9c745, type: 3}
       hurtSprite: {fileID: 0}
+      trait: 3
+      altSprite: {fileID: 0}
+    - id: miniSlime
+      name: "\uBD84\uC5F4 \uC2AC\uB77C\uC784"
+      hp: 2
+      minRank: 0
+      maxRank: 0
+      sprite: {fileID: 21300000, guid: e2b9eb024736cb64888eebb67bb5b02b, type: 3}
+      hurtSprite: {fileID: 0}
+      trait: 5
+      altSprite: {fileID: 0}
   bosses:
     csv: {fileID: 4900000, guid: 65516a73de6fe16439569225b43406dc, type: 3}
     rows:
@@ -557,6 +580,18 @@ MonoBehaviour:
     - key: Card_Boss_Golem
       hint: "\uBA74\uC811\uAD00 \uACE8\uB818\uC774\uB2E4!/\uC9C8\uBB38\uC5D0 \uB300\uB2F5\uD560 \uC900\uBE44\uB294 \uB410\uB098?"
       desc: "{sub}\uD134 \uB4A4 \uD328\uD134/\uC9C8\uBB38\uCE74\uB4DC \uC0DD\uC131"
+    - key: "\uACE0\uBE14\uB9B0"
+      hint: "\uB098\uB294 \uACE0\uBE14\uB9B0\uC774\uC57C!/\uC606\uC5D0 \uCF54\uC778\uC774 \uC788\uC73C\uBA74 \uD6D4\uCE60 \uAC70\uC57C.|\uC624\uB798 \uB450\uBA74 \uD6D4\uCE5C \uCC44 \uB3C4\uB9DD\uAC00!"
+      desc: "\uBB34\uAE30\uB098 \uBC29\uD328 \uBBF8\uBCF4\uC720\uC2DC \uD53C\uD574 -{main}/\uD134\uB9C8\uB2E4 \uC606 \uCF54\uC778 \uD6D4\uCE68"
+    - key: "\uD480\uC2AC\uB77C\uC784"
+      hint: "\uB098\uB294 \uD480\uC2AC\uB77C\uC784\uC774\uC57C!/\uB9DE\uACE0\uB3C4 \uC0B4\uC544\uB0A8\uC73C\uBA74 \uAC08\uB77C\uC9C8 \uC218 \uC788\uC5B4."
+      desc: "\uBB34\uAE30\uB098 \uBC29\uD328 \uBBF8\uBCF4\uC720\uC2DC \uD53C\uD574 -{main}/\uB9DE\uACE0 \uC0B4\uC544\uB0A8\uC73C\uBA74 \uBD84\uC5F4"
+    - key: "\uD574\uACE8"
+      hint: "\uB098\uB294 \uD574\uACE8\uC774\uC57C!/\uC4F0\uB7EC\uB728\uB824\uB3C4 \uB05D\uC774 \uC544\uB2C8\uC57C.|\uBF08\uB354\uBBF8\uB97C \uB20C\uB7EC\uC11C \uD655\uC2E4\uD788 \uB05D\uB0B4 \uC918!"
+      desc: "\uBB34\uAE30\uB098 \uBC29\uD328 \uBBF8\uBCF4\uC720\uC2DC \uD53C\uD574 -{main}/\uBF08\uB354\uBBF8\uAE4C\uC9C0 \uC644\uC804\uD788 \uCC98\uB9AC \uD544\uC694"
+    - key: "\uC950"
+      hint: "\uB098\uB294 \uC950\uC57C!/\uD55C \uBC29\uC5D0 \uBABB \uC7A1\uC73C\uBA74 \uB3C4\uB9DD\uAC08 \uAC70\uC57C."
+      desc: "\uBB34\uAE30\uB098 \uBC29\uD328 \uBBF8\uBCF4\uC720\uC2DC \uD53C\uD574 -{main}/\uD55C \uBC88\uC5D0 \uBABB \uC7A1\uC73C\uBA74 \uB3C4\uB9DD\uAC10"
   companies:
     csv: {fileID: 4900000, guid: e6eb679ce40f702439de018c848f2ad5, type: 3}
     rows:
@@ -770,7 +805,7 @@ MonoBehaviour:
       desc: "\uCE6D\uCC2C \uD55C\uB9C8\uB514\uB85C \uD68C\uC758\uC2E4 \uACF5\uAE30\uB97C \uBC14\uAFBC\uB2E4."
       branch: 0
       parents: charm_2
-      cost: 100
+      cost: 80
       stat: 0
       value: 0.01
       key: 
@@ -781,7 +816,7 @@ MonoBehaviour:
       desc: "\uC0AC\uB0B4 \uC815\uCE58\uC758 \uD750\uB984\uC744 \uC77D\uB294 \uB2A5\uB825\uC774 \uC0DD\uACBC\uB2E4."
       branch: 0
       parents: charm_2
-      cost: 110
+      cost: 90
       stat: 0
       value: 0.01
       key: 
@@ -792,7 +827,7 @@ MonoBehaviour:
       desc: "\uBAA8\uB4E0 \uC0AC\uB78C\uC5D0\uAC8C \uAE0D\uC815\uC801\uC778 \uC5D0\uB108\uC9C0\uB97C \uC804\uB2EC\uD55C\uB2E4./(O \uC120\uD0DD \uC2DC \uC2B9\uC9C4 \uD655\uB960 \uC99D\uAC00)"
       branch: 0
       parents: charm_3a;charm_3b
-      cost: 250
+      cost: 200
       stat: 7
       value: 0.01
       key: 
@@ -803,7 +838,7 @@ MonoBehaviour:
       desc: "\uBD80\uC7A5\uB2D8\uC774 \uBD80\uB974\uBA74 \uC5B4\uB514\uB4E0\uC9C0 \uB2EC\uB824\uAC04\uB2E4."
       branch: 0
       parents: charm_4
-      cost: 300
+      cost: 240
       stat: 0
       value: 0.02
       key: 
@@ -814,7 +849,7 @@ MonoBehaviour:
       desc: "\uC544\uB798 \uC0AC\uB78C\uB4E4\uACFC \uBA40\uC5B4\uC9C4\uB2E4./\uC717 \uC0AC\uB78C\uB4E4\uC774 \uC88B\uC544\uD558\uB2C8 \uBB50..."
       branch: 0
       parents: charm_5
-      cost: 500
+      cost: 300
       stat: 0
       value: 0.02
       key: 
@@ -825,7 +860,7 @@ MonoBehaviour:
       desc: "\uC0AC\uB78C\uC758 \uB9C8\uC74C\uC744 \uC77D\uB294 \uB2A5\uB825\uC774 \uC0DD\uACBC\uB2E4."
       branch: 0
       parents: charm_6
-      cost: 1000
+      cost: 600
       stat: 0
       value: 0.03
       key: 
@@ -836,7 +871,7 @@ MonoBehaviour:
       desc: "\uC57C\uADFC OK! \uB4F1\uC0B0 OK! \uD68C\uC2DD OK!/\uBD88\uB7EC\uB9CC \uC8FC\uBA74 \uBB50\uB4E0\uC9C0 OK!"
       branch: 0
       parents: charm_6
-      cost: 1500
+      cost: 800
       stat: 7
       value: 0.01
       key: 
@@ -847,7 +882,7 @@ MonoBehaviour:
       desc: "\uBA74\uC811\uC774 \uB354 \uC774\uC0C1 \uB450\uB835\uC9C0 \uC54A\uB2E4."
       branch: 0
       parents: charm_7a;charm_7b
-      cost: 5000
+      cost: 2500
       stat: 0
       value: 0.1
       key: 
@@ -869,7 +904,7 @@ MonoBehaviour:
       desc: "\uCCAD\uC57D\uD1B5\uC7A5\uC5D0 \uAC00\uC785\uD588\uB2E4./\uC9D1\uC744 \uC0B4 \uC218 \uC788\uC744\uAE4C?"
       branch: 1
       parents: fin_1
-      cost: 70
+      cost: 60
       stat: 0
       value: 0.05
       key: 
@@ -880,7 +915,7 @@ MonoBehaviour:
       desc: "\uCC28\uD2B8\uB97C \uBCF4\uB294 \uB208\uC774 \uC0DD\uACBC\uB2E4. \uC544\uB9C8\uB3C4."
       branch: 1
       parents: fin_2
-      cost: 110
+      cost: 90
       stat: 0
       value: 0.05
       key: 
@@ -891,7 +926,7 @@ MonoBehaviour:
       desc: "\uC8FC\uC2DD\uC73C\uB85C \uB3C8\uC744 \uBC8C \uC218 \uC788\uB2E4. \uC544\uB9C8\uB3C4."
       branch: 1
       parents: fin_2
-      cost: 120
+      cost: 100
       stat: 0
       value: 0.05
       key: 
@@ -902,7 +937,7 @@ MonoBehaviour:
       desc: "\uC9D1\uAC12\uC774 \uC624\uB974\uB294 \uAC78 \uBCF4\uBA74 \uB9C8\uC74C\uC774 \uD3B8\uD558\uB2E4."
       branch: 1
       parents: fin_3a;fin_3b
-      cost: 200
+      cost: 180
       stat: 0
       value: 0.1
       key: 
@@ -913,7 +948,7 @@ MonoBehaviour:
       desc: "\uB3C8\uC774 \uB3C8\uC744 \uBC88\uB2E4. \uC774\uC81C \uB098\uB294 \uBD80\uC790./(30\uC77C\uB9C8\uB2E4 \uCF54\uC778 \uC774\uC790\uB97C \uBC1B\uC74C)"
       branch: 1
       parents: fin_4
-      cost: 500
+      cost: 350
       stat: 8
       value: 0.05
       key: 
@@ -924,7 +959,7 @@ MonoBehaviour:
       desc: "\uCF54\uC778\uB3C4 \uC190\uC744 \uB300\uBCF4\uC558\uB2E4./\uD558\uC9C0\uB9CC \uC544\uC9C1 \uC798 \uBAA8\uB974\uACA0\uB2E4."
       branch: 1
       parents: fin_5
-      cost: 600
+      cost: 500
       stat: 0
       value: 0.1
       key: 
@@ -935,7 +970,7 @@ MonoBehaviour:
       desc: "\uB9E4\uB2EC \uC870\uAE08\uC529 \uBAA8\uC73C\uB294 \uC2B5\uAD00\uC774 \uC0DD\uACBC\uB2E4."
       branch: 1
       parents: fin_5
-      cost: 800
+      cost: 600
       stat: 8
       value: 0.05
       key: 
@@ -946,7 +981,7 @@ MonoBehaviour:
       desc: "\uC57C\uC218\uC758 \uC2EC\uC7A5\uC73C\uB85C \uB0B4 \uAC10\uC744 \uBBFF\uB294\uB2E4."
       branch: 1
       parents: fin_6a
-      cost: 1000
+      cost: 800
       stat: 0
       value: 0.15
       key: 
@@ -957,7 +992,7 @@ MonoBehaviour:
       desc: "\uC874\uBC84\uB294 \uC5B8\uC81C\uB098 \uC633\uB2E4."
       branch: 1
       parents: fin_6b
-      cost: 1500
+      cost: 900
       stat: 8
       value: 0.05
       key: 
@@ -968,7 +1003,7 @@ MonoBehaviour:
       desc: "\uB5A0\uB0A0 \uB54C\uB3C4 \uB2F9\uB2F9\uD558\uAC8C."
       branch: 1
       parents: fin_7a
-      cost: 3000
+      cost: 1500
       stat: 9
       value: 0.5
       key: 
@@ -979,7 +1014,7 @@ MonoBehaviour:
       desc: "\uC2B9\uC9C4\uC740 \uACE7 \uBCF4\uB108\uC2A4\uB2E4."
       branch: 1
       parents: fin_7b
-      cost: 4500
+      cost: 2000
       stat: 10
       value: 0.4
       key: 
@@ -1001,7 +1036,7 @@ MonoBehaviour:
       desc: "\uD2B8\uB808\uC774\uB108\uB2D8\uC774 \uBB34\uC12D\uC9C0\uB9CC \uBAB8\uC740 \uC88B\uC544\uC84C\uB2E4."
       branch: 2
       parents: hp_1
-      cost: 60
+      cost: 50
       stat: 0
       value: 1
       key: 
@@ -1012,7 +1047,7 @@ MonoBehaviour:
       desc: "\uC5D8\uB9AC\uBCA0\uC774\uD130\uB294 \uC0AC\uCE58\uB2E4."
       branch: 2
       parents: hp_1
-      cost: 70
+      cost: 60
       stat: 0
       value: 1
       key: 
@@ -1023,7 +1058,7 @@ MonoBehaviour:
       desc: "\uC774\uC81C \uBCF5\uC0AC\uAE30\uB3C4 \uD63C\uC790 \uC62E\uAE34\uB2E4."
       branch: 2
       parents: hp_2a;hp_2b
-      cost: 150
+      cost: 120
       stat: 1
       value: 3
       key: 
@@ -1034,7 +1069,7 @@ MonoBehaviour:
       desc: "\uD1F4\uADFC\uAE38\uC774 \uD6C8\uB828 \uCF54\uC2A4\uB2E4."
       branch: 2
       parents: hp_3
-      cost: 200
+      cost: 160
       stat: 0
       value: 1
       key: 
@@ -1045,7 +1080,7 @@ MonoBehaviour:
       desc: "\uCF54\uC5B4\uAC00 \uB2E8\uB2E8\uD574\uC84C\uB2E4."
       branch: 2
       parents: hp_3
-      cost: 220
+      cost: 180
       stat: 0
       value: 1
       key: 
@@ -1056,7 +1091,7 @@ MonoBehaviour:
       desc: "\uC8FC\uB9D0\uB9C8\uB2E4 \uC0B0\uC744 \uD0C4\uB2E4."
       branch: 2
       parents: hp_3
-      cost: 240
+      cost: 200
       stat: 0
       value: 1
       key: 
@@ -1067,7 +1102,7 @@ MonoBehaviour:
       desc: "\uCD08\uCF54\uB9DB\uC774 \uC544\uC8FC \uC77C\uD488\uC774\uB2E4."
       branch: 2
       parents: hp_4a;hp_4b;hp_4c
-      cost: 300
+      cost: 250
       stat: 2
       value: 1
       key: "\uD68C\uBCF5 \uD3EC\uC158"
@@ -1078,7 +1113,7 @@ MonoBehaviour:
       desc: "\uB098\uB9CC\uC758 \uC2DC\uAC04\uC744 \uAC16\uAC8C \uB418\uC5C8\uB2E4."
       branch: 2
       parents: hp_5
-      cost: 500
+      cost: 300
       stat: 0
       value: 1
       key: 
@@ -1089,7 +1124,7 @@ MonoBehaviour:
       desc: "\uC2A4\uD2B8\uB808\uC2A4\uAC00 \uB208\uC5D0 \uB744\uAC8C \uC904\uC5C8\uB2E4."
       branch: 2
       parents: hp_5
-      cost: 600
+      cost: 350
       stat: 0
       value: 1
       key: 
@@ -1100,7 +1135,7 @@ MonoBehaviour:
       desc: "\uC774\uC81C \uD55C\uACC4\uCE58\uAE4C\uC9C0 \uBAB0\uC544\uBD99\uC77C \uC218 \uC788\uB2E4."
       branch: 2
       parents: hp_6a
-      cost: 1000
+      cost: 550
       stat: 0
       value: 1
       key: 
@@ -1111,7 +1146,7 @@ MonoBehaviour:
       desc: "\uB9C8\uC74C\uC774 \uD3B8\uC548\uD574\uC84C\uB2E4."
       branch: 2
       parents: hp_6b
-      cost: 1250
+      cost: 650
       stat: 0
       value: 1
       key: 
@@ -1122,7 +1157,7 @@ MonoBehaviour:
       desc: "\uBB3C\uC18D\uC5D0\uC11C \uB9C8\uC74C\uC744 \uB2E4\uC2A4\uB9B0\uB2E4."
       branch: 2
       parents: hp_6b
-      cost: 1500
+      cost: 750
       stat: 0
       value: 1
       key: 
@@ -1133,7 +1168,7 @@ MonoBehaviour:
       desc: "\uB3C5 \uD3EC\uC158\uC774 \uB354 \uC774\uC0C1 \uB450\uB835\uC9C0 \uC54A\uB2E4./(\uB3C5 \uD3EC\uC158\uC744 \uBB34\uC2DC\uD568)"
       branch: 2
       parents: hp_7a
-      cost: 4000
+      cost: 2000
       stat: 3
       value: 0
       key: "\uB3C5 \uD3EC\uC158"
@@ -1144,7 +1179,7 @@ MonoBehaviour:
       desc: "\uC81C \uD53C\uBD80 \uC720\uC9C0\uC758 \uBE44\uACB0\uC774\uB78D\uB2C8\uB2E4./(\uBD80\uD328 \uD3EC\uC158\uC744 \uBB34\uC2DC\uD568)"
       branch: 2
       parents: hp_7b;hp_7c
-      cost: 5000
+      cost: 2200
       stat: 3
       value: 0
       key: "\uBD80\uD328 \uD3EC\uC158"
@@ -1166,7 +1201,7 @@ MonoBehaviour:
       desc: "\uC18C\uB4DC\uB9C8\uC2A4\uD130\uB97C \uAFC8\uAFBC\uB2E4."
       branch: 3
       parents: lic_1
-      cost: 100
+      cost: 90
       stat: 0
       value: 0
       key: longSword
@@ -1177,7 +1212,7 @@ MonoBehaviour:
       desc: "\uB9C9\uB294 \uAC83\uB3C4 \uAE30\uC220\uC774\uB2E4."
       branch: 3
       parents: lic_1
-      cost: 90
+      cost: 80
       stat: 0
       value: 0
       key: ironShield
@@ -1188,7 +1223,7 @@ MonoBehaviour:
       desc: "\uC2E4\uAE30\uAC00 \uD798\uB4E4\uB2E4\uACE0 \uB4E4\uC5C8\uB2E4."
       branch: 3
       parents: lic_2a
-      cost: 300
+      cost: 240
       stat: 0
       value: 0
       key: ironMace
@@ -1199,7 +1234,7 @@ MonoBehaviour:
       desc: "\uC790\uACA9\uC99D\uC774 \uB108\uBB34 \uBE44\uC2F8\uB2E4."
       branch: 3
       parents: lic_2b
-      cost: 250
+      cost: 200
       stat: 0
       value: 0
       key: slimeShield
@@ -1210,7 +1245,7 @@ MonoBehaviour:
       desc: "\uC5B4\uC9F8 \uC678\uC6B8\uAC8C \uB354 \uB9CE\uC544\uC9C4 \uAC83 \uAC19\uB2E4."
       branch: 3
       parents: lic_2b
-      cost: 350
+      cost: 280
       stat: 0
       value: 0
       key: demonShield
@@ -1221,7 +1256,7 @@ MonoBehaviour:
       desc: "\uC660\uB9CC\uD55C \uBB34\uAE30\uB294 \uB2E4 \uB2E4\uB904\uBCF4\uC558\uB2E4./(\uCD08\uACFC\uB41C \uD53C\uD574\uB7C9\uB9CC\uD07C \uCCB4\uB825\uC744 \uD761\uC218\uD568)."
       branch: 3
       parents: lic_3a
-      cost: 2000
+      cost: 1100
       stat: 0
       value: 0
       key: enchantAxe
@@ -1232,7 +1267,7 @@ MonoBehaviour:
       desc: "\uC660\uB9CC\uD55C \uBC29\uD328\uB294 \uB2E4 \uB2E4\uB904\uBCF4\uC558\uB2E4./(\uB0B4\uAD6C\uB3C4 \uC774\uC0C1\uC758 \uD53C\uD574\uB3C4 \uC644\uC804\uD788 \uBC29\uC5B4\uD568)"
       branch: 3
       parents: lic_3b;lic_3c
-      cost: 1500
+      cost: 800
       stat: 0
       value: 0
       key: paladinShield
@@ -1254,7 +1289,7 @@ MonoBehaviour:
       desc: "\uB098\uB294 \uD798\uB4E4\u3138\u3150\uB9C8\uB2E4 \uD0D5\uBE44\uC2E4\uC5D0 \uAC04\u3137r."
       branch: 5
       parents: net_1
-      cost: 70
+      cost: 60
       stat: 5
       value: 0.05
       key: 
@@ -1265,7 +1300,7 @@ MonoBehaviour:
       desc: "\uCEE4\uD53C\uB294 \uD55C\uC794\uC5D0 10\uCF54\uC778\uC774 \uC801\uB2F9\uD558\uB2E4."
       branch: 5
       parents: net_2
-      cost: 90
+      cost: 70
       stat: 5
       value: 0.05
       key: 
@@ -1276,7 +1311,7 @@ MonoBehaviour:
       desc: "\uD68C\uC0AC\uB294 \uB77C\uC778\uC774\uB2E4."
       branch: 5
       parents: net_3
-      cost: 200
+      cost: 160
       stat: 0
       value: 0.1
       key: Npc_Toad
@@ -1287,7 +1322,7 @@ MonoBehaviour:
       desc: "\uACFC\uC7A5\uB2D8\uC774 \uC740\uADFC\uC2AC\uCA4D \uC88B\uC740 \uC815\uBCF4\uB97C \uD758\uB824\uC900\uB2E4."
       branch: 5
       parents: net_4
-      cost: 400
+      cost: 250
       stat: 6
       value: 0.05
       key: 
@@ -1298,7 +1333,7 @@ MonoBehaviour:
       desc: "\uCEE4\uD53C\uB9DB\uC5D0 \uB454\uAC10\uD574\uC84C\uB2E4./\uCE74\uD398\uC778\uACFC \uC5BC\uC74C\uB9CC \uC788\uC73C\uBA74 \uB41C\uB2E4."
       branch: 5
       parents: net_4
-      cost: 300
+      cost: 200
       stat: 5
       value: 0.1
       key: 
@@ -1309,7 +1344,7 @@ MonoBehaviour:
       desc: "\uACFC\uC7A5\uB2D8\uC774 \uB0B4\uAC00 \uB9C8\uC74C\uC5D0 \uB4DC\uC168\uB098\uBCF4\uB2E4./\uAE08\uC694\uC77C \uBC24\uB9C8\uB2E4 \uB098\uB97C \uBD80\uB978\uB2E4."
       branch: 5
       parents: net_5a
-      cost: 800
+      cost: 450
       stat: 6
       value: 0.1
       key: 
@@ -1320,7 +1355,7 @@ MonoBehaviour:
       desc: "\uC694\uC815\uC758 \uC2E4\uB825\uC774 \uC810\uC810 \uB298\uC5B4\uB09C\uB2E4."
       branch: 5
       parents: net_5b
-      cost: 700
+      cost: 400
       stat: 5
       value: 0.1
       key: 
@@ -1331,7 +1366,7 @@ MonoBehaviour:
       desc: "\uC0C8\uB85C\uC6B4 \uCCAD\uC18C\uBD80\uAC00 \uB4E4\uC5B4\uC654\uB2E4./\uC5F4\uC815\uC774 \uB300\uB2E8\uD558\uC2DC\uB2E4\uB358\uB370..."
       branch: 5
       parents: net_6a;net_6b
-      cost: 1000
+      cost: 550
       stat: 0
       value: 0.1
       key: Npc_Cleaner
@@ -1353,7 +1388,7 @@ MonoBehaviour:
       desc: "\uD574 \uB728\uB294 \uC0AC\uBB34\uC2E4 \uD48D\uACBD\uC774 \uC775\uC219\uD574\uC84C\uB2E4."
       branch: 4
       parents: ot_1
-      cost: 70
+      cost: 60
       stat: 0
       value: 0.1
       key: 
@@ -1364,7 +1399,7 @@ MonoBehaviour:
       desc: "\uC6D4\uD654\uC218\uBAA9\uAE08\uAE08\uAE08."
       branch: 4
       parents: ot_2
-      cost: 110
+      cost: 90
       stat: 0
       value: 0.1
       key: 
@@ -1375,7 +1410,7 @@ MonoBehaviour:
       desc: "Work-Life \uBD88\uADE0\uD615"
       branch: 4
       parents: ot_3
-      cost: 220
+      cost: 170
       stat: 0
       value: 0.1
       key: 
@@ -1386,7 +1421,7 @@ MonoBehaviour:
       desc: "\uC544\uCE68\uD615 \uC778\uAC04\uC774 \uB418\uC5C8\uB2E4."
       branch: 4
       parents: ot_3
-      cost: 230
+      cost: 180
       stat: 0
       value: 0.1
       key: 
@@ -1397,7 +1432,7 @@ MonoBehaviour:
       desc: "\uB36B \uD558\uB098\uC5D0 \uBCF4\uACE0\uC11C \uD55C\uC7A5.../(\uB36B\uC744 \uC81C\uAC70\uD558\uBA74 \uACBD\uD5D8\uCE58\uB97C \uD68D\uB4DD\uD568)"
       branch: 4
       parents: ot_4a;ot_4b
-      cost: 500
+      cost: 300
       stat: 4
       value: 0.5
       key: 
@@ -1408,7 +1443,7 @@ MonoBehaviour:
       desc: "\uC77C\uC744 \uC9EC\uCC98\uB9AC \uB2F9\uD588\uB2E4."
       branch: 4
       parents: ot_5
-      cost: 600
+      cost: 350
       stat: 0
       value: 0.1
       key: 
@@ -1419,7 +1454,7 @@ MonoBehaviour:
       desc: "\uC77C\uC774 \uC775\uC219\uD574\uC9C0\uBA74 \uD3B8\uD574\uC9C8 \uAC83 \uAC19\uC558\uB2E4./\uD558\uC9C0\uB9CC \uD3B8\uD574\uC9C4\uB9CC\uD07C \uC77C\uC774 \uB298\uC5B4\uB09C\uB2E4."
       branch: 4
       parents: ot_5
-      cost: 650
+      cost: 380
       stat: 0
       value: 0.1
       key: 
@@ -1430,7 +1465,7 @@ MonoBehaviour:
       desc: "\uB36B\uC774 \uC774\uC81C \uC2E4\uC801\uC73C\uB85C \uBCF4\uC774\uAE30 \uC2DC\uC791\uD588\uB2E4."
       branch: 4
       parents: ot_5
-      cost: 1000
+      cost: 550
       stat: 4
       value: 0.5
       key: 
@@ -1441,7 +1476,7 @@ MonoBehaviour:
       desc: "\uC5D0\uB514\uC2A8 \uC218\uBA74\uBC95\uC774 \uC775\uC219\uD574\uC84C\uB2E4./\uC774\uC81C \uD558\uB8E8 4\uC2DC\uAC04\uC774\uBA74 \uCDA9\uBD84\uD558\uB2E4."
       branch: 4
       parents: ot_6a;ot_6b
-      cost: 1000
+      cost: 550
       stat: 0
       value: 0.2
       key: 
@@ -1452,7 +1487,7 @@ MonoBehaviour:
       desc: "\uC810\uAC80\uC744 \uC704\uD574 \uC77C\uC744 \uD55C\uB2E4./\uC774\uAC8C \uB9DE\uB294\uAC78\uAE4C?"
       branch: 4
       parents: ot_6c
-      cost: 1200
+      cost: 650
       stat: 0
       value: 0.2
       key: 
@@ -1463,7 +1498,7 @@ MonoBehaviour:
       desc: "\uC5D1\uC140 \uB9E4\uD06C\uB85C\uB97C \uBC30\uC6E0\uB2E4./(\uC9C4\uAE09\uC5D0 \uD544\uC694\uD55C \uACBD\uD5D8\uCE58 \uAC10\uC18C)"
       branch: 4
       parents: ot_7a
-      cost: 3000
+      cost: 1500
       stat: 11
       value: 0.1
       key: 
@@ -1474,7 +1509,7 @@ MonoBehaviour:
       desc: "\uB36B\uC744 \uBCF4\uBA74 \uBBF8\uC18C\uAC00 \uC9C0\uC5B4\uC9C4\uB2E4."
       branch: 4
       parents: ot_7b
-      cost: 5000
+      cost: 2200
       stat: 4
       value: 1
       key: 

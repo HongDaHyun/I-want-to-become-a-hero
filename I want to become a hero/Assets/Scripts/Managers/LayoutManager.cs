@@ -1,5 +1,6 @@
 using Sirenix.OdinInspector;
 using UnityEngine;
+using UnityEngine.UI;
 
 // 화면 크기·비율에 맞춘 배치를 한곳에서 관리한다
 // - 손 UI 크기 (화면 폭 + 화면 비율)
@@ -36,6 +37,12 @@ public class LayoutManager : MonoBehaviour
     [SerializeField] float xpGap = 40f;                  // 판과 바 사이 간격 (바 크기와 함께 비례)
     [SerializeField] float xpTopMargin = 20f;            // 화면 맨 위(안전 영역 아래)와 경험치 바 사이 최소 여백 (바 크기와 함께 비례)
 
+    [Title("퇴직증명서함")]
+    [SerializeField] GridLayoutGroup endingGrid;         // Content (Grid Layout Group)
+    [SerializeField] RectTransform endingViewport;       // Viewport (이 폭에 맞춰 칸 크기를 정함)
+    [SerializeField] float endingSidePad = 22f;          // 줄 양옆 여유 (카드 옆으로 튀어나온 태그 자리)
+    [SerializeField] float endingCardRatio = 314f / 256f;   // 카드 세로 ÷ 가로
+
     [Title("상태 UI")]
     [SerializeField] RectTransform buffBar;              // Pivot (0.5, 1)
     [SerializeField] float buffGap = 16f;                // 경험치 바와 상태 UI 사이 간격 (바 크기와 함께 비례)
@@ -57,11 +64,13 @@ public class LayoutManager : MonoBehaviour
     void OnEnable()
     {
         cardManager.BoardLaidOut += PlaceXPBar;
+        EndingPanel.Shown += FitEndingGrid;
     }
 
     void OnDisable()
     {
         cardManager.BoardLaidOut -= PlaceXPBar;
+        EndingPanel.Shown -= FitEndingGrid;
     }
 
     void LateUpdate()
@@ -112,6 +121,24 @@ public class LayoutManager : MonoBehaviour
             cardManager.ForceLayout();   // 튜토리얼처럼 입력이 잠겨 있어도 처음 크기를 바로 맞춤 (BoardLaidOut으로 바도 같이 배치됨)
         }
         else if (cardManager.HasLayout) PlaceXPBar(cardManager.BoardRect);
+        FitEndingGrid();
+    }
+
+    // 퇴직증명서함: Viewport 폭에 맞춰 칸 크기를 정한다 (열 수와 간격은 Grid Layout Group 값을 그대로 씀)
+    // 칸 폭 = (Viewport 폭 - 양옆 여유 × 2 - 간격 × (열 수 - 1)) ÷ 열 수
+    void FitEndingGrid()
+    {
+        if (endingGrid == null || endingViewport == null || !endingViewport.gameObject.activeInHierarchy) return;
+
+        Canvas.ForceUpdateCanvases();   // 방금 켜졌어도 폭이 맞게 나오도록
+        float w = endingViewport.rect.width;
+        if (w <= 0f) return;
+
+        int cols = Mathf.Max(1, endingGrid.constraintCount);
+        float cell = Mathf.Floor((w - endingSidePad * 2f - endingGrid.spacing.x * (cols - 1)) / cols);
+        if (cell <= 0f) return;
+
+        endingGrid.cellSize = new Vector2(cell, Mathf.Round(cell * endingCardRatio));
     }
 
     // 경험치 바: 카드 블록 윗변 위에 붙는다 (이름표·탭·D-day 글자까지 포함한 '보이는 영역' 기준)
