@@ -18691,7 +18691,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   coin: 0
-  rank: 0
+  rank: 1
   promotionBonus: 0
   examFails: 0
   hasOffer: 0
