@@ -1,15 +1,28 @@
 name,type,mainValue,subValue,sprite,skill
+나무 막대,Weapon,2,2,woodenStick,None
 나무 검,Weapon,2,3,woodenSword,None
-녹슨 검,Weapon,5,1,rustySword,None
 중식도,Weapon,3,2,chineseCleaver,None
-방망이,Weapon,3,4,magicClub,None
-롱소드,Weapon,5,3,longSword,None
-철퇴!,Weapon,4,5,ironMace,None
-이글이글 양날도끼,Weapon,6,3,enchantAxe,Lifesteal
-나무 방패,Shield,4,0,woodenShield,None
-모래주머니,Shield,5,0,sandbagShield,None
-평범한 방패,Shield,6,0,normalShield,None
-철 방패,Shield,9,0,ironShield,None
-슬라임 방패,Shield,10,0,slimeShield,None
-악령 방패,Shield,11,0,demonShield,None
-성기사의 방패,Shield,10,0,paladinShield,PerfectBlock
+녹슨 검,Weapon,5,2,rustySword,Rust
+자,Weapon,7,2,ruler,None
+커터칼,Weapon,6,3,cutterKnife,Dull
+훈련용 단검,Weapon,4,4,trainingDagger,Pickpocket
+롱소드,Weapon,6,3,longSword,None
+방망이,Weapon,7,4,magicClub,None
+펜싱 검,Weapon,6,5,fencingFoil,None
+이글이글 양날도끼,Weapon,8,3,enchantAxe,Lifesteal
+철퇴!,Weapon,11,3,ironMace,None
+쇠망치,Weapon,9,4,ironHammer,None
+카타나,Weapon,9,4,katana,Grow
+클립보드,Shield,2,0,clipboardShield,None
+나무 방패,Shield,3,0,woodenShield,None
+모래주머니,Shield,4,0,sandbagShield,None
+조잡한 방패,Shield,4,0,crudeShield,None
+두꺼운 책,Shield,7,0,bookShield,Scholar
+슬라임 방패,Shield,8,0,slimeShield,Absorb
+돌 방패,Shield,9,0,stoneShield,None
+철 방패,Shield,13,0,ironShield,None
+악령 방패,Shield,15,0,demonShield,None
+성기사의 방패,Shield,12,0,paladinShield,PerfectBlock
+평범한 방패,Shield,18,0,normalShield,None
+노트북,Shield,20,0,laptopShield,None
+대문짝 방패,Shield,22,0,hugeShield,Quake

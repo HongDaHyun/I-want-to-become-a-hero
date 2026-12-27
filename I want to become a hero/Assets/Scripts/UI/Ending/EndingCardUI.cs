@@ -17,6 +17,7 @@ public class EndingCardUI : MonoBehaviour
     [SerializeField, Required] TMP_Text nameTxt;
     [SerializeField, Required] TMP_Text questionTxt;   // 못 모았을 때 "?"
     [SerializeField, Required] TMP_Text bonusTxt;
+    [SerializeField, Required] TMP_Text newTxt;        // 왼쪽 위 "NEW!"
 
     public EndingData Data { get; private set; }
     public bool Owned { get; private set; }
@@ -44,6 +45,12 @@ public class EndingCardUI : MonoBehaviour
         questionTxt.gameObject.SetActive(!owned);
 
         bonusTxt.text = $"+{Mathf.RoundToInt(e.Bonus * 100f)}%";
+    }
+
+    public void SetNew(bool isNew)
+    {
+        newTxt.gameObject.SetActive(isNew);
+        newTxt.color = GameColors.I.gold;
     }
 
     // 못 모은 카드를 눌렀을 때: 좌우로 살짝 흔들림

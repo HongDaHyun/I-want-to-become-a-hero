@@ -1,9 +1,26 @@
 id,name,desc,parents,cost,stat,value,key,size,sprite
-lic_1,자격증,무기 다루는 법을 정식으로 배웠다.,,50,,0,magicClub,Big,Icon_License_Sword
-lic_2a,무기 기능사,소드마스터를 꿈꾼다.,lic_1,90,,0,longSword,Small,Icon_License_Sword
-lic_2b,방패 기능사,막는 것도 기술이다.,lic_1,80,,0,ironShield,Small,Icon_Shield_Normal
-lic_3a,무기 산업기사,실기가 힘들다고 들었다.,lic_2a,240,,0,ironMace,Small,Icon_License_Sword
-lic_3b,방패 산업기사,자격증이 너무 비싸다.,lic_2b,200,,0,slimeShield,Small,Icon_Shield_Normal
-lic_3c,방패처리 산업기사,어째 외울게 더 많아진 것 같다.,lic_2b,280,,0,demonShield,Small,Icon_Shield_Normal
-lic_4a,무기 기사,왠만한 무기는 다 다뤄보았다./(초과된 피해량만큼 체력을 흡수함).,lic_3a,1100,,0,enchantAxe,Mid,Icon_License_EnchantAxe
-lic_4b,방패 기사,왠만한 방패는 다 다뤄보았다./(내구도 이상의 피해도 완전히 방어함),lic_3b;lic_3c,800,,0,paladinShield,Mid,Icon_License_PaladinShield
+lic_1,자격증,무기 다루는 법을 정식으로 배웠다.,,80,,0,ruler,Big,Icon_License_License
+lic_2a,안전 교육,칼날은 조심해서 다룬다.,lic_1,100,,0,cutterKnife,Small,Icon_License_CutterKnife
+lic_2b,독서 지도사,두꺼운 책은 좋은 방패다.,lic_1,100,,0,bookShield,Small,Icon_License_BookShield
+lic_3a,호신술 수료,훈련도 실전처럼 한다.,lic_2a,140,,0,trainingDagger,Small,Icon_License_TrainingDagger
+lic_3b,점액 관리사,끈적한 것에 익숙해졌다.,lic_2a;lic_2b,140,,0,slimeShield,Small,Icon_License_SlimeShield
+lic_3c,석공 기능사,돌은 거짓말을 하지 않는다.,lic_2b,140,,0,stoneShield,Small,Icon_Shield_Normal
+lic_4,검술 기능사,소드마스터를 꿈꾼다.,lic_3a;lic_3b;lic_3c,180,,0,longSword,Mid,Icon_License_Sword
+lic_5w,장비 감정사,좋은 무기는 쥐어 보면 안다.,lic_4,400,RareWeapon,0.2,,Mid,Icon_License_Sword
+lic_5a,타격 산업기사,실기가 힘들다고 들었다.,lic_4,350,,0,magicClub,Small,Icon_License_Sword
+lic_5b,방패 산업기사,자격증이 너무 비싸다.,lic_4,350,,0,ironShield,Small,Icon_Shield_Normal
+lic_5s,안전 감정사,튼튼한 방패는 두드려 보면 안다.,lic_4,400,RareShield,0.2,,Mid,Icon_Shield_Normal
+lic_6a,펜싱 산업기사,찌르기에도 자격이 필요하다.,lic_5a,450,,0,fencingFoil,Small,Icon_License_Sword
+lic_6b,벌목 산업기사,도끼 날이 이글거린다./(초과된 피해량만큼 체력을 흡수함),lic_5a;lic_5b,450,,0,enchantAxe,Small,Icon_License_EnchantAxe
+lic_6c,퇴마 산업기사,어째 외울게 더 많아진 것 같다.,lic_5b,450,,0,demonShield,Small,Icon_Shield_Normal
+lic_7,성기사 수료,믿음으로 막아낸다./(내구도 이상의 피해도 완전히 방어함),lic_6b;lic_6c,600,,0,paladinShield,Mid,Icon_License_PaladinShield
+lic_8w,명품 감별사,날만 봐도 값을 안다.,lic_7,900,RareWeapon,0.2,,Small,Icon_License_Sword
+lic_8a,철퇴 기사,왠만한 무기는 다 다뤄보았다.,lic_7,800,,0,ironMace,Small,Icon_License_Sword
+lic_8b,단조 기사,망치질이 손에 익었다.,lic_7,800,,0,ironHammer,Small,Icon_License_Sword
+lic_8c,방패 기사,왠만한 방패는 다 다뤄보았다.,lic_7,800,,0,normalShield,Small,Icon_Shield_Normal
+lic_8s,방패 감별사,흠집만 봐도 수명을 안다.,lic_7,900,RareShield,0.2,,Small,Icon_Shield_Normal
+lic_9a,검술 명장,베면 벨수록 날카로워진다.,lic_8a;lic_8b,1000,,0,katana,Small,Icon_License_Katana
+lic_9b,정보처리기사,노트북은 튼튼해야 한다.,lic_8c,1000,,0,laptopShield,Small,Icon_Shield_Normal
+lic_10w,장인의 눈,이제 고철은 눈에 안 들어온다.,lic_9a,1500,RareWeapon,0.2,,Small,Icon_License_Sword
+lic_10,문짝 장인,문 하나면 충분하다.,lic_9a;lic_9b,1300,,0,hugeShield,Mid,Icon_License_HugeShield
+lic_10s,철벽의 눈,얇은 방패는 거들떠보지 않는다.,lic_9b,1500,RareShield,0.2,,Small,Icon_Shield_Normal

@@ -85,7 +85,7 @@ MonoBehaviour:
       altSprite: {fileID: 0}
     - id: skull
       name: "\uD574\uACE8"
-      hp: 9
+      hp: 7
       minRank: 1
       maxRank: 1
       sprite: {fileID: 21300000, guid: 7dad6864a957a084783bf88490427c4f, type: 3}
@@ -94,7 +94,7 @@ MonoBehaviour:
       altSprite: {fileID: 21300000, guid: a24ef8ed0e405ea4eb4dbc7150e2e64d, type: 3}
     - id: mouse
       name: "\uC950"
-      hp: 4
+      hp: 5
       minRank: 1
       maxRank: 1
       sprite: {fileID: 21300000, guid: cd1d8492f4577fd45a9574d855a9c745, type: 3}
@@ -355,7 +355,7 @@ MonoBehaviour:
       hint: "\uCCB4\uB825\uC774 \uBC14\uB2E5\uC77C \uB54C \uC218\uC81C \uCEE4\uD53C\uB97C \uB9C8\uC2DC\uBA74..."
       security: 1
       iconSprite: {fileID: 21300000, guid: 6cd5d7c771e094e4daef14cbdc6524de, type: 3}
-      portraitSprite: {fileID: 21300000, guid: ecc786ac981e78a46a2e965be7a7149f, type: 3}
+      portraitSprite: {fileID: 21300000, guid: fc3b3b2203de07847b3794601d4ee992, type: 3}
     - id: idle
       name: "\uBA4D \uB54C\uB9AC\uB2E4 \uD574\uACE0"
       tab: 1
@@ -367,7 +367,91 @@ MonoBehaviour:
       hint: "\uC544\uBB34\uAC83\uB3C4 \uD558\uC9C0 \uC54A\uACE0 \uAC00\uB9CC\uD788 \uC788\uC73C\uBA74 \uC5B4\uB5BB\uAC8C \uB420\uAE4C?"
       security: 1
       iconSprite: {fileID: 21300000, guid: c94b508738b2a1d4197e5e0e4b0445b4, type: 3}
-      portraitSprite: {fileID: 21300000, guid: fc3b3b2203de07847b3794601d4ee992, type: 3}
+      portraitSprite: {fileID: 21300000, guid: ecc786ac981e78a46a2e965be7a7149f, type: 3}
+    - id: longterm
+      name: "\uC815\uB144 \uD1F4\uC9C1"
+      tab: 1
+      cause: 6
+      target: 
+      count: 300
+      reason: "\uC815\uB144 \uB9CC\uAE30 \uD1F4\uC9C1"
+      note: "\uC815\uB4E0 \uC0AC\uBB34\uC2E4\uC744 \uB4A4\uB85C\uD558\uACE0 \uAC78\uC5B4 \uB098\uC654\uB2E4./\uB9C8\uC9C0\uB9C9 \uD1F4\uADFC\uAE38\uC740 \uC0DD\uAC01\uBCF4\uB2E4 \uAE38\uC5C8\uB2E4."
+      hint: "\uC544\uC8FC \uC624\uB7AB\uB3D9\uC548 \uD68C\uC0AC\uB97C \uB2E4\uB2C8\uBA74 \uC815\uB144\uC774 \uCC3E\uC544\uC628\uB2E4."
+      security: 3
+      iconSprite: {fileID: 21300000, guid: 600c3e920e9d4004cbb0bb0d73fb764b, type: 3}
+      portraitSprite: {fileID: 21300000, guid: a692da17907c08947b7cb463e2905cc6, type: 3}
+    - id: money
+      name: "\uC7AC\uD14C\uD06C \uC131\uACF5 \uC870\uAE30 \uD1F4\uC0AC"
+      tab: 1
+      cause: 6
+      target: 
+      count: 1000
+      reason: "\uC7AC\uD14C\uD06C \uC131\uACF5\uC73C\uB85C \uC870\uAE30 \uD1F4\uC0AC"
+      note: "\uC6D4\uAE09\uBCF4\uB2E4 \uD22C\uC790\uAC00 \uB354 \uBC8C\uB838\uB2E4./\uC0AC\uC9C1\uC11C\uB294 \uAC00\uBCCD\uAC8C \uB358\uC84C\uB2E4."
+      hint: "\uD55C \uBC88\uC758 \uADFC\uBB34\uC5D0\uC11C \uB3C8\uC744 \uC544\uC8FC \uB9CE\uC774 \uBC8C\uBA74..."
+      security: 2
+      iconSprite: {fileID: 21300000, guid: 2efcbdb77a956434d815985a0a722fa1, type: 3}
+      portraitSprite: {fileID: 21300000, guid: e03e37dacfc0cda4a9648fe5c32f016c, type: 3}
+    - id: chest
+      name: "\uBCF4\uBB3C \uC0AC\uB0E5\uAFBC"
+      tab: 2
+      cause: 6
+      target: 
+      count: 30
+      reason: "\uC0C1\uC790 \uAC1C\uBD09 \uC5C5\uBB34 \uACFC\uB2E4"
+      note: "\uC0C1\uC790\uB9CC \uBCF4\uBA74 \uC5F4\uACE0 \uC2F6\uC5B4\uC84C\uB2E4./\uC774\uC81C\uB294 \uC790\uBB3C\uC1E0 \uC18C\uB9AC\uB9CC \uB4E4\uC5B4\uB3C4 \uC548\uB2E4."
+      hint: "\uD55C \uBC88\uC758 \uADFC\uBB34\uC5D0\uC11C \uC0C1\uC790\uB97C \uC544\uC8FC \uB9CE\uC774 \uC5F4\uC5B4 \uBCF4\uC790."
+      security: 1
+      iconSprite: {fileID: 21300000, guid: 6847aeca4cfae61429e2838c0216a373, type: 3}
+      portraitSprite: {fileID: 21300000, guid: b8b8116be957c8c41962a77d3d8777c4, type: 3}
+    - id: safety
+      name: "\uC548\uC804 \uC81C\uC77C"
+      tab: 0
+      cause: 2
+      target: 
+      count: 1
+      reason: "\uB36B \uC548\uC804 \uC218\uCE59 \uC704\uBC18 \uC0AC\uACE0"
+      note: "\uC548\uC804\uBAA8\uB97C \uC37C\uC9C0\uB9CC \uC18C\uC6A9\uC5C6\uC5C8\uB2E4./\uC548\uC804 \uC81C\uC77C\uC740 \uAD6C\uD638\uC600\uC744 \uBFD0."
+      hint: "\uBC14\uB2E5\uC758 \uB36B\uC744 \uBC1F\uC73C\uBA74 \uC5B4\uB5BB\uAC8C \uB420\uAE4C?"
+      security: 1
+      iconSprite: {fileID: 21300000, guid: 2d85759d078cc71438fc324a8e4d36d7, type: 3}
+      portraitSprite: {fileID: 21300000, guid: 1bf07bc07b4c8cb46b454202c592c423, type: 3}
+    - id: mushroom
+      name: "\uB9F9\uB3C5 \uBC84\uC12F \uC2A4\uD504"
+      tab: 0
+      cause: 0
+      target: mushroom
+      count: 1
+      reason: "\uAD6C\uB0B4\uC2DD\uB2F9 \uB9F9\uB3C5 \uBC84\uC12F \uC2A4\uD504 \uC12D\uCDE8"
+      note: "\uAD6D\uBB3C\uC774 \uC720\uB09C\uD788 \uC9C4\uD588\uB2E4./\uC2DD\uB2F9 \uC544\uC8FC\uBA38\uB2C8\uB294 \uBAA8\uB974\uB294 \uCC99\uD588\uB2E4."
+      hint: "\uC218\uC0C1\uD55C \uBC84\uC12F\uC740 \uBA39\uC73C\uBA74 \uC548 \uB41C\uB2E4."
+      security: 1
+      iconSprite: {fileID: 21300000, guid: bd1512a0c4649934fa6323f7a374c6ae, type: 3}
+      portraitSprite: {fileID: 21300000, guid: e7b4037d4b723b84f8b8c79f94bf78fb, type: 3}
+    - id: sheep
+      name: "\uC591 \uC138\uB2E4 \uC7A0\uB4E6"
+      tab: 0
+      cause: 0
+      target: sheep
+      count: 1
+      reason: "\uADFC\uBB34 \uC911 \uC591 \uC138\uB2E4 \uC601\uBA74"
+      note: "\uD55C \uB9C8\uB9AC \uB450 \uB9C8\uB9AC \uC138\uB2E4\uAC00 \uC7A0\uB4E4\uC5C8\uB2E4./\uAE68\uC5B4\uB098\uC9C0 \uBABB\uD588\uB2E4."
+      hint: "\uD3ED\uC2E0\uD55C \uC591\uC744 \uC595\uBCF4\uBA74 \uC601\uC601 \uC7A0\uB4E4 \uC218 \uC788\uB2E4."
+      security: 1
+      iconSprite: {fileID: 21300000, guid: 7e8a06695aa7a12468a26c7887e90777, type: 3}
+      portraitSprite: {fileID: 21300000, guid: 2692f7d0684dbd34bbeb2a1c79edfa9f, type: 3}
+    - id: gravestone
+      name: "\uACE0\uC778\uC758 \uBA85\uBCF5\uC744 \uBE54"
+      tab: 2
+      cause: 6
+      target: 
+      count: 20
+      reason: "\uBF08\uB354\uBBF8 \uC704\uB839 \uC5C5\uBB34 \uACFC\uB2E4"
+      note: "\uBC1F\uACE0 \uB610 \uBC1F\uC558\uB2E4./\uC774\uC81C\uB294 \uBA85\uBCF5\uC744 \uBE4C\uC5B4\uC57C \uD55C\uB2E4."
+      hint: "\uD574\uACE8\uC774 \uB0A8\uAE34 \uBF08\uB354\uBBF8\uB97C \uC544\uC8FC \uB9CE\uC774 \uBC1F\uC544 \uBCF4\uC790."
+      security: 2
+      iconSprite: {fileID: 21300000, guid: d718bd982e0974e46921a7f9eca30b35, type: 3}
+      portraitSprite: {fileID: 21300000, guid: 45e04c9cca0ce2d41b3ec7d1c2789781, type: 3}
   dungeons:
     csv: {fileID: 4900000, guid: 52c3dc952dfc8164395bb25b0177e443, type: 3}
     rows:
@@ -388,17 +472,17 @@ MonoBehaviour:
   equipments:
     csv: {fileID: 4900000, guid: ce1fea5bb764acb4d888f35bb8dc7566, type: 3}
     rows:
+    - name: "\uB098\uBB34 \uB9C9\uB300"
+      type: 0
+      mainValue: 2
+      subValue: 2
+      sprite: {fileID: 21300000, guid: be94483c4fe7ae345be16d4013e65901, type: 3}
+      skill: 0
     - name: "\uB098\uBB34 \uAC80"
       type: 0
       mainValue: 2
       subValue: 3
       sprite: {fileID: 21300000, guid: 18b08902c0dbe5b448f24c12a2220186, type: 3}
-      skill: 0
-    - name: "\uB179\uC2A8 \uAC80"
-      type: 0
-      mainValue: 5
-      subValue: 1
-      sprite: {fileID: 21300000, guid: 47e103efb014a2d4e9907f172f700ccb, type: 3}
       skill: 0
     - name: "\uC911\uC2DD\uB3C4"
       type: 0
@@ -406,72 +490,150 @@ MonoBehaviour:
       subValue: 2
       sprite: {fileID: 21300000, guid: 13a240dfb528ca0478518d4b898324c9, type: 3}
       skill: 0
-    - name: "\uBC29\uB9DD\uC774"
-      type: 0
-      mainValue: 3
-      subValue: 4
-      sprite: {fileID: 21300000, guid: 88a07c0d2e2659545a034f60905a3c76, type: 3}
-      skill: 0
-    - name: "\uB871\uC18C\uB4DC"
+    - name: "\uB179\uC2A8 \uAC80"
       type: 0
       mainValue: 5
-      subValue: 3
-      sprite: {fileID: 21300000, guid: 882e4efd4f35d1b4d9d808b8278fc084, type: 3}
-      skill: 0
-    - name: "\uCCA0\uD1F4!"
+      subValue: 2
+      sprite: {fileID: 21300000, guid: 47e103efb014a2d4e9907f172f700ccb, type: 3}
+      skill: 9
+    - name: "\uC790"
       type: 0
-      mainValue: 4
-      subValue: 5
-      sprite: {fileID: 21300000, guid: afddc642617bbcb4d918044bf9f11127, type: 3}
+      mainValue: 7
+      subValue: 2
+      sprite: {fileID: 21300000, guid: 561baa3ab6272e644a82145fc003942b, type: 3}
       skill: 0
-    - name: "\uC774\uAE00\uC774\uAE00 \uC591\uB0A0\uB3C4\uB07C"
+    - name: "\uCEE4\uD130\uCE7C"
       type: 0
       mainValue: 6
       subValue: 3
+      sprite: {fileID: 21300000, guid: 5da77da6674312946b246e236f9a7527, type: 3}
+      skill: 5
+    - name: "\uD6C8\uB828\uC6A9 \uB2E8\uAC80"
+      type: 0
+      mainValue: 4
+      subValue: 4
+      sprite: {fileID: 21300000, guid: 272907a0e47b21d4cb5fdfc09ae6dc14, type: 3}
+      skill: 4
+    - name: "\uB871\uC18C\uB4DC"
+      type: 0
+      mainValue: 6
+      subValue: 3
+      sprite: {fileID: 21300000, guid: 882e4efd4f35d1b4d9d808b8278fc084, type: 3}
+      skill: 0
+    - name: "\uBC29\uB9DD\uC774"
+      type: 0
+      mainValue: 7
+      subValue: 4
+      sprite: {fileID: 21300000, guid: 88a07c0d2e2659545a034f60905a3c76, type: 3}
+      skill: 0
+    - name: "\uD39C\uC2F1 \uAC80"
+      type: 0
+      mainValue: 6
+      subValue: 5
+      sprite: {fileID: 21300000, guid: a58005f7275e17848a08b413461f8183, type: 3}
+      skill: 0
+    - name: "\uC774\uAE00\uC774\uAE00 \uC591\uB0A0\uB3C4\uB07C"
+      type: 0
+      mainValue: 8
+      subValue: 3
       sprite: {fileID: 21300000, guid: eb9a19017aef2d748b1e2243b509377c, type: 3}
       skill: 1
+    - name: "\uCCA0\uD1F4!"
+      type: 0
+      mainValue: 11
+      subValue: 3
+      sprite: {fileID: 21300000, guid: afddc642617bbcb4d918044bf9f11127, type: 3}
+      skill: 0
+    - name: "\uC1E0\uB9DD\uCE58"
+      type: 0
+      mainValue: 9
+      subValue: 4
+      sprite: {fileID: 21300000, guid: a03afc8089c0b1744996aeb8be5b9bc5, type: 3}
+      skill: 0
+    - name: "\uCE74\uD0C0\uB098"
+      type: 0
+      mainValue: 9
+      subValue: 4
+      sprite: {fileID: 21300000, guid: 4e8e25eec1874944cbb783be8082172a, type: 3}
+      skill: 3
+    - name: "\uD074\uB9BD\uBCF4\uB4DC"
+      type: 1
+      mainValue: 2
+      subValue: 0
+      sprite: {fileID: 21300000, guid: dd23e7a194e6bb34e9f9f299ac3e86a5, type: 3}
+      skill: 0
     - name: "\uB098\uBB34 \uBC29\uD328"
       type: 1
-      mainValue: 4
+      mainValue: 3
       subValue: 0
       sprite: {fileID: 21300000, guid: 714c698cb421c8344ab73f8b04bbb3ce, type: 3}
       skill: 0
     - name: "\uBAA8\uB798\uC8FC\uBA38\uB2C8"
       type: 1
-      mainValue: 5
+      mainValue: 4
       subValue: 0
       sprite: {fileID: 21300000, guid: d1e174f0afa268d47865442895eafb29, type: 3}
       skill: 0
-    - name: "\uD3C9\uBC94\uD55C \uBC29\uD328"
+    - name: "\uC870\uC7A1\uD55C \uBC29\uD328"
       type: 1
-      mainValue: 6
+      mainValue: 4
       subValue: 0
-      sprite: {fileID: 21300000, guid: a4d6f8cab373bad4e938c2c452112d4c, type: 3}
+      sprite: {fileID: 21300000, guid: 292770ee540fa2c4da8686f55b43b09f, type: 3}
       skill: 0
-    - name: "\uCCA0 \uBC29\uD328"
+    - name: "\uB450\uAEBC\uC6B4 \uCC45"
+      type: 1
+      mainValue: 7
+      subValue: 0
+      sprite: {fileID: 21300000, guid: 885a609c3d5db0b4d9f54fd70f840862, type: 3}
+      skill: 7
+    - name: "\uC2AC\uB77C\uC784 \uBC29\uD328"
+      type: 1
+      mainValue: 8
+      subValue: 0
+      sprite: {fileID: 21300000, guid: 89ac35dfc3c88534181b36d84636025d, type: 3}
+      skill: 6
+    - name: "\uB3CC \uBC29\uD328"
       type: 1
       mainValue: 9
       subValue: 0
-      sprite: {fileID: 21300000, guid: 9ba5f5d5b0963de4da45c619cf8a6196, type: 3}
+      sprite: {fileID: 21300000, guid: 1fcceecd7d2b324428361efb0faf0c10, type: 3}
       skill: 0
-    - name: "\uC2AC\uB77C\uC784 \uBC29\uD328"
+    - name: "\uCCA0 \uBC29\uD328"
       type: 1
-      mainValue: 10
+      mainValue: 13
       subValue: 0
-      sprite: {fileID: 21300000, guid: 89ac35dfc3c88534181b36d84636025d, type: 3}
+      sprite: {fileID: 21300000, guid: 9ba5f5d5b0963de4da45c619cf8a6196, type: 3}
       skill: 0
     - name: "\uC545\uB839 \uBC29\uD328"
       type: 1
-      mainValue: 11
+      mainValue: 15
       subValue: 0
       sprite: {fileID: 21300000, guid: 8cfd097e528aa4649a14782c540c91f6, type: 3}
       skill: 0
     - name: "\uC131\uAE30\uC0AC\uC758 \uBC29\uD328"
       type: 1
-      mainValue: 10
+      mainValue: 12
       subValue: 0
       sprite: {fileID: 21300000, guid: 03ff415c0ed4ade4fadb1b945b882f84, type: 3}
       skill: 2
+    - name: "\uD3C9\uBC94\uD55C \uBC29\uD328"
+      type: 1
+      mainValue: 18
+      subValue: 0
+      sprite: {fileID: 21300000, guid: a4d6f8cab373bad4e938c2c452112d4c, type: 3}
+      skill: 0
+    - name: "\uB178\uD2B8\uBD81"
+      type: 1
+      mainValue: 20
+      subValue: 0
+      sprite: {fileID: 21300000, guid: e376509922454984aa9b6eaad1f950b4, type: 3}
+      skill: 0
+    - name: "\uB300\uBB38\uC9DD \uBC29\uD328"
+      type: 1
+      mainValue: 22
+      subValue: 0
+      sprite: {fileID: 21300000, guid: f4c630239ae6f044e961ca445c55431b, type: 3}
+      skill: 8
   npcs:
     csv: {fileID: 4900000, guid: 46cae54e9c4c9c34e8ba25fe3c64ea98, type: 3}
     rows:
@@ -1190,89 +1352,276 @@ MonoBehaviour:
       desc: "\uBB34\uAE30 \uB2E4\uB8E8\uB294 \uBC95\uC744 \uC815\uC2DD\uC73C\uB85C \uBC30\uC6E0\uB2E4."
       branch: 3
       parents: 
-      cost: 50
+      cost: 80
       stat: 0
       value: 0
-      key: magicClub
+      key: ruler
       size: 2
-      sprite: {fileID: 21300000, guid: bb1f3610650075c4d8840ed879a0dfe8, type: 3}
+      sprite: {fileID: 0}
     - id: lic_2a
-      name: "\uBB34\uAE30 \uAE30\uB2A5\uC0AC"
-      desc: "\uC18C\uB4DC\uB9C8\uC2A4\uD130\uB97C \uAFC8\uAFBC\uB2E4."
+      name: "\uC548\uC804 \uAD50\uC721"
+      desc: "\uCE7C\uB0A0\uC740 \uC870\uC2EC\uD574\uC11C \uB2E4\uB8EC\uB2E4."
       branch: 3
       parents: lic_1
-      cost: 90
+      cost: 100
+      stat: 0
+      value: 0
+      key: cutterKnife
+      size: 0
+      sprite: {fileID: 21300000, guid: 74a010957b252b54c8033275aec01668, type: 3}
+    - id: lic_2b
+      name: "\uB3C5\uC11C \uC9C0\uB3C4\uC0AC"
+      desc: "\uB450\uAEBC\uC6B4 \uCC45\uC740 \uC88B\uC740 \uBC29\uD328\uB2E4."
+      branch: 3
+      parents: lic_1
+      cost: 100
+      stat: 0
+      value: 0
+      key: bookShield
+      size: 0
+      sprite: {fileID: 21300000, guid: 9a2876244c1872f4dacae2ba618df035, type: 3}
+    - id: lic_3a
+      name: "\uD638\uC2E0\uC220 \uC218\uB8CC"
+      desc: "\uD6C8\uB828\uB3C4 \uC2E4\uC804\uCC98\uB7FC \uD55C\uB2E4."
+      branch: 3
+      parents: lic_2a
+      cost: 140
+      stat: 0
+      value: 0
+      key: trainingDagger
+      size: 0
+      sprite: {fileID: 21300000, guid: 2b8ec85620530f04cac1a27c2b09397a, type: 3}
+    - id: lic_3b
+      name: "\uC810\uC561 \uAD00\uB9AC\uC0AC"
+      desc: "\uB048\uC801\uD55C \uAC83\uC5D0 \uC775\uC219\uD574\uC84C\uB2E4."
+      branch: 3
+      parents: lic_2a;lic_2b
+      cost: 140
+      stat: 0
+      value: 0
+      key: slimeShield
+      size: 0
+      sprite: {fileID: 21300000, guid: 97695f1fb5b04eb4db1b10adb8e3c391, type: 3}
+    - id: lic_3c
+      name: "\uC11D\uACF5 \uAE30\uB2A5\uC0AC"
+      desc: "\uB3CC\uC740 \uAC70\uC9D3\uB9D0\uC744 \uD558\uC9C0 \uC54A\uB294\uB2E4."
+      branch: 3
+      parents: lic_2b
+      cost: 140
+      stat: 0
+      value: 0
+      key: stoneShield
+      size: 0
+      sprite: {fileID: 21300000, guid: ddf781f9028f6d141b85e2dfcfb29f8e, type: 3}
+    - id: lic_4
+      name: "\uAC80\uC220 \uAE30\uB2A5\uC0AC"
+      desc: "\uC18C\uB4DC\uB9C8\uC2A4\uD130\uB97C \uAFC8\uAFBC\uB2E4."
+      branch: 3
+      parents: lic_3a;lic_3b;lic_3c
+      cost: 180
       stat: 0
       value: 0
       key: longSword
+      size: 1
+      sprite: {fileID: 21300000, guid: bb1f3610650075c4d8840ed879a0dfe8, type: 3}
+    - id: lic_5w
+      name: "\uC7A5\uBE44 \uAC10\uC815\uC0AC"
+      desc: "\uC88B\uC740 \uBB34\uAE30\uB294 \uC950\uC5B4 \uBCF4\uBA74 \uC548\uB2E4."
+      branch: 3
+      parents: lic_4
+      cost: 400
+      stat: 12
+      value: 0.2
+      key: 
+      size: 1
+      sprite: {fileID: 21300000, guid: bb1f3610650075c4d8840ed879a0dfe8, type: 3}
+    - id: lic_5a
+      name: "\uD0C0\uACA9 \uC0B0\uC5C5\uAE30\uC0AC"
+      desc: "\uC2E4\uAE30\uAC00 \uD798\uB4E4\uB2E4\uACE0 \uB4E4\uC5C8\uB2E4."
+      branch: 3
+      parents: lic_4
+      cost: 350
+      stat: 0
+      value: 0
+      key: magicClub
       size: 0
       sprite: {fileID: 21300000, guid: bb1f3610650075c4d8840ed879a0dfe8, type: 3}
-    - id: lic_2b
-      name: "\uBC29\uD328 \uAE30\uB2A5\uC0AC"
-      desc: "\uB9C9\uB294 \uAC83\uB3C4 \uAE30\uC220\uC774\uB2E4."
+    - id: lic_5b
+      name: "\uBC29\uD328 \uC0B0\uC5C5\uAE30\uC0AC"
+      desc: "\uC790\uACA9\uC99D\uC774 \uB108\uBB34 \uBE44\uC2F8\uB2E4."
       branch: 3
-      parents: lic_1
-      cost: 80
+      parents: lic_4
+      cost: 350
       stat: 0
       value: 0
       key: ironShield
       size: 0
       sprite: {fileID: 21300000, guid: ddf781f9028f6d141b85e2dfcfb29f8e, type: 3}
-    - id: lic_3a
-      name: "\uBB34\uAE30 \uC0B0\uC5C5\uAE30\uC0AC"
-      desc: "\uC2E4\uAE30\uAC00 \uD798\uB4E4\uB2E4\uACE0 \uB4E4\uC5C8\uB2E4."
+    - id: lic_5s
+      name: "\uC548\uC804 \uAC10\uC815\uC0AC"
+      desc: "\uD2BC\uD2BC\uD55C \uBC29\uD328\uB294 \uB450\uB4DC\uB824 \uBCF4\uBA74 \uC548\uB2E4."
       branch: 3
-      parents: lic_2a
-      cost: 240
+      parents: lic_4
+      cost: 400
+      stat: 13
+      value: 0.2
+      key: 
+      size: 1
+      sprite: {fileID: 21300000, guid: ddf781f9028f6d141b85e2dfcfb29f8e, type: 3}
+    - id: lic_6a
+      name: "\uD39C\uC2F1 \uC0B0\uC5C5\uAE30\uC0AC"
+      desc: "\uCC0C\uB974\uAE30\uC5D0\uB3C4 \uC790\uACA9\uC774 \uD544\uC694\uD558\uB2E4."
+      branch: 3
+      parents: lic_5a
+      cost: 450
       stat: 0
       value: 0
-      key: ironMace
+      key: fencingFoil
       size: 0
       sprite: {fileID: 21300000, guid: bb1f3610650075c4d8840ed879a0dfe8, type: 3}
-    - id: lic_3b
-      name: "\uBC29\uD328 \uC0B0\uC5C5\uAE30\uC0AC"
-      desc: "\uC790\uACA9\uC99D\uC774 \uB108\uBB34 \uBE44\uC2F8\uB2E4."
+    - id: lic_6b
+      name: "\uBC8C\uBAA9 \uC0B0\uC5C5\uAE30\uC0AC"
+      desc: "\uB3C4\uB07C \uB0A0\uC774 \uC774\uAE00\uAC70\uB9B0\uB2E4./(\uCD08\uACFC\uB41C \uD53C\uD574\uB7C9\uB9CC\uD07C \uCCB4\uB825\uC744 \uD761\uC218\uD568)"
       branch: 3
-      parents: lic_2b
-      cost: 200
+      parents: lic_5a;lic_5b
+      cost: 450
       stat: 0
       value: 0
-      key: slimeShield
+      key: enchantAxe
       size: 0
-      sprite: {fileID: 21300000, guid: ddf781f9028f6d141b85e2dfcfb29f8e, type: 3}
-    - id: lic_3c
-      name: "\uBC29\uD328\uCC98\uB9AC \uC0B0\uC5C5\uAE30\uC0AC"
+      sprite: {fileID: 21300000, guid: 482396b66b352ff4f80f93414972ec6a, type: 3}
+    - id: lic_6c
+      name: "\uD1F4\uB9C8 \uC0B0\uC5C5\uAE30\uC0AC"
       desc: "\uC5B4\uC9F8 \uC678\uC6B8\uAC8C \uB354 \uB9CE\uC544\uC9C4 \uAC83 \uAC19\uB2E4."
       branch: 3
-      parents: lic_2b
-      cost: 280
+      parents: lic_5b
+      cost: 450
       stat: 0
       value: 0
       key: demonShield
       size: 0
       sprite: {fileID: 21300000, guid: ddf781f9028f6d141b85e2dfcfb29f8e, type: 3}
-    - id: lic_4a
-      name: "\uBB34\uAE30 \uAE30\uC0AC"
-      desc: "\uC660\uB9CC\uD55C \uBB34\uAE30\uB294 \uB2E4 \uB2E4\uB904\uBCF4\uC558\uB2E4./(\uCD08\uACFC\uB41C \uD53C\uD574\uB7C9\uB9CC\uD07C \uCCB4\uB825\uC744 \uD761\uC218\uD568)."
+    - id: lic_7
+      name: "\uC131\uAE30\uC0AC \uC218\uB8CC"
+      desc: "\uBBFF\uC74C\uC73C\uB85C \uB9C9\uC544\uB0B8\uB2E4./(\uB0B4\uAD6C\uB3C4 \uC774\uC0C1\uC758 \uD53C\uD574\uB3C4 \uC644\uC804\uD788 \uBC29\uC5B4\uD568)"
       branch: 3
-      parents: lic_3a
-      cost: 1100
-      stat: 0
-      value: 0
-      key: enchantAxe
-      size: 1
-      sprite: {fileID: 21300000, guid: 482396b66b352ff4f80f93414972ec6a, type: 3}
-    - id: lic_4b
-      name: "\uBC29\uD328 \uAE30\uC0AC"
-      desc: "\uC660\uB9CC\uD55C \uBC29\uD328\uB294 \uB2E4 \uB2E4\uB904\uBCF4\uC558\uB2E4./(\uB0B4\uAD6C\uB3C4 \uC774\uC0C1\uC758 \uD53C\uD574\uB3C4 \uC644\uC804\uD788 \uBC29\uC5B4\uD568)"
-      branch: 3
-      parents: lic_3b;lic_3c
-      cost: 800
+      parents: lic_6b;lic_6c
+      cost: 600
       stat: 0
       value: 0
       key: paladinShield
       size: 1
       sprite: {fileID: 21300000, guid: b918006e467abba43802e58d0734622a, type: 3}
+    - id: lic_8w
+      name: "\uBA85\uD488 \uAC10\uBCC4\uC0AC"
+      desc: "\uB0A0\uB9CC \uBD10\uB3C4 \uAC12\uC744 \uC548\uB2E4."
+      branch: 3
+      parents: lic_7
+      cost: 900
+      stat: 12
+      value: 0.2
+      key: 
+      size: 0
+      sprite: {fileID: 21300000, guid: bb1f3610650075c4d8840ed879a0dfe8, type: 3}
+    - id: lic_8a
+      name: "\uCCA0\uD1F4 \uAE30\uC0AC"
+      desc: "\uC660\uB9CC\uD55C \uBB34\uAE30\uB294 \uB2E4 \uB2E4\uB904\uBCF4\uC558\uB2E4."
+      branch: 3
+      parents: lic_7
+      cost: 800
+      stat: 0
+      value: 0
+      key: ironMace
+      size: 0
+      sprite: {fileID: 21300000, guid: bb1f3610650075c4d8840ed879a0dfe8, type: 3}
+    - id: lic_8b
+      name: "\uB2E8\uC870 \uAE30\uC0AC"
+      desc: "\uB9DD\uCE58\uC9C8\uC774 \uC190\uC5D0 \uC775\uC5C8\uB2E4."
+      branch: 3
+      parents: lic_7
+      cost: 800
+      stat: 0
+      value: 0
+      key: ironHammer
+      size: 0
+      sprite: {fileID: 21300000, guid: bb1f3610650075c4d8840ed879a0dfe8, type: 3}
+    - id: lic_8c
+      name: "\uBC29\uD328 \uAE30\uC0AC"
+      desc: "\uC660\uB9CC\uD55C \uBC29\uD328\uB294 \uB2E4 \uB2E4\uB904\uBCF4\uC558\uB2E4."
+      branch: 3
+      parents: lic_7
+      cost: 800
+      stat: 0
+      value: 0
+      key: normalShield
+      size: 0
+      sprite: {fileID: 21300000, guid: ddf781f9028f6d141b85e2dfcfb29f8e, type: 3}
+    - id: lic_8s
+      name: "\uBC29\uD328 \uAC10\uBCC4\uC0AC"
+      desc: "\uD760\uC9D1\uB9CC \uBD10\uB3C4 \uC218\uBA85\uC744 \uC548\uB2E4."
+      branch: 3
+      parents: lic_7
+      cost: 900
+      stat: 13
+      value: 0.2
+      key: 
+      size: 0
+      sprite: {fileID: 21300000, guid: ddf781f9028f6d141b85e2dfcfb29f8e, type: 3}
+    - id: lic_9a
+      name: "\uAC80\uC220 \uBA85\uC7A5"
+      desc: "\uBCA0\uBA74 \uBCA8\uC218\uB85D \uB0A0\uCE74\uB85C\uC6CC\uC9C4\uB2E4."
+      branch: 3
+      parents: lic_8a;lic_8b
+      cost: 1000
+      stat: 0
+      value: 0
+      key: katana
+      size: 0
+      sprite: {fileID: 21300000, guid: cd35ace2963f0274780da9a99be085cb, type: 3}
+    - id: lic_9b
+      name: "\uC815\uBCF4\uCC98\uB9AC\uAE30\uC0AC"
+      desc: "\uB178\uD2B8\uBD81\uC740 \uD2BC\uD2BC\uD574\uC57C \uD55C\uB2E4."
+      branch: 3
+      parents: lic_8c
+      cost: 1000
+      stat: 0
+      value: 0
+      key: laptopShield
+      size: 0
+      sprite: {fileID: 21300000, guid: ddf781f9028f6d141b85e2dfcfb29f8e, type: 3}
+    - id: lic_10w
+      name: "\uC7A5\uC778\uC758 \uB208"
+      desc: "\uC774\uC81C \uACE0\uCCA0\uC740 \uB208\uC5D0 \uC548 \uB4E4\uC5B4\uC628\uB2E4."
+      branch: 3
+      parents: lic_9a
+      cost: 1500
+      stat: 12
+      value: 0.2
+      key: 
+      size: 0
+      sprite: {fileID: 21300000, guid: bb1f3610650075c4d8840ed879a0dfe8, type: 3}
+    - id: lic_10
+      name: "\uBB38\uC9DD \uC7A5\uC778"
+      desc: "\uBB38 \uD558\uB098\uBA74 \uCDA9\uBD84\uD558\uB2E4."
+      branch: 3
+      parents: lic_9a;lic_9b
+      cost: 1300
+      stat: 0
+      value: 0
+      key: hugeShield
+      size: 1
+      sprite: {fileID: 21300000, guid: 13832ffa93c964443b5fe4f211e419d2, type: 3}
+    - id: lic_10s
+      name: "\uCCA0\uBCBD\uC758 \uB208"
+      desc: "\uC587\uC740 \uBC29\uD328\uB294 \uAC70\uB4E4\uB5A0\uBCF4\uC9C0 \uC54A\uB294\uB2E4."
+      branch: 3
+      parents: lic_9b
+      cost: 1500
+      stat: 13
+      value: 0.2
+      key: 
+      size: 0
+      sprite: {fileID: 21300000, guid: ddf781f9028f6d141b85e2dfcfb29f8e, type: 3}
     - id: net_1
       name: "\uC778\uB9E5"
       desc: "\uC544\uB294 \uC0AC\uB78C\uC774 \uB9CE\uC73C\uBA74 \uAE38\uC774 \uBCF4\uC778\uB2E4."
@@ -1379,7 +1728,7 @@ MonoBehaviour:
       parents: 
       cost: 40
       stat: 0
-      value: 0.1
+      value: 0.2
       key: 
       size: 2
       sprite: {fileID: 0}
@@ -1390,7 +1739,7 @@ MonoBehaviour:
       parents: ot_1
       cost: 60
       stat: 0
-      value: 0.1
+      value: 0.2
       key: 
       size: 0
       sprite: {fileID: 0}
@@ -1401,7 +1750,7 @@ MonoBehaviour:
       parents: ot_2
       cost: 90
       stat: 0
-      value: 0.1
+      value: 0.2
       key: 
       size: 0
       sprite: {fileID: 21300000, guid: 0d2f8ab5a4b10a84183b457466387e30, type: 3}
@@ -1412,7 +1761,7 @@ MonoBehaviour:
       parents: ot_3
       cost: 170
       stat: 0
-      value: 0.1
+      value: 0.2
       key: 
       size: 0
       sprite: {fileID: 21300000, guid: 482c45a71b8b84b4998bb2064d5f091b, type: 3}
@@ -1423,7 +1772,7 @@ MonoBehaviour:
       parents: ot_3
       cost: 180
       stat: 0
-      value: 0.1
+      value: 0.2
       key: 
       size: 0
       sprite: {fileID: 21300000, guid: e2bfc054f7e169443838e8ba0025336b, type: 3}
@@ -1445,7 +1794,7 @@ MonoBehaviour:
       parents: ot_5
       cost: 350
       stat: 0
-      value: 0.1
+      value: 0.2
       key: 
       size: 0
       sprite: {fileID: 21300000, guid: 9b693531b1c4ffe4e9c4b990ca54f797, type: 3}
@@ -1456,7 +1805,7 @@ MonoBehaviour:
       parents: ot_5
       cost: 380
       stat: 0
-      value: 0.1
+      value: 0.2
       key: 
       size: 0
       sprite: {fileID: 21300000, guid: a13a6e7b079dec84ca50c63aff0abaf7, type: 3}
@@ -1478,7 +1827,7 @@ MonoBehaviour:
       parents: ot_6a;ot_6b
       cost: 550
       stat: 0
-      value: 0.2
+      value: 0.4
       key: 
       size: 0
       sprite: {fileID: 21300000, guid: 80be3370fa0f54a4b8d5a99a504b7c99, type: 3}
@@ -1489,7 +1838,7 @@ MonoBehaviour:
       parents: ot_6c
       cost: 650
       stat: 0
-      value: 0.2
+      value: 0.4
       key: 
       size: 0
       sprite: {fileID: 21300000, guid: ddebb566a517d65468525b5e9d22842b, type: 3}

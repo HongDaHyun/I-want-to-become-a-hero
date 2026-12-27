@@ -54,6 +54,7 @@ public class HandUI : MonoBehaviour
     Sequence seq;
     Tween warnTween;
     Color warnTxtColor;
+    Color mainTxtColor;
     int lastValue;   // 마지막으로 표시한 방어도 (막은 양 계산용)
 
     void Awake()
@@ -68,6 +69,7 @@ public class HandUI : MonoBehaviour
         shownPos = baseShownPos;
         mainIconImg = mainIcon.GetComponent<Image>();
         warnTxtColor = WarnText.color;
+        mainTxtColor = mainTxt.color;
 
         // 처음에는 무기가 없으니 화면 밖에 숨겨 둔다 (알파는 건드리지 않음)
         Canvas.ForceUpdateCanvases();   // Canvas Scaler가 적용된 크기로 계산하기 위해
@@ -176,7 +178,7 @@ public class HandUI : MonoBehaviour
                 if (IsWeapon && nextDur > prevDur) ShowPopup($"+{nextDur - prevDur}", GameColors.I.gold, WarnIcon.rectTransform);
                 PlayEnhance();
                 break;
-
+            case EquipmentEvent.Dull: PlayDull(); break;
             case EquipmentEvent.Destroy:
                 PlayBreak();
                 break;
@@ -328,6 +330,62 @@ public class HandUI : MonoBehaviour
         seq.Join(mainIcon.DOPunchScale(Vector3.one * 0.4f, 0.4f, 8, 0.5f));               // 공격력(방어도) 아이콘
         seq.Join(w.DOPunchRotation(new Vector3(0, 0, 10f), 0.4f, 8, 0.5f));
         if (IsWeapon) seq.Join(WarnIcon.rectTransform.DOPunchScale(Vector3.one * 0.4f, 0.4f, 8, 0.5f));   // 추가: 내구도 아이콘
+    }
+
+    // 날 닳음: 휘두른 직후 날이 번쩍이며 떨리고 쇳조각이 튄다
+    void PlayDull()
+    {
+        DOVirtual.DelayedCall(0.28f, () =>
+        {
+            if (!visible) return;   // 이번 공격으로 부서졌으면 생략
+            RectTransform w = equipImg.rectTransform;
+            AudioManager.Play(Sfx.ShieldBlock);
+
+            equipImg.DOKill(true);
+            equipImg.DOColor(GameColors.I.red, 0.07f).SetLoops(4, LoopType.Yoyo).SetLink(gameObject);
+            w.DOShakeAnchorPos(0.3f, 18f, 30).SetLink(gameObject);
+
+            mainTxt.DOKill(true);
+            mainTxt.color = mainTxtColor;
+            mainTxt.DOColor(GameColors.I.red, 0.15f).SetLoops(4, LoopType.Yoyo).SetLink(gameObject);
+            mainIcon.DOPunchScale(Vector3.one * 0.4f, 0.35f, 8, 0.5f).SetLink(gameObject);
+
+            ShowPopup("이 빠짐!", GameColors.I.gray, w);
+            ShowPopup("-1", GameColors.I.red, mainIcon);
+            SpawnShards(w, 8);
+        }).SetLink(gameObject);
+    }
+
+    // 쇳조각: 잠깐 만들었다가 떨어지며 사라짐
+    void SpawnShards(RectTransform from, int count)
+    {
+        RectTransform area = (RectTransform)rect.parent;
+        Vector3 world = from.TransformPoint(from.rect.center + from.rect.size * 0.15f);
+        Vector2 start = (Vector2)area.InverseTransformPoint(world) - area.rect.center;
+        float unit = from.rect.width * rect.localScale.x * 0.07f;
+
+        for (int i = 0; i < count; i++)
+        {
+            GameObject go = new GameObject("Shard", typeof(RectTransform), typeof(Image));
+            RectTransform rt = (RectTransform)go.transform;
+            rt.SetParent(area, false);
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = start;
+            rt.sizeDelta = new Vector2(unit * Random.Range(0.8f, 1.6f), unit * 0.5f);
+            rt.localEulerAngles = new Vector3(0f, 0f, Random.Range(0f, 360f));
+
+            Image img = go.GetComponent<Image>();
+            img.color = i % 2 == 0 ? new Color32(0xC7, 0xDC, 0xD0, 255) : new Color32(0x9B, 0xAB, 0xB2, 255);
+            img.raycastTarget = false;
+
+            Vector2 end = start + new Vector2(Random.Range(-6f, 6f) * unit, -Random.Range(4f, 9f) * unit);
+            float dur = Random.Range(0.45f, 0.65f);
+            DOTween.Sequence().SetLink(go)
+                .Append(rt.DOJumpAnchorPos(end, unit * Random.Range(3f, 6f), 1, dur).SetEase(Ease.Linear))
+                .Join(rt.DORotate(new Vector3(0f, 0f, Random.Range(-540f, 540f)), dur, RotateMode.FastBeyond360))
+                .Insert(dur * 0.6f, img.DOFade(0f, dur * 0.4f))
+                .OnComplete(() => Destroy(go));
+        }
     }
 
     // 부서짐: 무기가 부풀었다가 사라지고, 손이 화면 밖으로 내려간다

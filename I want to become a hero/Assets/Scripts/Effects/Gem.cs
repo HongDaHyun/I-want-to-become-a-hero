@@ -24,6 +24,8 @@ public class Gem : MonoBehaviour, IPoolObject
     RectTransform shadowRect;
     Vector2 gemBasePos;        // 구체의 기본 위치 (그림자 위)
     Color shadowColor;
+    Image orbImg;
+    Sprite baseSprite;
     Sequence seq;
 
     public void OnCreatedInPool()
@@ -35,6 +37,8 @@ public class Gem : MonoBehaviour, IPoolObject
         shadowRect = shadow.rectTransform;
         gemBasePos = gem.anchoredPosition;
         shadowColor = shadow.color;
+        orbImg = gem.GetComponent<Image>();
+        baseSprite = orbImg.sprite;
 
         // 판 위 카드 클릭을 막지 않게
         foreach (Graphic g in GetComponentsInChildren<Graphic>(true))
@@ -48,6 +52,12 @@ public class Gem : MonoBehaviour, IPoolObject
         gem.localScale = Vector3.one;
         shadowRect.localScale = Vector3.one;
         shadow.color = shadowColor;
+        orbImg.sprite = baseSprite;   // 풀에서 다시 꺼내면 원래 젬으로
+    }
+
+    public void SetSprite(Sprite s)
+    {
+        if (s != null) orbImg.sprite = s;
     }
 
     void OnDisable()

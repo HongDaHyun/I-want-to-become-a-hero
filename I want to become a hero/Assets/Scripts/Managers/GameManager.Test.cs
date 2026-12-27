@@ -95,6 +95,13 @@ public partial class GameManager
 
     // ───────── 인게임 ─────────
 
+    [Button("장비 바로 장착"), FoldoutGroup(GGame), EnableIf(Playing)]
+    void TestEquip(string id = "rustySword")
+    {
+        if (CardManager.HasInstance) CardManager.Instance.TestEquip(id);
+        else Debug.LogWarning("[GameManager 테스트] 이 씬에 CardManager가 없습니다.");
+    }
+
     [Button("모든 몬스터에게 피해"), FoldoutGroup(GGame), EnableIf(Playing)]
     void TestHitAllMonsters(int dmg = 99)
     {

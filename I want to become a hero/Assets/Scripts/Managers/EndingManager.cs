@@ -25,6 +25,8 @@ public class EndingManager : PersistentSingleton<EndingManager>
     [SerializeField] string typeNone = "기타";   // 죽지 않은 엔딩 (퇴사, 특수)
 
     const string OwnedKey = "endings.owned";   // 저장 key (GameManager 저장 창구에 보관)
+    const string UnseenKey = "endings.unseen"; // 모았지만 아직 안 눌러 본 엔딩
+    readonly HashSet<string> unseen = new HashSet<string>();
 
     readonly Dictionary<string, EndingData> byId = new Dictionary<string, EndingData>();
     readonly HashSet<string> owned = new HashSet<string>();
@@ -40,6 +42,16 @@ public class EndingManager : PersistentSingleton<EndingManager>
     public float TotalBonus { get; private set; }
     public bool IsOwned(string id) => owned.Contains(id);
     public IReadOnlyList<EndingData> RunUnlocked => runUnlocked;   // 이번 판에 모은 순서대로
+    public bool IsNew(string id) => unseen.Contains(id);
+    public bool HasNew => unseen.Count > 0;   // 안 눌러 본 카드가 있는지
+
+    // 카드를 눌러 봤으면 NEW 해제
+    public void MarkSeen(string id)
+    {
+        if (!unseen.Remove(id)) return;
+        Save();
+        Changed?.Invoke();   // 사원증 알림 다시 확인
+    }
 
     // 게임에서 읽는 곳 (EndingManager가 없어도 안전하게 0)
     public static float Bonus => HasInstance ? Instance.TotalBonus : 0f;
@@ -109,6 +121,23 @@ public class EndingManager : PersistentSingleton<EndingManager>
         return justUnlocked;
     }
 
+    // 퇴사·특수: 값이 count 이상이면 수집 (예: 누적 근무 일수, 이번 판에 번 코인). count는 Endings.csv의 count 열
+    //   이미 모았거나 아직 모자라면 아무 일도 없다 (매 턴 불러도 안전)
+    public void CheckReach(string id, int value)
+    {
+        if (owned.Contains(id)) return;
+        if (!byId.TryGetValue(id, out EndingData e))
+        {
+            Debug.LogError($"[EndingManager] '{id}' 엔딩이 Endings.csv에 없습니다.");
+            return;
+        }
+        if (value < Mathf.Max(1, e.count)) return;
+
+        justUnlocked.Clear();
+        TryAdd(e);
+        Commit();
+    }
+
     // 조건 없이 바로 수집 (새로 모았으면 true)
     public bool Unlock(string id)
     {
@@ -137,6 +166,7 @@ public class EndingManager : PersistentSingleton<EndingManager>
         if (!owned.Add(e.id)) return;   // 이미 모은 엔딩
         justUnlocked.Add(e);
         runUnlocked.Add(e);
+        unseen.Add(e.id);
     }
 
     void Commit()
@@ -173,10 +203,17 @@ public class EndingManager : PersistentSingleton<EndingManager>
         foreach (string id in GameManager.LoadValue(OwnedKey, new List<string>()))
             if (byId.ContainsKey(id)) owned.Add(id);   // CSV에서 지워진 엔딩은 무시
 
+        unseen.Clear();
+        foreach (string id in GameManager.LoadValue(UnseenKey, new List<string>()))
+            if (owned.Contains(id)) unseen.Add(id);
         Recalc();
     }
 
-    void Save() => GameManager.SaveValue(OwnedKey, new List<string>(owned));
+    void Save()
+    {
+        GameManager.SaveValue(OwnedKey, new List<string>(owned));
+        GameManager.SaveValue(UnseenKey, new List<string>(unseen));
+    }
 
     // ───────── 테스트 (인스펙터) ─────────
 
@@ -193,6 +230,7 @@ public class EndingManager : PersistentSingleton<EndingManager>
     public void ResetSave()
     {
         owned.Clear();
+        unseen.Clear();
         runCounts.Clear();
         runUnlocked.Clear();
         Recalc();

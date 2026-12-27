@@ -224,6 +224,14 @@ public class PerkPopup : MonoBehaviour
 
     // ───────── 효과 글자 (CSV stat, value → 화면 문장) ─────────
 
+    // 자격증 퍽 key의 장비 종류 → "무기 해금" / "방패 해금"
+    string EquipmentUnlockLabel(string id)
+    {
+        foreach (EquipmentData e in db.equipments.rows)
+            if (e.ID == id) return e.type == EquipmentType.Shield ? "방패 해금" : "무기 해금";
+        return "장비 해금";
+    }
+
     string EffectLabel(PerkData p)
     {
         switch (p.stat)
@@ -235,7 +243,7 @@ public class PerkPopup : MonoBehaviour
                     case PerkBranch.Charm: return "승진 확률";
                     case PerkBranch.Finance: return "코인 획득량";
                     case PerkBranch.Health: return "최대 체력";
-                    case PerkBranch.License: return "장비 해금";
+                    case PerkBranch.License: return EquipmentUnlockLabel(p.key);
                     case PerkBranch.Overtime: return "경험치 획득량";
                     case PerkBranch.Network: return "NPC 해금";
                     default: return "";
@@ -252,6 +260,8 @@ public class PerkPopup : MonoBehaviour
             case PerkStat.SeveranceBonus: return "퇴직금";
             case PerkStat.BonusPay: return "승진 성과급";
             case PerkStat.PromoteExpCut: return "진급 필요 경험치";
+            case PerkStat.RareWeapon: return "상위 무기 확률";
+            case PerkStat.RareShield: return "상위 방패 확률";
             default: return "";
         }
     }
@@ -281,6 +291,8 @@ public class PerkPopup : MonoBehaviour
             case PerkStat.SeveranceBonus: return $"+{p.value * 100f:0}%";
             case PerkStat.BonusPay: return $"새 직급 퇴직금의 {p.value * 100f:0}%";
             case PerkStat.PromoteExpCut: return $"-{p.value * 100f:0}%";
+            case PerkStat.RareWeapon:
+            case PerkStat.RareShield: return $"+{p.value * 100f:0}%";
             default: return "";
         }
     }

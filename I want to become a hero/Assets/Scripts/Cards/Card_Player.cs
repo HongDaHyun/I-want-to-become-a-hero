@@ -7,7 +7,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // 무기 상태가 바뀐 이유 (UI 연출 구분용)
-public enum EquipmentEvent { Equip, Swap, Use, Break, Repair, Enhance, Destroy }
+public enum EquipmentEvent { Equip, Swap, Use, Break, Repair, Enhance, Destroy, Dull }
 // 마지막으로 피해를 준 원인 (게임 오버 사유)
 public enum DeathCause { Monster, Boss, Trap, Poison, Question, Npc, None, Exam }
 
@@ -34,6 +34,10 @@ public class Card_Player : Card
     public int WeaponMaxDurability => HasWeapon ? Weapon.Durability + WeaponBonus : 0;   // 강화 포함 최대 내구도
     public int ShieldBonus { get; private set; }                       // 강화로 오른 최대 방어도
     public int ShieldMax => HasShield ? Shield.Def + ShieldBonus : 0;  // 강화 포함 최대 방어도
+    public EquipEffect WeaponFx => HasWeapon ? EquipEffects.Of(Weapon.skill) : EquipEffects.None;
+    public EquipEffect ShieldFx => HasShield ? EquipEffects.Of(Shield.skill) : EquipEffects.None;
+    public float EquipExpBonus => WeaponFx.ExpBonus + ShieldFx.ExpBonus;   // 장착 중 경험치 보너스 합
+    public bool WeaponUsed { get; private set; }   // 이번 턴에 무기를 썼는지 (장착한 턴 포함)
 
     // 무기 상태가 바뀔 때마다 알림 (HandUI가 구독)
     public event Action<EquipmentEvent> WeaponChanged;
@@ -107,6 +111,7 @@ public class Card_Player : Card
         WeaponBaseDmg = dmg;
         WeaponBonus = 0;
         HasWeapon = true;
+        WeaponUsed = true;
         RecalcDmg();
 
         WeaponChanged?.Invoke(swap ? EquipmentEvent.Swap : EquipmentEvent.Equip);
@@ -116,6 +121,7 @@ public class Card_Player : Card
     public void UseWeapon()
     {
         if (!HasWeapon) return;
+        WeaponUsed = true;
 
         WeaponDurability--;
         if (WeaponDurability <= 0)
@@ -127,6 +133,25 @@ public class Card_Player : Card
         {
             WeaponChanged?.Invoke(EquipmentEvent.Use);
         }
+    }
+
+    // 카타나: 처치할 때마다 공격력 +amount
+    public void GrowWeapon(int amount)
+    {
+        if (!HasWeapon) return;
+        WeaponBaseDmg += amount;
+        RecalcDmg();
+        WeaponChanged?.Invoke(EquipmentEvent.Enhance);
+    }
+
+    // 커터칼: 공격할 때마다 공격력 -amount (최소 1)
+    public void DullWeapon(int amount)
+    {
+        if (!HasWeapon) return;
+        int before = WeaponBaseDmg;
+        WeaponBaseDmg = Mathf.Max(1, WeaponBaseDmg - amount);
+        RecalcDmg();
+        if (WeaponBaseDmg < before) WeaponChanged?.Invoke(EquipmentEvent.Dull);
     }
 
     void ClearWeapon()
@@ -225,17 +250,27 @@ public class Card_Player : Card
         ShieldChanged?.Invoke(EquipmentEvent.Destroy);
     }
 
+    // 턴이 끝날 때마다 CardManager가 호출: 장착한 장비의 턴 종료 효과
+    public void TickEquipment()
+    {
+        WeaponFx.OnTurnEnd(this);
+        ShieldFx.OnTurnEnd(this);
+        WeaponUsed = false;   // 다음 턴 판정용으로 초기화
+    }
+
     // 공격을 받는다: 방패가 먼저 막고, 남은 피해만 체력이 깎인다
     // 막은 만큼 방어도가 줄고, 0이 되면 방패가 부서진다
     public void TakeHit(int amount, out int blocked, out int hpLoss)
     {
         int absorb = HasShield ? Mathf.Min(ShieldDef, amount) : 0;   // 방패 수치가 실제로 깎이는 양
-        bool perfect = HasShield && Shield.skill == EquipmentSkill.PerfectBlock;
+        EquipEffect fx = ShieldFx;   // 방패가 부서지기 전에 미리 가져옴
+        bool perfect = fx.BlocksAll;
         blocked = perfect ? amount : absorb;   // 완벽 방어: 수치보다 큰 피해도 전부 막음
         hpLoss = amount - blocked;
 
         if (absorb > 0)
         {
+            fx.OnBlock(this, absorb);
             ShieldDef -= absorb;
             if (ShieldDef <= 0)
             {

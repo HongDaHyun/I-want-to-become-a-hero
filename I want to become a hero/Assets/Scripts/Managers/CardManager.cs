@@ -443,6 +443,23 @@ public class CardManager : Singleton<CardManager>
         return card;
     }
 
+    readonly List<EquipmentData> equipPool = new List<EquipmentData>();
+
+    // 퍽: 확률에 걸리면 같은 종류의 상위 장비(나올 수 있는 것 중 뒤쪽 절반)로 바꿈
+    //   Equipments.csv는 약한 것 → 강한 것 순서
+    EquipmentData TryUpgradeEquipment(EquipmentData data)
+    {
+        PerkStat stat = data.type == EquipmentType.Weapon ? PerkStat.RareWeapon : PerkStat.RareShield;
+        if (Random.value >= PerkManager.Stat(stat)) return data;
+
+        equipPool.Clear();
+        foreach (EquipmentData e in cardDB.equipments.rows)
+            if (e.type == data.type && PerkManager.EquipmentAvailable(e.ID)) equipPool.Add(e);
+
+        if (equipPool.Count == 0) return data;
+        return equipPool[Random.Range(equipPool.Count / 2, equipPool.Count)];
+    }
+
     Card SpawnEquipment(int idx)
     {
         if (!cardDB.equipments.TryPickRandom(e => PerkManager.EquipmentAvailable(e.ID), out EquipmentData data))
@@ -451,6 +468,7 @@ public class CardManager : Singleton<CardManager>
             return null;
         }
 
+        data = TryUpgradeEquipment(data);
         switch (data.type)
         {
             case EquipmentType.Weapon:
@@ -734,8 +752,14 @@ public class CardManager : Singleton<CardManager>
         if (amount > 0) GiveBonusCoin(amount, "성과급");
     }
 
+    public void PlayBonusCoin(Card from, int amount)
+    {
+        if (coinBag == null) { GameManager.Instance.GiveCoin(amount); return; }
+        coinBag.PlayBonusCoin(from.transform.position, amount, cardSize.x * 0.45f);
+    }
+
     // 코인 가방에 바로 넣고 가방 위에 팝업 (연봉 배율 없음)
-    void GiveBonusCoin(int amount, string label)
+    public void GiveBonusCoin(int amount, string label)
     {
         GameManager.Instance.GiveCoin(amount);
         if (coinBag != null) coinBag.ShowPopup($"{label} +{amount}", GameColors.I.gold);
@@ -1137,15 +1161,24 @@ public class CardManager : Singleton<CardManager>
         silColors.Clear();
     }
 
-    // 몬스터 처치: 카드 자리에서 경험치 젬이 흩어져 나와 사원증으로 빨려 들어간다
-    public void PlayExpGems(Card from, int count)
+    float expFrac;   // 장비 경험치 보너스의 모아 둔 소수
+    float bonusFrac;   // 보너스 경험치의 모아 둔 소수
+    public void PlayExpGems(Card from, float amount)
     {
         if (from is Card_Boss) return;   // 보스는 경험치 없음
 
-        count = Mathf.RoundToInt(count * (1f + PerkManager.Branch(PerkBranch.Overtime)));   // 야근
+        float bonus = PerkManager.Branch(PerkBranch.Overtime) + (player != null ? player.EquipExpBonus : 0f);
 
-        if (xpBar == null || count <= 0) return;
-        xpBar.PlayGems(from.transform.position, count, cardSize.x * 0.45f);   // 카드 크기에 맞춰 흩어지는 범위
+        expFrac += amount;
+        int count = Mathf.FloorToInt(expFrac + 0.0001f);
+        expFrac -= count;
+
+        bonusFrac += amount * bonus;
+        int extra = Mathf.FloorToInt(bonusFrac + 0.0001f);
+        bonusFrac -= extra;
+
+        if (xpBar == null || count + extra <= 0) return;
+        xpBar.PlayGems(from.transform.position, count, cardSize.x * 0.45f, extra);
     }
 
     // ───────── 레이아웃 ─────────
@@ -1268,7 +1301,7 @@ public class CardManager : Singleton<CardManager>
         // 퍽: 덫을 밟아 제거하면 경험치 = 덫 공격력 × value (버림, 최소 1). 보스의 질문 카드는 제외
         float trapExpRatio = PerkManager.Stat(PerkStat.TrapExp);
         if (trapExpRatio > 0f && target is Card_Trap trap && !(trap is Card_Trap_Timer timer && timer.PlayerOnly))
-            PlayExpGems(trap, Mathf.Max(1, Mathf.FloorToInt(trap.Power * trapExpRatio)));
+            PlayExpGems(trap, trap.Power * trapExpRatio);
 
         // 이동하는 카드면 이동 (몬스터 처치, 아이템, 트랩 등)
         if (target.AdvanceAfterInteract)
@@ -1312,6 +1345,15 @@ public class CardManager : Singleton<CardManager>
                 yield return c.OnTurnEnd(this);
 
         yield return CheckCoinLines();   // 가로·세로 한 줄이 모두 노란 코인이면 빨간 코인으로
+        if (player != null) player.TickEquipment();   // 장비 턴 종료 효과 (대문짝 방패 등)
+
+        if (EndingManager.HasInstance)   // 퇴사 엔딩: 누적 근무 일수 / 이번 판에 번 코인
+        {
+            GameManager gm = GameManager.Instance;
+            EndingManager.Instance.CheckReach("longterm", gm.TotalDays + gm.turns);
+            EndingManager.Instance.CheckReach("money", gm.coinsEarned);
+            if (System.DateTime.Now.Hour >= 18) EndingManager.Instance.Unlock("overwork");   // 야근 중 과로: 오후 6시 이후에 플레이하면
+        }
     }
 
     bool IsYellowCoin(int i) => cards[i] is Card_Coin c && !c.IsRed;
@@ -1391,6 +1433,22 @@ public class CardManager : Singleton<CardManager>
 
         if (destroyed && target is Card_Monster m) PlayExpGems(m, m.Exp);
         return destroyed;
+    }
+
+    // 지진: 판을 흔들고 except를 뺀 일반 몬스터에게 피해
+    public IEnumerator Quake(int dmg, Card except)
+    {
+        AudioManager.Play(Sfx.Explosion);
+        Vector2 home = boardArea.anchoredPosition;
+        boardArea.DOShakeAnchorPos(0.4f, 30f, 25).SetLink(gameObject)
+                 .OnComplete(() => boardArea.anchoredPosition = home);
+
+        List<Card> dead = new List<Card>();
+        foreach (Card c in cards)
+            if (c != except && c is Card_Monster && !(c is Card_Boss) && HitCard(c, dmg)) dead.Add(c);
+
+        yield return new WaitForSeconds(0.4f);
+        yield return RemoveCards(dead);
     }
 
     // 여러 카드를 동시에 다른 카드로 바꾼다 (죽은 몬스터, 터진 트랩 등)
@@ -1641,6 +1699,7 @@ public class CardManager : Singleton<CardManager>
     void Update()
     {
         if (idleEnded || player == null || player.IsDead) return;
+        if (EndingManager.HasInstance && EndingManager.Instance.IsOwned("idle")) return;   // 이미 모은 엔딩이면 방치해도 해고되지 않음
 
         // 연출·튜토리얼·말풍선·패널을 보는 중이면 세지 않고 처음부터
         if (inputLocked || clickFilter != null || IdleHold || !HasLayout) { idleTimer = 0f; return; }
@@ -1863,6 +1922,21 @@ public class CardManager : Singleton<CardManager>
     }
 
     // ----------------- 테스트 -----------------
+
+    // 테스트: 스프라이트 이름(rustySword)이나 장비 이름(녹슨 검)으로 바로 장착
+    public void TestEquip(string key)
+    {
+        if (inputLocked || player == null) return;
+        if (!cardDB.equipments.TryPickRandom(e => e.ID == key || e.name == key, out EquipmentData eq))
+        {
+            Debug.LogWarning($"[CardManager 테스트] 장비를 찾을 수 없습니다: {key}");
+            return;
+        }
+
+        if (eq.type == EquipmentType.Weapon) player.EquipWeapon(eq, eq.Durability, eq.Dmg);
+        else player.EquipShield(eq, eq.Def);
+        player.TickEquipment();   // 장착한 턴이 끝난 것처럼 처리 (실제 게임과 같게)
+    }
 
     public void TestHitAllMonsters(int dmg = 99)
     {

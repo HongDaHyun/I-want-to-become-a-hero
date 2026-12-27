@@ -47,6 +47,7 @@ public class Card_Chest : Card
     public override IEnumerator OnInteract(Card_Player player, CardManager board)
     {
         yield return PlayOpen().WaitForCompletion();
+        if (EndingManager.HasInstance) EndingManager.Instance.AddCount("chest");   // 보물 사냥꾼 (한 판에 상자 몇 번)
         yield return board.ReplaceCard(this);   // 이 자리에 새 카드 생성
     }
 

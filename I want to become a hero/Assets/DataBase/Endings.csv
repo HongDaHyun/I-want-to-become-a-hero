@@ -10,3 +10,10 @@ crusher,기밀 유지 완료,순직,Boss,Boss_Crusher,1,보안 문서 파기 업
 dust,청소 불량 사고,순직,Monster,dust,1,청소 구역 먼지 뭉치와 접촉 사고,재채기가 멈추지 않았다./청소부는 어디 갔을까.,청소가 덜 된 곳의 구석을 조심하자.,일반,EndIcon_dust,EndPortrait_dust
 coffeeDeath,수제 커피 시음 사고,순직,Npc,Npc_Pantry,1,탕비실 수제 커피 시음 중 쓰러짐,원두가 아니었다는 걸 알았어야 했다./요정은 미안하다며 손을 흔들었다.,체력이 바닥일 때 수제 커피를 마시면...,일반,EndIcon_coffeeDeath,EndPortrait_coffeeDeath
 idle,멍 때리다 해고,퇴사,None,,1,근무 시간 중 멍 때림,모니터만 바라보고 있었다./아무도 나를 찾지 않았다.,아무것도 하지 않고 가만히 있으면 어떻게 될까?,일반,EndIcon_idle,EndPortrait_idle
+longterm,정년 퇴직,퇴사,None,,300,정년 만기 퇴직,정든 사무실을 뒤로하고 걸어 나왔다./마지막 퇴근길은 생각보다 길었다.,아주 오랫동안 회사를 다니면 정년이 찾아온다.,극비,EndIcon_longTerm,EndPortrait_longTerm
+money,재테크 성공 조기 퇴사,퇴사,None,,1000,재테크 성공으로 조기 퇴사,월급보다 투자가 더 벌렸다./사직서는 가볍게 던졌다.,한 번의 근무에서 돈을 아주 많이 벌면...,대외비,EndIcon_money,EndPortrait_money
+chest,보물 사냥꾼,특수,None,,30,상자 개봉 업무 과다,상자만 보면 열고 싶어졌다./이제는 자물쇠 소리만 들어도 안다.,한 번의 근무에서 상자를 아주 많이 열어 보자.,일반,EndIcon_treasure,EndPortrait_treasure
+safety,안전 제일,순직,Trap,,1,덫 안전 수칙 위반 사고,안전모를 썼지만 소용없었다./안전 제일은 구호였을 뿐.,바닥의 덫을 밟으면 어떻게 될까?,일반,EndIcon_safety,EndPortrait_safety
+mushroom,맹독 버섯 스프,순직,Monster,mushroom,1,구내식당 맹독 버섯 스프 섭취,국물이 유난히 진했다./식당 아주머니는 모르는 척했다.,수상한 버섯은 먹으면 안 된다.,일반,EndIcon_mushroom,EndPortrait_mushroom
+sheep,양 세다 잠듦,순직,Monster,sheep,1,근무 중 양 세다 영면,한 마리 두 마리 세다가 잠들었다./깨어나지 못했다.,폭신한 양을 얕보면 영영 잠들 수 있다.,일반,EndIcon_sheep,EndPortrait_sheep
+gravestone,고인의 명복을 빔,특수,None,,20,뼈더미 위령 업무 과다,밟고 또 밟았다./이제는 명복을 빌어야 한다.,해골이 남긴 뼈더미를 아주 많이 밟아 보자.,대외비,EndIcon_gravestone,EndPortrait_gravestone

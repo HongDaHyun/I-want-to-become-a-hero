@@ -86,6 +86,20 @@ public class CoinBagUI : MonoBehaviour
         }
     }
 
+    // 보너스 코인: 조각 하나가 떨어졌다가 가방으로 (연봉 배율 없음)
+    public void PlayBonusCoin(Vector3 worldFrom, int amount, float spread)
+    {
+        Gem piece = PoolManager.Instance.GetFromPool<Gem>(piecePool);
+        piece.transform.SetParent(fxLayer, false);
+        Vector2 from = (Vector2)fxLayer.InverseTransformPoint(worldFrom) - fxLayer.rect.center;
+        Vector2 scatter = from + Vector2.down * spread * 0.5f;   // 아래로 톡 떨어짐
+
+        Open();
+        AudioManager.Play(Sfx.CoinDrop);
+        flying++;
+        piece.Play(from, scatter, mouth, 0.3f, flyDuration, () => OnPieceArrive(amount, true));
+    }
+
     // 코인 조각 하나가 worldFrom에서 튀어나와 target으로 날아간다 (코인 수는 바뀌지 않음, 고블린 도둑질용)
     public void FlyPiece(Vector3 worldFrom, RectTransform target, float spread, System.Action onArrive)
     {
@@ -127,9 +141,10 @@ public class CoinBagUI : MonoBehaviour
     }
 
     // 조각 하나가 가방에 들어감: 코인 획득, 가방이 살짝 통통
-    void OnPieceArrive(int value)
+    void OnPieceArrive(int value, bool bonus = false)
     {
-        gm.AddCoin(value);
+        if (bonus) gm.GiveCoin(value);
+        else gm.AddCoin(value);
         AudioManager.Play(Sfx.Coin);
 
         RectTransform bag = bagImg.rectTransform;

@@ -4,6 +4,6 @@ grassSlime,풀슬라임,5,인턴,인턴,grassSlime,,Split,
 mushroom,버섯,4,인턴,인턴,mushroom,,,
 sheep,양,3,인턴,인턴,sheep,,,
 dust,먼지 뭉치,6,사원,사원,dust,,,
-skull,해골,9,사원,사원,skull,,Undead,skull_undead
-mouse,쥐,4,사원,사원,mouse,,Runner,
+skull,해골,7,사원,사원,skull,,Undead,skull_undead
+mouse,쥐,5,사원,사원,mouse,,Runner,
 miniSlime,분열 슬라임,2,인턴,인턴,grassSlime_mini,,Mini,

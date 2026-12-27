@@ -1,0 +1,925 @@
+fileFormatVersion: 2
+guid: 272907a0e47b21d4cb5fdfc09ae6dc14
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 4511610131387719900
+    second: trainingDagger_0
+  - first:
+      213: -7281249424344942722
+    second: trainingDagger_1
+  - first:
+      213: -6392737745757467467
+    second: trainingDagger_2
+  - first:
+      213: 4264699268893693792
+    second: trainingDagger_3
+  - first:
+      213: -4579702201840015563
+    second: trainingDagger_4
+  - first:
+      213: -6101535557780583314
+    second: trainingDagger_5
+  - first:
+      213: -6794378871738420818
+    second: trainingDagger_6
+  - first:
+      213: -30553877232243562
+    second: trainingDagger_7
+  - first:
+      213: 7319021043606501079
+    second: trainingDagger_8
+  - first:
+      213: -3956425301900842237
+    second: trainingDagger_9
+  - first:
+      213: -1196624109808181973
+    second: trainingDagger_10
+  - first:
+      213: -4688125179053756389
+    second: trainingDagger_11
+  - first:
+      213: -3862553090027881181
+    second: trainingDagger_12
+  - first:
+      213: 6492821812668065058
+    second: trainingDagger_13
+  - first:
+      213: -1313041560402015895
+    second: trainingDagger_14
+  - first:
+      213: 6240347507249900675
+    second: trainingDagger_15
+  - first:
+      213: -4017161608408507840
+    second: trainingDagger_16
+  - first:
+      213: -1331955893994118283
+    second: trainingDagger_17
+  - first:
+      213: 4717145171559007728
+    second: trainingDagger_18
+  - first:
+      213: 7435238242036507803
+    second: trainingDagger_19
+  - first:
+      213: 4111866529676439673
+    second: trainingDagger_20
+  - first:
+      213: 4223660934918971021
+    second: trainingDagger_21
+  - first:
+      213: -703764742430899084
+    second: trainingDagger_22
+  - first:
+      213: 8022320881670803641
+    second: trainingDagger_23
+  - first:
+      213: -3453604492501684599
+    second: trainingDagger_24
+  - first:
+      213: -1376759412280605808
+    second: trainingDagger_25
+  - first:
+      213: -4329818233807705740
+    second: trainingDagger_26
+  - first:
+      213: -3232025104472273376
+    second: trainingDagger_27
+  - first:
+      213: 9171025537963427738
+    second: trainingDagger_28
+  - first:
+      213: 7247414447603169483
+    second: trainingDagger_29
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 1024
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: trainingDagger_0
+      rect:
+        serializedVersion: 2
+        x: 241
+        y: 294
+        width: 31
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd02b6ec2857c9e30800000000000000
+      internalID: 4511610131387719900
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trainingDagger_1
+      rect:
+        serializedVersion: 2
+        x: 249
+        y: 300
+        width: 26
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e77f6ece93ec3fa90800000000000000
+      internalID: -7281249424344942722
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trainingDagger_2
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 252
+        width: 377
+        height: 383
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5bc05e1f3ee6847a0800000000000000
+      internalID: -6392737745757467467
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trainingDagger_3
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 273
+        width: 13
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 067d644c3614f2b30800000000000000
+      internalID: 4264699268893693792
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trainingDagger_4
+      rect:
+        serializedVersion: 2
+        x: 210
+        y: 280
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 537604a9c11a170c0800000000000000
+      internalID: -4579702201840015563
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trainingDagger_5
+      rect:
+        serializedVersion: 2
+        x: 215
+        y: 280
+        width: 12
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e6cc21eccbdf25ba0800000000000000
+      internalID: -6101535557780583314
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trainingDagger_6
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 262
+        width: 26
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea1bc901a6485b1a0800000000000000
+      internalID: -6794378871738420818
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trainingDagger_7
+      rect:
+        serializedVersion: 2
+        x: 233
+        y: 274
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 69caf091963739ff0800000000000000
+      internalID: -30553877232243562
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trainingDagger_8
+      rect:
+        serializedVersion: 2
+        x: 190
+        y: 249
+        width: 29
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d636cf7cd2629560800000000000000
+      internalID: 7319021043606501079
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trainingDagger_9
+      rect:
+        serializedVersion: 2
+        x: 194
+        y: 257
+        width: 37
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 30b25d36624f719c0800000000000000
+      internalID: -3956425301900842237
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trainingDagger_10
+      rect:
+        serializedVersion: 2
+        x: 241
+        y: 265
+        width: 11
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b2d173d46bcb46fe0800000000000000
+      internalID: -1196624109808181973
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trainingDagger_11
+      rect:
+        serializedVersion: 2
+        x: 185
+        y: 234
+        width: 27
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b10bfe70dfe60feb0800000000000000
+      internalID: -4688125179053756389
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trainingDagger_12
+      rect:
+        serializedVersion: 2
+        x: 257
+        y: 254
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 32dfcc6ed64756ac0800000000000000
+      internalID: -3862553090027881181
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trainingDagger_13
+      rect:
+        serializedVersion: 2
+        x: 271
+        y: 226
+        width: 34
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 225ecf5c9032b1a50800000000000000
+      internalID: 6492821812668065058
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trainingDagger_14
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 237
+        width: 37
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 969c9e858a327cde0800000000000000
+      internalID: -1313041560402015895
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trainingDagger_15
+      rect:
+        serializedVersion: 2
+        x: 182
+        y: 239
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 38cef9cbefa2a9650800000000000000
+      internalID: 6240347507249900675
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trainingDagger_16
+      rect:
+        serializedVersion: 2
+        x: 266
+        y: 244
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 04a597d0dcc2048c0800000000000000
+      internalID: -4017161608408507840
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trainingDagger_17
+      rect:
+        serializedVersion: 2
+        x: 178
+        y: 220
+        width: 13
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5732ef1eb21f38de0800000000000000
+      internalID: -1331955893994118283
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trainingDagger_18
+      rect:
+        serializedVersion: 2
+        x: 179
+        y: 219
+        width: 32
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0f549b08a8aa67140800000000000000
+      internalID: 4717145171559007728
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trainingDagger_19
+      rect:
+        serializedVersion: 2
+        x: 277
+        y: 216
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b946cfc99c54f2760800000000000000
+      internalID: 7435238242036507803
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trainingDagger_20
+      rect:
+        serializedVersion: 2
+        x: 282
+        y: 202
+        width: 24
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 970be29b2d8401930800000000000000
+      internalID: 4111866529676439673
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trainingDagger_21
+      rect:
+        serializedVersion: 2
+        x: 181
+        y: 190
+        width: 31
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d8e1a8d0e357d9a30800000000000000
+      internalID: 4223660934918971021
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trainingDagger_22
+      rect:
+        serializedVersion: 2
+        x: 196
+        y: 206
+        width: 19
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 47446f902b9bb36f0800000000000000
+      internalID: -703764742430899084
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trainingDagger_23
+      rect:
+        serializedVersion: 2
+        x: 276
+        y: 198
+        width: 25
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b0df2a7652055f60800000000000000
+      internalID: 8022320881670803641
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trainingDagger_24
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 160
+        width: 75
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 98e6eb513055210d0800000000000000
+      internalID: -3453604492501684599
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trainingDagger_25
+      rect:
+        serializedVersion: 2
+        x: 261
+        y: 184
+        width: 29
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 093c6d1eb94c4ece0800000000000000
+      internalID: -1376759412280605808
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trainingDagger_26
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 175
+        width: 24
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 479e1e7b14569e3c0800000000000000
+      internalID: -4329818233807705740
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trainingDagger_27
+      rect:
+        serializedVersion: 2
+        x: 279
+        y: 186
+        width: 18
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 02e09ce9a4a8523d0800000000000000
+      internalID: -3232025104472273376
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trainingDagger_28
+      rect:
+        serializedVersion: 2
+        x: 207
+        y: 168
+        width: 15
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a978858f227064f70800000000000000
+      internalID: 9171025537963427738
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trainingDagger_29
+      rect:
+        serializedVersion: 2
+        x: 266
+        y: 169
+        width: 12
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bc8bb69aa0df39460800000000000000
+      internalID: 7247414447603169483
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      trainingDagger_0: 4511610131387719900
+      trainingDagger_1: -7281249424344942722
+      trainingDagger_10: -1196624109808181973
+      trainingDagger_11: -4688125179053756389
+      trainingDagger_12: -3862553090027881181
+      trainingDagger_13: 6492821812668065058
+      trainingDagger_14: -1313041560402015895
+      trainingDagger_15: 6240347507249900675
+      trainingDagger_16: -4017161608408507840
+      trainingDagger_17: -1331955893994118283
+      trainingDagger_18: 4717145171559007728
+      trainingDagger_19: 7435238242036507803
+      trainingDagger_2: -6392737745757467467
+      trainingDagger_20: 4111866529676439673
+      trainingDagger_21: 4223660934918971021
+      trainingDagger_22: -703764742430899084
+      trainingDagger_23: 8022320881670803641
+      trainingDagger_24: -3453604492501684599
+      trainingDagger_25: -1376759412280605808
+      trainingDagger_26: -4329818233807705740
+      trainingDagger_27: -3232025104472273376
+      trainingDagger_28: 9171025537963427738
+      trainingDagger_29: 7247414447603169483
+      trainingDagger_3: 4264699268893693792
+      trainingDagger_4: -4579702201840015563
+      trainingDagger_5: -6101535557780583314
+      trainingDagger_6: -6794378871738420818
+      trainingDagger_7: -30553877232243562
+      trainingDagger_8: 7319021043606501079
+      trainingDagger_9: -3956425301900842237
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

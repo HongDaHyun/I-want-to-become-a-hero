@@ -63,7 +63,11 @@ public class Card_Monster : Card
         if (player.HasWeapon)
             yield return FightWithWeapon(player, board);
         else
+        {
+            EquipEffect shieldFx = player.ShieldFx;   // 이번 공격에 방패가 부서질 수 있어 미리 가져옴
             yield return FightBareHanded(player, board);
+            if (defeated && !WillRise) yield return shieldFx.OnKill(player, board, this);
+        }
 
         if (defeated && WillRise)   // 해골: 처치 대신 뼈더미
         {
@@ -85,8 +89,8 @@ public class Card_Monster : Card
     IEnumerator FightWithWeapon(Card_Player player, CardManager board)
     {
         int dmg = player.Dmg;
-        bool lifesteal = player.Weapon.skill == EquipmentSkill.Lifesteal;   // 무기가 부서지기 전에 미리 확인
-        int healed = 0;
+        EquipEffect fx = player.WeaponFx;   // 무기가 부서지기 전에 미리 가져옴
+        int hpBefore = player.Hp;
 
         Sequence atk = DOTween.Sequence().SetLink(gameObject);
         atk.Append(player.PlayAttack());
@@ -95,21 +99,20 @@ public class Card_Monster : Card
             int overkill = dmg - Hp;       // 몬스터 남은 체력보다 넘친 피해
             TakeDmg(dmg);
             board.PlayHitFx(this, dmg);
+            fx.OnAttack(player, board, overkill);   // 공격 효과 (흡혈 등)
             player.UseWeapon();            // 내구도 -1 (0이 되면 무기 해제)
-
-            if (lifesteal && overkill > 0) // 흡혈: 넘친 피해만큼 회복
-            {
-                healed = player.Heal(overkill);
-                board.PlayHealFx(player, healed);
-            }
         });
         atk.Insert(0.15f, PlayHit());
         yield return atk.WaitForCompletion();
 
-        if (healed > 0) yield return player.PlayHeal().WaitForCompletion();   // 하트 통통
+        if (player.Hp > hpBefore) yield return player.PlayHeal().WaitForCompletion();   // 회복했으면 하트 통통
 
         defeated = IsDead;
-        if (defeated && !WillRise) board.PlayExpGems(this, Exp);
+        if (defeated && !WillRise)
+        {
+            board.PlayExpGems(this, Exp);
+            yield return fx.OnKill(player, board, this);   // 처치 효과
+        }
     }
 
     // 무기가 없을 때: 몬스터의 현재 체력만큼 플레이어가 피해를 입는다
@@ -120,7 +123,7 @@ public class Card_Monster : Card
         int dmg = Hp;
 
         // 방패 방어도보다 센 몬스터: 방패가 막아낸 만큼 몬스터도 깎이고, 방패는 부서지고, 다음 턴으로 (완벽 방어 방패는 제외)
-        if (player.HasShield && player.Shield.skill != EquipmentSkill.PerfectBlock && dmg > player.ShieldDef)
+        if (player.HasShield && (!player.ShieldFx.BlocksAll || this is Card_Boss) && dmg > player.ShieldDef)
         {
             yield return BlockWithShield(player, board);
             yield break;
@@ -231,6 +234,7 @@ public class Card_Monster : Card
     {
         yield return player.PlayAttack().WaitForCompletion();
         bones = false;
+        if (EndingManager.HasInstance) EndingManager.Instance.AddCount("gravestone");   // 고인의 명복을 빔 (한 판에 뼈더미 밟은 횟수)
         revived = true;
         board.PlayExpGems(this, Exp);
         defeated = true;

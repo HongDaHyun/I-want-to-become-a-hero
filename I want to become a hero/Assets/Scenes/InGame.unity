@@ -3744,6 +3744,7 @@ MonoBehaviour:
   fxLayer: {fileID: 1212192221}
   gemInterval: 0.07
   gemFlyDuration: 0.4
+  bonusGemSprite: {fileID: 21300000, guid: 93463ebae3c9f9f4896951b268af9338, type: 3}
   idleFps: 6
   riseFps: 16
   riseDuration: 0.25
@@ -14713,7 +14714,7 @@ MonoBehaviour:
   m_Padding:
     m_Left: 0
     m_Right: 0
-    m_Top: 8
+    m_Top: 28
     m_Bottom: 120
   m_ChildAlignment: 1
   m_StartCorner: 0
@@ -18691,7 +18692,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   coin: 0
-  rank: 1
+  rank: 0
   promotionBonus: 0
   examFails: 0
   hasOffer: 0

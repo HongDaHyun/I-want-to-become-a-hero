@@ -197,6 +197,13 @@ public enum EquipmentSkill
     None,
     Lifesteal,      // 무기: 몬스터 남은 체력보다 넘친 피해만큼 체력 회복
     PerfectBlock,   // 방패: 남은 수치보다 큰 피해도 전부 막고 사라짐
+    Grow,           // 무기: 적을 처치할 때마다 공격력 +1
+    Pickpocket,     // 무기: 적을 처치하면 코인 +1
+    Dull,           // 무기: 공격할 때마다 공격력 -1 (최소 1)
+    Absorb,         // 방패: 피해를 막을 때마다 체력 +1
+    Scholar,        // 방패: 장착 중 경험치 +10%
+    Quake,          // 방패: 맨손으로 처치하면 다른 몬스터 모두 1 피해
+    Rust,           // 무기: 사용하지 않은 턴마다 내구도 -1
 }
 
 // NPC 목록 (Npcs.csv). id = 풀 이름 = 인맥 퍽의 key
@@ -267,6 +274,8 @@ public enum PerkStat
     SeveranceBonus,    // 퇴직금 × (1 + value)
     BonusPay,          // 승진 성과급: 합격 때 새 직급 퇴직금 × value
     PromoteExpCut,     // 진급에 필요한 경험치 -value 비율 (0.1 = 10% 감소, 합계 최대 90%)
+    RareWeapon,        // 무기 카드가 value 확률로 상위 무기로 바뀜
+    RareShield,        // 방패 카드가 value 확률로 상위 방패로 바뀜
 }
 
 [Serializable]

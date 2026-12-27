@@ -40,6 +40,7 @@ public class XPBar : MonoBehaviour
     [SerializeField, Required] RectTransform fxLayer;   // 젬이 날아다닐 부모 (최상위 Canvas)
     [SerializeField] float gemInterval = 0.07f;          // 젬이 하나씩 도착하는 간격
     [SerializeField] float gemFlyDuration = 0.4f;        // 사원증까지 날아가는 시간
+    [SerializeField] Sprite bonusGemSprite;   // 퍽·장비로 더 얻는 경험치 젬
 
     [Title("연출")]
     [SerializeField] float idleFps = 6f;                // 평소 출렁임 속도 (초당 프레임)
@@ -90,25 +91,26 @@ public class XPBar : MonoBehaviour
 
     void OnExpChanged() => SetExp(cm.Exp, cm.ExpToPromote);
 
-    // 엔딩을 하나라도 모았는데 퇴직증명서를 아직 안 열어 봤으면 사원증이 주기적으로 통통
+    // 퇴직증명서함에 NEW 카드가 있으면 사원증이 주기적으로 커졌다 작아짐
     void RefreshTagHint()
     {
         if (nameTag == null) return;   // 사라진 XPBar가 불려도 조용히 넘어감
-        tagHint = EndingManager.HasInstance && EndingManager.Instance.OwnedCount > 0
-                  && !GameManager.LoadValue(EndingPanel.SeenKey, false);
+        tagHint = EndingManager.HasInstance && EndingManager.Instance.HasNew;
         if (!tagHint && !DOTween.IsTweening(nameTag)) nameTag.localScale = Vector3.one;
     }
 
     // 경험치 젬 연출: worldFrom에서 count개가 흩어져 나와, 하나씩 사원증으로 빨려 들어간다
     // 젬이 사원증에 닿을 때마다 경험치 +1 → 숫자와 바가 하나씩 오른다
-    public void PlayGems(Vector3 worldFrom, int count, float spread)
+    public void PlayGems(Vector3 worldFrom, int count, float spread, int bonusCount = 0)
     {
-        if (count > 0) AudioManager.Play(Sfx.GemDrop);   // 젬이 흩어져 나올 때 한 번만 (젬마다 아님)
+        int total = count + bonusCount;
+        if (total > 0) AudioManager.Play(Sfx.GemDrop);
         Vector2 from = (Vector2)fxLayer.InverseTransformPoint(worldFrom) - fxLayer.rect.center;
-        for (int i = 0; i < count; i++)
+        for (int i = 0; i < total; i++)
         {
             Gem gem = PoolManager.Instance.GetFromPool<Gem>("ExpGem");
             gem.transform.SetParent(fxLayer, false);
+            if (i >= count) gem.SetSprite(bonusGemSprite);   // 뒤쪽은 보너스 젬
             Vector2 scatter = from + UnityEngine.Random.insideUnitCircle * spread;
             gem.Play(from, scatter, nameTag, 0.1f + i * gemInterval, gemFlyDuration, OnGemArrive);
         }

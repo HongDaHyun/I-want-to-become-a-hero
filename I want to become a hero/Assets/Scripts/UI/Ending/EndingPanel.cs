@@ -157,6 +157,7 @@ public class EndingPanel : MonoBehaviour
 
             bool has = em.IsOwned(e.id);
             cards[i].Set(e, has, TabColor(e.tab));
+            cards[i].SetNew(em.IsNew(e.id));
 
             total++;
             if (has) { owned++; bonus += e.Bonus; }
@@ -189,7 +190,12 @@ public class EndingPanel : MonoBehaviour
     // 모은 카드 → 상세 패널 / 못 모은 카드 → 흔들림
     void OnCardClicked(EndingCardUI card)
     {
-        if (card.Owned) detail.Open(card.Data);
+        if (card.Owned)
+        {
+            detail.Open(card.Data);
+            EndingManager.Instance.MarkSeen(card.Data.id);
+            card.SetNew(false);
+        }
         else detail.Open(card.Data, true);   // 못 모은 카드: ???와 힌트
     }
 
