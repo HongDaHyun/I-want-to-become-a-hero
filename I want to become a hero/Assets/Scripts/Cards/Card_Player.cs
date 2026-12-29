@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections;
 using System.Collections.Generic;
 using DG.Tweening;
@@ -6,77 +6,77 @@ using Sirenix.OdinInspector;
 using UnityEngine;
 using UnityEngine.UI;
 
-// ¹«±â »óÅÂ°¡ ¹Ù²ï ÀÌÀ¯ (UI ¿¬Ãâ ±¸ºĞ¿ë)
+// ë¬´ê¸° ìƒíƒœê°€ ë°”ë€ ì´ìœ  (UI ì—°ì¶œ êµ¬ë¶„ìš©)
 public enum EquipmentEvent { Equip, Swap, Use, Break, Repair, Enhance, Destroy, Dull }
-// ¸¶Áö¸·À¸·Î ÇÇÇØ¸¦ ÁØ ¿øÀÎ (°ÔÀÓ ¿À¹ö »çÀ¯)
+// ë§ˆì§€ë§‰ìœ¼ë¡œ í”¼í•´ë¥¼ ì¤€ ì›ì¸ (ê²Œì„ ì˜¤ë²„ ì‚¬ìœ )
 public enum DeathCause { Monster, Boss, Trap, Poison, Question, Npc, None, Exam }
 
 public class Card_Player : Card
 {
     public override CardType Type => CardType.Player;
-    public override int TurnOrder => 3;   // ÀÏ¹İ Ä«µå, º¸½º, ÀÎ»ç´ã´ç ´ÙÀ½
+    public override int TurnOrder => 3;   // ì¼ë°˜ ì¹´ë“œ, ë³´ìŠ¤, ì¸ì‚¬ë‹´ë‹¹ ë‹¤ìŒ
 
-    public DeathCause LastHit { get; private set; }   // ¸¶Áö¸·À¸·Î ÇÇÇØ¸¦ ÁØ ¿øÀÎ
-    public string LastHitBy { get; private set; }     // ¸¶Áö¸·À¸·Î ÇÇÇØ¸¦ ÁØ Ä«µå ÀÌ¸§ (¾øÀ¸¸é ºóÄ­)
+    public DeathCause LastHit { get; private set; }   // ë§ˆì§€ë§‰ìœ¼ë¡œ í”¼í•´ë¥¼ ì¤€ ì›ì¸
+    public string LastHitBy { get; private set; }     // ë§ˆì§€ë§‰ìœ¼ë¡œ í”¼í•´ë¥¼ ì¤€ ì¹´ë“œ ì´ë¦„ (ì—†ìœ¼ë©´ ë¹ˆì¹¸)
 
-    // ÇÇÇØ Á÷Àü¿¡ È£Ãâ: ¿øÀÎ + ´©°¡ (¿£µù ÆÇÁ¤¿¡ »ç¿ë)
+    // í”¼í•´ ì§ì „ì— í˜¸ì¶œ: ì›ì¸ + ëˆ„ê°€ (ì—”ë”© íŒì •ì— ì‚¬ìš©)
     public void SetLastHit(DeathCause cause, Card by = null)
     {
         LastHit = cause;
         LastHitBy = by != null ? by.CardId : "";
     }
 
-    // Âø¿ë ÁßÀÎ ¹«±â
+    // ì°©ìš© ì¤‘ì¸ ë¬´ê¸°
     public bool HasWeapon { get; private set; }
     public EquipmentData Weapon { get; private set; }
     public int WeaponDurability { get; private set; }
-    public int WeaponBaseDmg { get; private set; }   // ÀåÂøÇÒ ¶§ÀÇ ¹«±â °ø°İ·Â (Ä«µå¿¡¼­ ±ğ¿´À» ¼ö ÀÖÀ½)
-    public int WeaponBonus { get; private set; }   // °­È­·Î ¿À¸¥ ¾ç (°ø°İ·Â, ÃÖ´ë ³»±¸µµ °øÅë)
-    public int WeaponDmg => HasWeapon ? WeaponBaseDmg + WeaponBonus : 0;  // ÀåÂø ´ç½Ã °ø°İ·Â + °­È­
-    public int WeaponMaxDurability => HasWeapon ? Weapon.Durability + WeaponBonus : 0;   // °­È­ Æ÷ÇÔ ÃÖ´ë ³»±¸µµ
-    public int ShieldBonus { get; private set; }                       // °­È­·Î ¿À¸¥ ÃÖ´ë ¹æ¾îµµ
-    public int ShieldMax => HasShield ? Shield.Def + ShieldBonus : 0;  // °­È­ Æ÷ÇÔ ÃÖ´ë ¹æ¾îµµ
+    public int WeaponBaseDmg { get; private set; }   // ì¥ì°©í•  ë•Œì˜ ë¬´ê¸° ê³µê²©ë ¥ (ì¹´ë“œì—ì„œ ê¹ì˜€ì„ ìˆ˜ ìˆìŒ)
+    public int WeaponBonus { get; private set; }   // ê°•í™”ë¡œ ì˜¤ë¥¸ ì–‘ (ê³µê²©ë ¥, ìµœëŒ€ ë‚´êµ¬ë„ ê³µí†µ)
+    public int WeaponDmg => HasWeapon ? WeaponBaseDmg + WeaponBonus : 0;  // ì¥ì°© ë‹¹ì‹œ ê³µê²©ë ¥ + ê°•í™”
+    public int WeaponMaxDurability => HasWeapon ? Weapon.Durability + WeaponBonus : 0;   // ê°•í™” í¬í•¨ ìµœëŒ€ ë‚´êµ¬ë„
+    public int ShieldBonus { get; private set; }                       // ê°•í™”ë¡œ ì˜¤ë¥¸ ìµœëŒ€ ë°©ì–´ë„
+    public int ShieldMax => HasShield ? Shield.Def + ShieldBonus : 0;  // ê°•í™” í¬í•¨ ìµœëŒ€ ë°©ì–´ë„
     public EquipEffect WeaponFx => HasWeapon ? EquipEffects.Of(Weapon.skill) : EquipEffects.None;
     public EquipEffect ShieldFx => HasShield ? EquipEffects.Of(Shield.skill) : EquipEffects.None;
-    public float EquipExpBonus => WeaponFx.ExpBonus + ShieldFx.ExpBonus;   // ÀåÂø Áß °æÇèÄ¡ º¸³Ê½º ÇÕ
-    public bool WeaponUsed { get; private set; }   // ÀÌ¹ø ÅÏ¿¡ ¹«±â¸¦ ½è´ÂÁö (ÀåÂøÇÑ ÅÏ Æ÷ÇÔ)
+    public float EquipExpBonus => WeaponFx.ExpBonus + ShieldFx.ExpBonus;   // ì¥ì°© ì¤‘ ê²½í—˜ì¹˜ ë³´ë„ˆìŠ¤ í•©
+    public bool WeaponUsed { get; private set; }   // ì´ë²ˆ í„´ì— ë¬´ê¸°ë¥¼ ì¼ëŠ”ì§€ (ì¥ì°©í•œ í„´ í¬í•¨)
 
-    // ¹«±â »óÅÂ°¡ ¹Ù²ğ ¶§¸¶´Ù ¾Ë¸² (HandUI°¡ ±¸µ¶)
+    // ë¬´ê¸° ìƒíƒœê°€ ë°”ë€” ë•Œë§ˆë‹¤ ì•Œë¦¼ (HandUIê°€ êµ¬ë…)
     public event Action<EquipmentEvent> WeaponChanged;
 
-    // ¼­¼­È÷ È¿°ú (»óÈ£ÀÛ¿ëÇÒ ¶§¸¶´Ù Àû¿ë)
-    public int RegenAmount { get; private set; }    // Àç»ı: ÇÑ ¹ø¿¡ È¸º¹ÇÏ´Â ¾ç
-    public int RegenTurns { get; private set; }     // Àç»ı: ³²Àº È½¼ö
-    public int PoisonAmount { get; private set; }   // µ¶: ÇÑ ¹ø¿¡ ¹Ş´Â ÇÇÇØ
-    public int PoisonTurns { get; private set; }    // µ¶: ³²Àº È½¼ö
+    // ì„œì„œíˆ íš¨ê³¼ (ìƒí˜¸ì‘ìš©í•  ë•Œë§ˆë‹¤ ì ìš©)
+    public int RegenAmount { get; private set; }    // ì¬ìƒ: í•œ ë²ˆì— íšŒë³µí•˜ëŠ” ì–‘
+    public int RegenTurns { get; private set; }     // ì¬ìƒ: ë‚¨ì€ íšŸìˆ˜
+    public int PoisonAmount { get; private set; }   // ë…: í•œ ë²ˆì— ë°›ëŠ” í”¼í•´
+    public int PoisonTurns { get; private set; }    // ë…: ë‚¨ì€ íšŸìˆ˜
 
-    // Âø¿ë ÁßÀÎ ¹æÆĞ
+    // ì°©ìš© ì¤‘ì¸ ë°©íŒ¨
     public bool HasShield { get; private set; }
     public EquipmentData Shield { get; private set; }
-    public int ShieldDef { get; private set; }        // ³²Àº ¹æ¾îµµ
+    public int ShieldDef { get; private set; }        // ë‚¨ì€ ë°©ì–´ë„
 
-    // UI ¿¬°è
-    public event Action<EquipmentEvent> ShieldChanged;          // ¹æÆĞ »óÅÂ°¡ ¹Ù²ğ ¶§¸¶´Ù ¾Ë¸² (¹æÆĞ UI°¡ ±¸µ¶)
-    public event Action StatusChanged;          // Àç»ı/µ¶ »óÅÂ°¡ ¹Ù²ğ ¶§¸¶´Ù ¾Ë¸² (BuffUI°¡ ±¸µ¶)
+    // UI ì—°ê³„
+    public event Action<EquipmentEvent> ShieldChanged;          // ë°©íŒ¨ ìƒíƒœê°€ ë°”ë€” ë•Œë§ˆë‹¤ ì•Œë¦¼ (ë°©íŒ¨ UIê°€ êµ¬ë…)
+    public event Action StatusChanged;          // ì¬ìƒ/ë… ìƒíƒœê°€ ë°”ë€” ë•Œë§ˆë‹¤ ì•Œë¦¼ (BuffUIê°€ êµ¬ë…)
 
     public void Setup(int index, PlayerData data)
     {
         Init(index, data.JobName, data.sprite, data.hurtSprite, hp: data.hp + PerkManager.MaxHpBonus);
-        AddOverHp(PerkManager.OverHpBonus);   // Çï½º ÆÜ: ÃÊ°ú Ã¼·ÂÀ» °¡Áö°í ½ÃÀÛ
+        AddOverHp(PerkManager.OverHpBonus);   // í—¬ìŠ¤ í½: ì´ˆê³¼ ì²´ë ¥ì„ ê°€ì§€ê³  ì‹œì‘
     }
 
-    // ½ÂÁø: Á÷±Ş ÀÌ¸§, ±×¸², ÃÖ´ë Ã¼·ÂÀ» »õ Á÷±ŞÀ¸·Î + Ã¼·Â ÃÖ´ë È¸º¹ (Àåºñ, ¹öÇÁ´Â À¯Áö)
+    // ìŠ¹ì§„: ì§ê¸‰ ì´ë¦„, ê·¸ë¦¼, ìµœëŒ€ ì²´ë ¥ì„ ìƒˆ ì§ê¸‰ìœ¼ë¡œ + ì²´ë ¥ ìµœëŒ€ íšŒë³µ (ì¥ë¹„, ë²„í”„ëŠ” ìœ ì§€)
     public void Promote(PlayerData data)
     {
-        int over = Mathf.Max(0, Hp - MaxHp);   // ³²¾Æ ÀÖ´ø ÃÊ°ú Ã¼·Â
-        Init(Index, data.JobName, data.sprite, data.hurtSprite, hp: data.hp + PerkManager.MaxHpBonus);   // InitÀº Ã¼·ÂÀ» ÃÖ´ëÄ¡·Î Ã¤¿ò
+        int over = Mathf.Max(0, Hp - MaxHp);   // ë‚¨ì•„ ìˆë˜ ì´ˆê³¼ ì²´ë ¥
+        Init(Index, data.JobName, data.sprite, data.hurtSprite, hp: data.hp + PerkManager.MaxHpBonus);   // Initì€ ì²´ë ¥ì„ ìµœëŒ€ì¹˜ë¡œ ì±„ì›€
         AddOverHp(over);
-        RecalcDmg();             // InitÀÌ °ø°İ·ÂÀ» 0À¸·Î ¹Ù²Ù´Ï ¹«±â °ø°İ·ÂÀ» ´Ù½Ã ¹İ¿µ
+        RecalcDmg();             // Initì´ ê³µê²©ë ¥ì„ 0ìœ¼ë¡œ ë°”ê¾¸ë‹ˆ ë¬´ê¸° ê³µê²©ë ¥ì„ ë‹¤ì‹œ ë°˜ì˜
     }
 
     protected override void OnReset()
     {
-        // ¹«±â ÀåÂø »óÅÂ ÃÊ±âÈ­
+        // ë¬´ê¸° ì¥ì°© ìƒíƒœ ì´ˆê¸°í™”
         HasWeapon = false;
         Weapon = default;
         WeaponDurability = 0;
@@ -84,26 +84,26 @@ public class Card_Player : Card
         WeaponBaseDmg = 0;
         WeaponChanged = null;
 
-        // ½Çµå ÀåÂø »óÅÂ ÃÊ±âÈ­
+        // ì‹¤ë“œ ì¥ì°© ìƒíƒœ ì´ˆê¸°í™”
         HasShield = false;
         Shield = default;
         ShieldDef = 0;
         ShieldBonus = 0;
         ShieldChanged = null;
 
-        // »óÅÂ È¿°ú ÃÊ±âÈ­
+        // ìƒíƒœ íš¨ê³¼ ì´ˆê¸°í™”
         RegenAmount = RegenTurns = PoisonAmount = PoisonTurns = 0;
         RefreshStatus();
     }
 
     protected override void SetName(string job)
     {
-        nameTxt.text = $"{job} ¿ë»ç";
+        nameTxt.text = $"{job} ìš©ì‚¬";
     }
 
-    // ----------------- Àåºñ -----------------
+    // ----------------- ì¥ë¹„ -----------------
 
-    // dmg: Ä«µå¿¡ ³²Àº °ø°İ·Â (ÇÇ°İÀ¸·Î ±ğ¿´À» ¼ö ÀÖÀ½)
+    // dmg: ì¹´ë“œì— ë‚¨ì€ ê³µê²©ë ¥ (í”¼ê²©ìœ¼ë¡œ ê¹ì˜€ì„ ìˆ˜ ìˆìŒ)
     public void EquipWeapon(EquipmentData weapon, int durability, int dmg)
     {
         bool swap = HasWeapon;
@@ -119,7 +119,7 @@ public class Card_Player : Card
         WeaponChanged?.Invoke(swap ? EquipmentEvent.Swap : EquipmentEvent.Equip);
     }
 
-    // ¹«±â »ç¿ë: ³»±¸µµ -1, 0ÀÌ µÇ¸é ¹«±â°¡ ºÎ¼­Áø´Ù
+    // ë¬´ê¸° ì‚¬ìš©: ë‚´êµ¬ë„ -1, 0ì´ ë˜ë©´ ë¬´ê¸°ê°€ ë¶€ì„œì§„ë‹¤
     public void UseWeapon()
     {
         if (!HasWeapon) return;
@@ -137,7 +137,7 @@ public class Card_Player : Card
         }
     }
 
-    // Ä«Å¸³ª: Ã³Ä¡ÇÒ ¶§¸¶´Ù °ø°İ·Â +amount
+    // ì¹´íƒ€ë‚˜: ì²˜ì¹˜í•  ë•Œë§ˆë‹¤ ê³µê²©ë ¥ +amount
     public void GrowWeapon(int amount)
     {
         if (!HasWeapon) return;
@@ -146,7 +146,7 @@ public class Card_Player : Card
         WeaponChanged?.Invoke(EquipmentEvent.Enhance);
     }
 
-    // Ä¿ÅÍÄ®: °ø°İÇÒ ¶§¸¶´Ù °ø°İ·Â -amount (ÃÖ¼Ò 1)
+    // ì»¤í„°ì¹¼: ê³µê²©í•  ë•Œë§ˆë‹¤ ê³µê²©ë ¥ -amount (ìµœì†Œ 1)
     public void DullWeapon(int amount)
     {
         if (!HasWeapon) return;
@@ -166,14 +166,14 @@ public class Card_Player : Card
         RecalcDmg();
     }
 
-    // °ø°İ·Â = ±âº» °ø°İ·Â + ¹«±â °ø°İ·Â (¹öÇÁ µîÀÌ »ı±â¸é ¿©±â¿¡ ´õÇÑ´Ù)
+    // ê³µê²©ë ¥ = ê¸°ë³¸ ê³µê²©ë ¥ + ë¬´ê¸° ê³µê²©ë ¥ (ë²„í”„ ë“±ì´ ìƒê¸°ë©´ ì—¬ê¸°ì— ë”í•œë‹¤)
     void RecalcDmg()
     {
         SetDmg(HasWeapon ? WeaponDmg : 0);
     }
 
-    // ----------------- ¹æÆĞ -----------------
-    // ¹æÆĞ Âø¿ë: ¾øÀ¸¸é Âø¿ë, ÀÖÀ¸¸é ±³Ã¼ (¹æ¾îµµ´Â Ä«µå¿¡ ³²Àº °ªÀ¸·Î, ÇÇ°İÀ¸·Î ±ğ¿´À» ¼ö ÀÖÀ½)
+    // ----------------- ë°©íŒ¨ -----------------
+    // ë°©íŒ¨ ì°©ìš©: ì—†ìœ¼ë©´ ì°©ìš©, ìˆìœ¼ë©´ êµì²´ (ë°©ì–´ë„ëŠ” ì¹´ë“œì— ë‚¨ì€ ê°’ìœ¼ë¡œ, í”¼ê²©ìœ¼ë¡œ ê¹ì˜€ì„ ìˆ˜ ìˆìŒ)
     public void EquipShield(EquipmentData shield, int def)
     {
         bool swap = HasShield;
@@ -186,7 +186,7 @@ public class Card_Player : Card
         ShieldChanged?.Invoke(swap ? EquipmentEvent.Swap : EquipmentEvent.Equip);
     }
 
-    // ¹«±â ¼ö¸®: amount¸¸Å­, ÃÖ´ëÄ¡±îÁö. ½ÇÁ¦·Î È¸º¹µÈ ¾çÀ» µ¹·ÁÁØ´Ù
+    // ë¬´ê¸° ìˆ˜ë¦¬: amountë§Œí¼, ìµœëŒ€ì¹˜ê¹Œì§€. ì‹¤ì œë¡œ íšŒë³µëœ ì–‘ì„ ëŒë ¤ì¤€ë‹¤
     public int RepairWeapon(int amount)
     {
         if (!HasWeapon) return 0;
@@ -200,7 +200,7 @@ public class Card_Player : Card
         return gained;
     }
 
-    // ¹æÆĞ ¼ö¸®: amount¸¸Å­, ÃÖ´ëÄ¡±îÁö. ½ÇÁ¦·Î È¸º¹µÈ ¾çÀ» µ¹·ÁÁØ´Ù
+    // ë°©íŒ¨ ìˆ˜ë¦¬: amountë§Œí¼, ìµœëŒ€ì¹˜ê¹Œì§€. ì‹¤ì œë¡œ íšŒë³µëœ ì–‘ì„ ëŒë ¤ì¤€ë‹¤
     public int RepairShield(int amount)
     {
         if (!HasShield) return 0;
@@ -214,17 +214,17 @@ public class Card_Player : Card
         return gained;
     }
 
-    // ¹«±â °­È­ ¼º°ø: °ø°İ·Â + amount
+    // ë¬´ê¸° ê°•í™” ì„±ê³µ: ê³µê²©ë ¥ + amount
     public void EnhanceWeapon(int amount)
     {
         if (!HasWeapon) return;
         WeaponBonus += amount;
-        WeaponDurability += amount;   // ÇöÀç ³»±¸µµµµ °°Àº ¾ç¸¸Å­
+        WeaponDurability += amount;   // í˜„ì¬ ë‚´êµ¬ë„ë„ ê°™ì€ ì–‘ë§Œí¼
         RecalcDmg();
         WeaponChanged?.Invoke(EquipmentEvent.Enhance);
     }
 
-    // ¹«±â °­È­ ½ÇÆĞ: ¹«±â ÆÄ±«
+    // ë¬´ê¸° ê°•í™” ì‹¤íŒ¨: ë¬´ê¸° íŒŒê´´
     public void DestroyWeapon()
     {
         if (!HasWeapon) return;
@@ -232,7 +232,7 @@ public class Card_Player : Card
         WeaponChanged?.Invoke(EquipmentEvent.Destroy);
     }
 
-    // ¹æÆĞ °­È­ ¼º°ø: ÃÖ´ë ¹æ¾îµµ¿Í ÇöÀç ¹æ¾îµµ + amount
+    // ë°©íŒ¨ ê°•í™” ì„±ê³µ: ìµœëŒ€ ë°©ì–´ë„ì™€ í˜„ì¬ ë°©ì–´ë„ + amount
     public void EnhanceShield(int amount)
     {
         if (!HasShield) return;
@@ -241,7 +241,7 @@ public class Card_Player : Card
         ShieldChanged?.Invoke(EquipmentEvent.Enhance);
     }
 
-    // ¹æÆĞ °­È­ ½ÇÆĞ: ¹æÆĞ ÆÄ±«
+    // ë°©íŒ¨ ê°•í™” ì‹¤íŒ¨: ë°©íŒ¨ íŒŒê´´
     public void DestroyShield()
     {
         if (!HasShield) return;
@@ -258,22 +258,22 @@ public class Card_Player : Card
         yield break;
     }
 
-    // ÅÏÀÌ ³¡³¯ ¶§ OnTurnEnd¿¡¼­ È£Ãâ: ÀåÂøÇÑ ÀåºñÀÇ ÅÏ Á¾·á È¿°ú
+    // í„´ì´ ëë‚  ë•Œ OnTurnEndì—ì„œ í˜¸ì¶œ: ì¥ì°©í•œ ì¥ë¹„ì˜ í„´ ì¢…ë£Œ íš¨ê³¼
     public void TickEquipment()
     {
         WeaponFx.OnTurnEnd(this);
         ShieldFx.OnTurnEnd(this);
-        WeaponUsed = false;   // ´ÙÀ½ ÅÏ ÆÇÁ¤¿ëÀ¸·Î ÃÊ±âÈ­
+        WeaponUsed = false;   // ë‹¤ìŒ í„´ íŒì •ìš©ìœ¼ë¡œ ì´ˆê¸°í™”
     }
 
-    // °ø°İÀ» ¹Ş´Â´Ù: ¹æÆĞ°¡ ¸ÕÀú ¸·°í, ³²Àº ÇÇÇØ¸¸ Ã¼·ÂÀÌ ±ğÀÎ´Ù
-    // ¸·Àº ¸¸Å­ ¹æ¾îµµ°¡ ÁÙ°í, 0ÀÌ µÇ¸é ¹æÆĞ°¡ ºÎ¼­Áø´Ù
+    // ê³µê²©ì„ ë°›ëŠ”ë‹¤: ë°©íŒ¨ê°€ ë¨¼ì € ë§‰ê³ , ë‚¨ì€ í”¼í•´ë§Œ ì²´ë ¥ì´ ê¹ì¸ë‹¤
+    // ë§‰ì€ ë§Œí¼ ë°©ì–´ë„ê°€ ì¤„ê³ , 0ì´ ë˜ë©´ ë°©íŒ¨ê°€ ë¶€ì„œì§„ë‹¤
     public void TakeHit(int amount, out int blocked, out int hpLoss)
     {
-        int absorb = HasShield ? Mathf.Min(ShieldDef, amount) : 0;   // ¹æÆĞ ¼öÄ¡°¡ ½ÇÁ¦·Î ±ğÀÌ´Â ¾ç
-        EquipEffect fx = ShieldFx;   // ¹æÆĞ°¡ ºÎ¼­Áö±â Àü¿¡ ¹Ì¸® °¡Á®¿È
+        int absorb = HasShield ? Mathf.Min(ShieldDef, amount) : 0;   // ë°©íŒ¨ ìˆ˜ì¹˜ê°€ ì‹¤ì œë¡œ ê¹ì´ëŠ” ì–‘
+        EquipEffect fx = ShieldFx;   // ë°©íŒ¨ê°€ ë¶€ì„œì§€ê¸° ì „ì— ë¯¸ë¦¬ ê°€ì ¸ì˜´
         bool perfect = fx.BlocksAll;
-        blocked = perfect ? amount : absorb;   // ¿Ïº® ¹æ¾î: ¼öÄ¡º¸´Ù Å« ÇÇÇØµµ ÀüºÎ ¸·À½
+        blocked = perfect ? amount : absorb;   // ì™„ë²½ ë°©ì–´: ìˆ˜ì¹˜ë³´ë‹¤ í° í”¼í•´ë„ ì „ë¶€ ë§‰ìŒ
         hpLoss = amount - blocked;
 
         if (absorb > 0)
@@ -290,14 +290,14 @@ public class Card_Player : Card
             }
             else
             {
-                ShieldChanged?.Invoke(EquipmentEvent.Use);   // ¸·±â
+                ShieldChanged?.Invoke(EquipmentEvent.Use);   // ë§‰ê¸°
             }
         }
 
         if (hpLoss > 0) TakeDmg(hpLoss);
     }
 
-    // ¹æÆĞ Âø¿ë ¿¬Ãâ: Ã¼·Â ¾ÆÀÌÄÜÀÌ ÅëÅë Æ¤´Ù
+    // ë°©íŒ¨ ì°©ìš© ì—°ì¶œ: ì²´ë ¥ ì•„ì´ì½˜ì´ í†µí†µ íŠ„ë‹¤
     public Tween PlayShieldEquip()
     {
         RectTransform icon = mainValueTxt != null ? (RectTransform)mainValueTxt.transform.parent : null;
@@ -306,7 +306,7 @@ public class Card_Player : Card
         return icon.DOPunchScale(Vector3.one * 0.35f, 0.3f, 6, 0.5f).SetLink(gameObject);
     }
 
-    // ÀåÂø ¿¬Ãâ: Ä«µåÀÇ °ø°İ·Â ¾ÆÀÌÄÜÀÌ ÆŞ¶±ÀÎ´Ù
+    // ì¥ì°© ì—°ì¶œ: ì¹´ë“œì˜ ê³µê²©ë ¥ ì•„ì´ì½˜ì´ í„ë–¡ì¸ë‹¤
     public Tween PlayEquip()
     {
         RectTransform icon = subValueTxt != null ? (RectTransform)subValueTxt.transform.parent : null;
@@ -315,16 +315,16 @@ public class Card_Player : Card
         return icon.DOPunchScale(Vector3.one * 0.35f, 0.3f, 6, 0.5f).SetLink(gameObject);
     }
 
-    // ----------------- È¸º¹ / »óÅÂ È¿°ú -----------------
+    // ----------------- íšŒë³µ / ìƒíƒœ íš¨ê³¼ -----------------
 
-    // ¿À¹ö Ã¼·Â: ÃÖ´ë Ã¼·ÂÀº ±×´ë·Î µÎ°í ÇöÀç Ã¼·Â¸¸ ³ÑÄ¡°Ô
+    // ì˜¤ë²„ ì²´ë ¥: ìµœëŒ€ ì²´ë ¥ì€ ê·¸ëŒ€ë¡œ ë‘ê³  í˜„ì¬ ì²´ë ¥ë§Œ ë„˜ì¹˜ê²Œ
     public void AddOverHp(int amount)
     {
         Hp += amount;
         RefreshStatsUI();
     }
 
-    // È¸º¹ (ÃÖ´ë Ã¼·Â±îÁö). ½ÇÁ¦·Î È¸º¹µÈ ¾çÀ» µ¹·ÁÁØ´Ù (ÆË¾÷ ¼ıÀÚ¿ë)
+    // íšŒë³µ (ìµœëŒ€ ì²´ë ¥ê¹Œì§€). ì‹¤ì œë¡œ íšŒë³µëœ ì–‘ì„ ëŒë ¤ì¤€ë‹¤ (íŒì—… ìˆ«ììš©)
     public int Heal(int amount)
     {
         int before = Hp;
@@ -332,7 +332,7 @@ public class Card_Player : Card
         return Hp - before;
     }
 
-    // Àç»ı ½ÃÀÛ. ÀÌ¹Ì Àç»ı ÁßÀÌ¸é ³²Àº È½¼ö¸¸ »õ·Î °»½Å
+    // ì¬ìƒ ì‹œì‘. ì´ë¯¸ ì¬ìƒ ì¤‘ì´ë©´ ë‚¨ì€ íšŸìˆ˜ë§Œ ìƒˆë¡œ ê°±ì‹ 
     public void SetRegen(int amount, int turns)
     {
         RegenAmount = amount;
@@ -340,7 +340,7 @@ public class Card_Player : Card
         RefreshStatus();
     }
 
-    // µ¶ ½ÃÀÛ. ÀÌ¹Ì µ¶ ÁßÀÌ¸é ³²Àº È½¼ö¸¸ »õ·Î °»½Å
+    // ë… ì‹œì‘. ì´ë¯¸ ë… ì¤‘ì´ë©´ ë‚¨ì€ íšŸìˆ˜ë§Œ ìƒˆë¡œ ê°±ì‹ 
     public void SetPoison(int amount, int turns)
     {
         PoisonAmount = amount;
@@ -348,35 +348,35 @@ public class Card_Player : Card
         RefreshStatus();
     }
 
-    // »óÈ£ÀÛ¿ëÇÒ ¶§¸¶´Ù CardManager°¡ È£Ãâ: Àç»ı ¡æ µ¶ ¼ø¼­·Î ÇÑ ¹ø¾¿ Àû¿ë
+    // ìƒí˜¸ì‘ìš©í•  ë•Œë§ˆë‹¤ CardManagerê°€ í˜¸ì¶œ: ì¬ìƒ â†’ ë… ìˆœì„œë¡œ í•œ ë²ˆì”© ì ìš©
     public IEnumerator TickStatus(CardManager board)
     {
         if (RegenTurns > 0)
         {
             int healed = Heal(RegenAmount);
             board.PlayHealFx(this, healed);
-            if (healed > 0) AudioManager.Play(Sfx.Heal);   // Àç»ı È¿°ú Æ½
+            if (healed > 0) AudioManager.Play(Sfx.Heal);   // ì¬ìƒ íš¨ê³¼ í‹±
             RegenTurns--;
             RefreshStatus();
-            if (healed > 0) yield return PlayHeal().WaitForCompletion();   // ÇÏÆ® ÅëÅë
+            if (healed > 0) yield return PlayHeal().WaitForCompletion();   // í•˜íŠ¸ í†µí†µ
         }
 
         if (PoisonTurns > 0)
         {
-            SetLastHit(DeathCause.Poison);   // ¼­¼­È÷ ÆÛÁø µ¶: ´©±¸ÀÎÁö´Â ºñ¿ò
-            TakeDmg(PoisonAmount);                 // µ¶Àº ¹æÆĞ·Î ¸·À» ¼ö ¾ø´Ù
+            SetLastHit(DeathCause.Poison);   // ì„œì„œíˆ í¼ì§„ ë…: ëˆ„êµ¬ì¸ì§€ëŠ” ë¹„ì›€
+            TakeDmg(PoisonAmount);                 // ë…ì€ ë°©íŒ¨ë¡œ ë§‰ì„ ìˆ˜ ì—†ë‹¤
             board.PlayPoisonFx(this, PoisonAmount);
-            AudioManager.Play(Sfx.Corruption);   // µğ¹öÇÁ Áß ÇÇÇØ¸¦ ¹ŞÀ» ¶§¸¶´Ù
+            AudioManager.Play(Sfx.Corruption);   // ë””ë²„í”„ ì¤‘ í”¼í•´ë¥¼ ë°›ì„ ë•Œë§ˆë‹¤
             PoisonTurns--;
             RefreshStatus();
             yield return PlayHit(false, true).WaitForCompletion();
         }
     }
 
-    // ÇÃ·¹ÀÌ¾î »óÅÂ °»½Å
+    // í”Œë ˆì´ì–´ ìƒíƒœ ê°±ì‹ 
     void RefreshStatus() => StatusChanged?.Invoke();
 
-    // ¼­¼­È÷ È¿°ú¸¦ ¾ò¾úÀ» ¶§: ÇÃ·¹ÀÌ¾î°¡ Åë Æ¤´Ù
+    // ì„œì„œíˆ íš¨ê³¼ë¥¼ ì–»ì—ˆì„ ë•Œ: í”Œë ˆì´ì–´ê°€ í†µ íŠ„ë‹¤
     public Tween PlayStatusGain()
     {
         return portraitRect.DOPunchScale(Vector3.one * 0.12f, 0.3f, 6, 0.5f).SetLink(gameObject);

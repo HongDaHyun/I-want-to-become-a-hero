@@ -1,59 +1,59 @@
-using Sirenix.OdinInspector;
+ï»¿using Sirenix.OdinInspector;
 using UnityEngine;
 using UnityEngine.UI;
 
-// È­¸é Å©±â¡¤ºñÀ²¿¡ ¸ÂÃá ¹èÄ¡¸¦ ÇÑ°÷¿¡¼­ °ü¸®ÇÑ´Ù
-// - ¼Õ UI Å©±â (È­¸é Æø + È­¸é ºñÀ²)
-// - ÆÇ ¿µ¿ª(Board) À§¾Æ·¡ ¿©¹é
-// - °æÇèÄ¡ ¹Ù (ÆÇ ¾Æ·¡¿¡ ºÙ°í ÆÇ Æø¿¡ ¸ÂÃç Å©±â Á¶Àı)
-// Ä«µå ÇÑ Àå ÇÑ ÀåÀÇ ¹èÄ¡´Â CardManager°¡ ÆÇ ¿µ¿ª Å©±â¿¡ ¸ÂÃç ÇÑ´Ù
-// »ç¿ë: ÃÖ»óÀ§ Canvas¿¡ ºÙÀÎ´Ù
+// í™”ë©´ í¬ê¸°Â·ë¹„ìœ¨ì— ë§ì¶˜ ë°°ì¹˜ë¥¼ í•œê³³ì—ì„œ ê´€ë¦¬í•œë‹¤
+// - ì† UI í¬ê¸° (í™”ë©´ í­ + í™”ë©´ ë¹„ìœ¨)
+// - íŒ ì˜ì—­(Board) ìœ„ì•„ë˜ ì—¬ë°±
+// - ê²½í—˜ì¹˜ ë°” (íŒ ì•„ë˜ì— ë¶™ê³  íŒ í­ì— ë§ì¶° í¬ê¸° ì¡°ì ˆ)
+// ì¹´ë“œ í•œ ì¥ í•œ ì¥ì˜ ë°°ì¹˜ëŠ” CardManagerê°€ íŒ ì˜ì—­ í¬ê¸°ì— ë§ì¶° í•œë‹¤
+// ì‚¬ìš©: ìµœìƒìœ„ Canvasì— ë¶™ì¸ë‹¤
 public class LayoutManager : MonoBehaviour
 {
-    [Title("´ë»ó")]
+    [Title("ëŒ€ìƒ")]
     [SerializeField, Required] CardManager cardManager;
-    [SerializeField, Required] RectTransform board;      // ÆÇ ¿µ¿ª (Anchor ÀüÃ¼ stretch)
-    [SerializeField, Required] HandUI[] hands;           // ¿Ş¼Õ, ¿À¸¥¼Õ
+    [SerializeField, Required] RectTransform board;      // íŒ ì˜ì—­ (Anchor ì „ì²´ stretch)
+    [SerializeField, Required] HandUI[] hands;           // ì™¼ì†, ì˜¤ë¥¸ì†
     [SerializeField, Required] RectTransform xpBar;      // Pivot (0.5, 1)
-    [SerializeField, Required] RectTransform coinBag;              // ÄÚÀÎ °¡¹æ (¼Õ°ú °°Àº ¹èÀ²·Î Å©±â Á¶Àı)
+    [SerializeField, Required] RectTransform coinBag;              // ì½”ì¸ ê°€ë°© (ì†ê³¼ ê°™ì€ ë°°ìœ¨ë¡œ í¬ê¸° ì¡°ì ˆ)
 
-    [Title("È­¸é ºñÀ² (¼¼·Î ¡À °¡·Î)")]
-    [SerializeField] float shortAspect = 16f / 9f;       // 1080x1920 °°Àº ÂªÀº È­¸é
-    [SerializeField] float tallAspect = 19.5f / 9f;      // 1440x3120 °°Àº ±ä È­¸é
+    [Title("í™”ë©´ ë¹„ìœ¨ (ì„¸ë¡œ Ã· ê°€ë¡œ)")]
+    [SerializeField] float shortAspect = 16f / 9f;       // 1080x1920 ê°™ì€ ì§§ì€ í™”ë©´
+    [SerializeField] float tallAspect = 19.5f / 9f;      // 1440x3120 ê°™ì€ ê¸´ í™”ë©´
 
-    [Title("¼Õ UI")]
-    [SerializeField] float handReferenceWidth = 1080f;   // ÀÌ È­¸é ÆøÀÏ ¶§ ¹èÄ¡ÇÑ Å©±â ±×´ë·Î
+    [Title("ì† UI")]
+    [SerializeField] float handReferenceWidth = 1080f;   // ì´ í™”ë©´ í­ì¼ ë•Œ ë°°ì¹˜í•œ í¬ê¸° ê·¸ëŒ€ë¡œ
     [SerializeField, MinMaxSlider(0.3f, 2f, true)]
-    Vector2 handScaleClamp = new Vector2(0.75f, 1.4f);   // ³Ê¹« ÀÛ¾ÆÁö°Å³ª Ä¿ÁöÁö ¾Ê°Ô
+    Vector2 handScaleClamp = new Vector2(0.75f, 1.4f);   // ë„ˆë¬´ ì‘ì•„ì§€ê±°ë‚˜ ì»¤ì§€ì§€ ì•Šê²Œ
     [SerializeField, MinMaxSlider(0.5f, 1.2f, true)]
-    Vector2 handAspectMul = new Vector2(0.8f, 1f);       // ÂªÀº È­¸é ~ ±ä È­¸é Ãß°¡ ¹èÀ²
+    Vector2 handAspectMul = new Vector2(0.8f, 1f);       // ì§§ì€ í™”ë©´ ~ ê¸´ í™”ë©´ ì¶”ê°€ ë°°ìœ¨
 
-    [Title("ÆÇ ¿µ¿ª")]
-    [SerializeField] float boardTop = 40f;               // ÆÇ À§ ¿©¹é
-    [SerializeField] float barSpace = 120f;              // ¼Õ UI À§¿¡ °æÇèÄ¡ ¹Ù°¡ µé¾î°¥ °ø°£
+    [Title("íŒ ì˜ì—­")]
+    [SerializeField] float boardTop = 40f;               // íŒ ìœ„ ì—¬ë°±
+    [SerializeField] float barSpace = 120f;              // ì† UI ìœ„ì— ê²½í—˜ì¹˜ ë°”ê°€ ë“¤ì–´ê°ˆ ê³µê°„
 
-    [Title("°æÇèÄ¡ ¹Ù")]
-    [SerializeField] float xpWidthRatio = 1f;            // ÆÇ Æø ´ëºñ °æÇèÄ¡ ¹Ù Æø (1 = Ä«µå ¿­ ¾ç ³¡¿¡ ¸ÂÃã)
-    [SerializeField] float xpGap = 40f;                  // ÆÇ°ú ¹Ù »çÀÌ °£°İ (¹Ù Å©±â¿Í ÇÔ²² ºñ·Ê)
-    [SerializeField] float xpTopMargin = 20f;            // È­¸é ¸Ç À§(¾ÈÀü ¿µ¿ª ¾Æ·¡)¿Í °æÇèÄ¡ ¹Ù »çÀÌ ÃÖ¼Ò ¿©¹é (¹Ù Å©±â¿Í ÇÔ²² ºñ·Ê)
+    [Title("ê²½í—˜ì¹˜ ë°”")]
+    [SerializeField] float xpWidthRatio = 1f;            // íŒ í­ ëŒ€ë¹„ ê²½í—˜ì¹˜ ë°” í­ (1 = ì¹´ë“œ ì—´ ì–‘ ëì— ë§ì¶¤)
+    [SerializeField] float xpGap = 40f;                  // íŒê³¼ ë°” ì‚¬ì´ ê°„ê²© (ë°” í¬ê¸°ì™€ í•¨ê»˜ ë¹„ë¡€)
+    [SerializeField] float xpTopMargin = 20f;            // í™”ë©´ ë§¨ ìœ„(ì•ˆì „ ì˜ì—­ ì•„ë˜)ì™€ ê²½í—˜ì¹˜ ë°” ì‚¬ì´ ìµœì†Œ ì—¬ë°± (ë°” í¬ê¸°ì™€ í•¨ê»˜ ë¹„ë¡€)
 
-    [Title("ÅğÁ÷Áõ¸í¼­ÇÔ")]
+    [Title("í‡´ì§ì¦ëª…ì„œí•¨")]
     [SerializeField] GridLayoutGroup endingGrid;         // Content (Grid Layout Group)
-    [SerializeField] RectTransform endingViewport;       // Viewport (ÀÌ Æø¿¡ ¸ÂÃç Ä­ Å©±â¸¦ Á¤ÇÔ)
-    [SerializeField] float endingSidePad = 22f;          // ÁÙ ¾ç¿· ¿©À¯ (Ä«µå ¿·À¸·Î Æ¢¾î³ª¿Â ÅÂ±× ÀÚ¸®)
-    [SerializeField] float endingCardRatio = 314f / 256f;   // Ä«µå ¼¼·Î ¡À °¡·Î
+    [SerializeField] RectTransform endingViewport;       // Viewport (ì´ í­ì— ë§ì¶° ì¹¸ í¬ê¸°ë¥¼ ì •í•¨)
+    [SerializeField] float endingSidePad = 22f;          // ì¤„ ì–‘ì˜† ì—¬ìœ  (ì¹´ë“œ ì˜†ìœ¼ë¡œ íŠ€ì–´ë‚˜ì˜¨ íƒœê·¸ ìë¦¬)
+    [SerializeField] float endingCardRatio = 314f / 256f;   // ì¹´ë“œ ì„¸ë¡œ Ã· ê°€ë¡œ
 
-    [Title("»óÅÂ UI")]
+    [Title("ìƒíƒœ UI")]
     [SerializeField] RectTransform buffBar;              // Pivot (0.5, 1)
-    [SerializeField] float buffGap = 16f;                // °æÇèÄ¡ ¹Ù¿Í »óÅÂ UI »çÀÌ °£°İ (¹Ù Å©±â¿Í ÇÔ²² ºñ·Ê)
+    [SerializeField] float buffGap = 16f;                // ê²½í—˜ì¹˜ ë°”ì™€ ìƒíƒœ UI ì‚¬ì´ ê°„ê²© (ë°” í¬ê¸°ì™€ í•¨ê»˜ ë¹„ë¡€)
 
     RectTransform canvasRect;
     Vector2 lastSize;
-    float topInset;   // ÆÇ À§ÂÊ¿¡ ºñ¿ö µÑ ³ôÀÌ (¹Ù Å©±â¿¡ ¸ÂÃç ÀÚµ¿ °è»ê)
-    float bottomInset;        // ÆÇ ¾Æ·¡ÂÊ ¿©¹é (ApplyScreen¿¡¼­ È®Á¤)
-    float cardK = 0.568f;     // Ä«µå ºí·Ï °¡·Î/¼¼·Î ºñÀ² (Ã¹ ¹èÄ¡ ÈÄ ½ÇÁ¦ °ªÀ¸·Î °»½Å)
-    bool startupLayout = true;   // ½ÃÀÛ ¶§ ÇÑ ¹ø¸¸ Áï½Ã Àç¹èÄ¡
-    Bounds xpBounds;          // °æÇèÄ¡ ¹Ù°¡ ´«¿¡ º¸ÀÌ´Â ÀüÃ¼ ¿µ¿ª (¹Ù ±âÁØ ÁÂÇ¥, Ã³À½ ÇÑ ¹ø¸¸ Àë)
+    float topInset;   // íŒ ìœ„ìª½ì— ë¹„ì›Œ ë‘˜ ë†’ì´ (ë°” í¬ê¸°ì— ë§ì¶° ìë™ ê³„ì‚°)
+    float bottomInset;        // íŒ ì•„ë˜ìª½ ì—¬ë°± (ApplyScreenì—ì„œ í™•ì •)
+    float cardK = 0.568f;     // ì¹´ë“œ ë¸”ë¡ ê°€ë¡œ/ì„¸ë¡œ ë¹„ìœ¨ (ì²« ë°°ì¹˜ í›„ ì‹¤ì œ ê°’ìœ¼ë¡œ ê°±ì‹ )
+    bool startupLayout = true;   // ì‹œì‘ ë•Œ í•œ ë²ˆë§Œ ì¦‰ì‹œ ì¬ë°°ì¹˜
+    Bounds xpBounds;          // ê²½í—˜ì¹˜ ë°”ê°€ ëˆˆì— ë³´ì´ëŠ” ì „ì²´ ì˜ì—­ (ë°” ê¸°ì¤€ ì¢Œí‘œ, ì²˜ìŒ í•œ ë²ˆë§Œ ì¼)
     bool xpBoundsReady;
 
     void Awake()
@@ -75,7 +75,7 @@ public class LayoutManager : MonoBehaviour
 
     void LateUpdate()
     {
-        // È­¸é Å©±â°¡ ¹Ù²î¾úÀ» ¶§¸¸ ´Ù½Ã °è»ê
+        // í™”ë©´ í¬ê¸°ê°€ ë°”ë€Œì—ˆì„ ë•Œë§Œ ë‹¤ì‹œ ê³„ì‚°
         Vector2 size = canvasRect.rect.size;
         if (size == lastSize || size.x <= 0f) return;
         lastSize = size;
@@ -84,10 +84,10 @@ public class LayoutManager : MonoBehaviour
 
     void ApplyScreen(Vector2 size)
     {
-        // 0 = ÂªÀº È­¸é, 1 = ±ä È­¸é
+        // 0 = ì§§ì€ í™”ë©´, 1 = ê¸´ í™”ë©´
         float t = Mathf.InverseLerp(shortAspect, tallAspect, size.y / size.x);
 
-        // ¼Õ UI: È­¸é Æø¿¡ ºñ·Ê + ÂªÀº È­¸éÀÏ¼ö·Ï Á¶±İ ÀÛ°Ô
+        // ì† UI: í™”ë©´ í­ì— ë¹„ë¡€ + ì§§ì€ í™”ë©´ì¼ìˆ˜ë¡ ì¡°ê¸ˆ ì‘ê²Œ
         float handScale = Mathf.Clamp(size.x / handReferenceWidth, handScaleClamp.x, handScaleClamp.y)
                         * Mathf.Lerp(handAspectMul.x, handAspectMul.y, t);
 
@@ -99,14 +99,14 @@ public class LayoutManager : MonoBehaviour
         }
         if (coinBag != null) coinBag.localScale = new Vector3(handScale, handScale, 1f);
 
-        // ÆÇ ¿µ¿ª: À§ ¿©¹é + ¾Æ·¡´Â ¼Õ ³ôÀÌ¿Í °æÇèÄ¡ ¹Ù °ø°£¸¸Å­ ºñ¿î´Ù
-        // (ÆÇ ¿µ¿ªÀÌ ¹Ù²î¸é CardManager°¡ Ä«µå¸¦ ´Ù½Ã ¹èÄ¡ÇÏ°í BoardLaidOutÀ¸·Î ¾Ë·Á ÁØ´Ù)
-        // »óÅÂ UI: ÄÚÀÎ °¡¹æ ¹Ù·Î À§ °¡¿îµ¥ (°¡¹æ¡¤¼Õ°ú °°Àº ¹èÀ²). ÆÇÀº »óÅÂ UI À­º¯±îÁö ¾Æ·¡·Î ´Ã¾î³­´Ù
-        float buffTop = 0f;   // Äµ¹ö½º ¾Æ·¡¿¡¼­ºÎÅÍ »óÅÂ UI À­º¯±îÁöÀÇ ³ôÀÌ
+        // íŒ ì˜ì—­: ìœ„ ì—¬ë°± + ì•„ë˜ëŠ” ì† ë†’ì´ì™€ ê²½í—˜ì¹˜ ë°” ê³µê°„ë§Œí¼ ë¹„ìš´ë‹¤
+        // (íŒ ì˜ì—­ì´ ë°”ë€Œë©´ CardManagerê°€ ì¹´ë“œë¥¼ ë‹¤ì‹œ ë°°ì¹˜í•˜ê³  BoardLaidOutìœ¼ë¡œ ì•Œë ¤ ì¤€ë‹¤)
+        // ìƒíƒœ UI: ì½”ì¸ ê°€ë°© ë°”ë¡œ ìœ„ ê°€ìš´ë° (ê°€ë°©Â·ì†ê³¼ ê°™ì€ ë°°ìœ¨). íŒì€ ìƒíƒœ UI ìœ—ë³€ê¹Œì§€ ì•„ë˜ë¡œ ëŠ˜ì–´ë‚œë‹¤
+        float buffTop = 0f;   // ìº”ë²„ìŠ¤ ì•„ë˜ì—ì„œë¶€í„° ìƒíƒœ UI ìœ—ë³€ê¹Œì§€ì˜ ë†’ì´
         if (coinBag != null && buffBar != null)
         {
             buffBar.localScale = new Vector3(handScale, handScale, 1f);
-            float bagTop = coinBag.anchoredPosition.y + coinBag.rect.height * handScale;   // °¡¹æ À­º¯
+            float bagTop = coinBag.anchoredPosition.y + coinBag.rect.height * handScale;   // ê°€ë°© ìœ—ë³€
             buffTop = bagTop + (buffGap + buffBar.rect.height) * handScale;
             buffBar.anchoredPosition = new Vector2(coinBag.anchoredPosition.x, -size.y * 0.5f + buffTop);
         }
@@ -118,19 +118,19 @@ public class LayoutManager : MonoBehaviour
         if (startupLayout && cardManager.HasLayout)
         {
             startupLayout = false;
-            cardManager.ForceLayout();   // Æ©Åä¸®¾óÃ³·³ ÀÔ·ÂÀÌ Àá°Ü ÀÖ¾îµµ Ã³À½ Å©±â¸¦ ¹Ù·Î ¸ÂÃã (BoardLaidOutÀ¸·Î ¹Ùµµ °°ÀÌ ¹èÄ¡µÊ)
+            cardManager.ForceLayout();   // íŠœí† ë¦¬ì–¼ì²˜ëŸ¼ ì…ë ¥ì´ ì ê²¨ ìˆì–´ë„ ì²˜ìŒ í¬ê¸°ë¥¼ ë°”ë¡œ ë§ì¶¤ (BoardLaidOutìœ¼ë¡œ ë°”ë„ ê°™ì´ ë°°ì¹˜ë¨)
         }
         else if (cardManager.HasLayout) PlaceXPBar(cardManager.BoardRect);
         FitEndingGrid();
     }
 
-    // ÅğÁ÷Áõ¸í¼­ÇÔ: Viewport Æø¿¡ ¸ÂÃç Ä­ Å©±â¸¦ Á¤ÇÑ´Ù (¿­ ¼ö¿Í °£°İÀº Grid Layout Group °ªÀ» ±×´ë·Î ¾¸)
-    // Ä­ Æø = (Viewport Æø - ¾ç¿· ¿©À¯ ¡¿ 2 - °£°İ ¡¿ (¿­ ¼ö - 1)) ¡À ¿­ ¼ö
+    // í‡´ì§ì¦ëª…ì„œí•¨: Viewport í­ì— ë§ì¶° ì¹¸ í¬ê¸°ë¥¼ ì •í•œë‹¤ (ì—´ ìˆ˜ì™€ ê°„ê²©ì€ Grid Layout Group ê°’ì„ ê·¸ëŒ€ë¡œ ì”€)
+    // ì¹¸ í­ = (Viewport í­ - ì–‘ì˜† ì—¬ìœ  Ã— 2 - ê°„ê²© Ã— (ì—´ ìˆ˜ - 1)) Ã· ì—´ ìˆ˜
     void FitEndingGrid()
     {
         if (endingGrid == null || endingViewport == null || !endingViewport.gameObject.activeInHierarchy) return;
 
-        Canvas.ForceUpdateCanvases();   // ¹æ±İ ÄÑÁ³¾îµµ ÆøÀÌ ¸Â°Ô ³ª¿Àµµ·Ï
+        Canvas.ForceUpdateCanvases();   // ë°©ê¸ˆ ì¼œì¡Œì–´ë„ í­ì´ ë§ê²Œ ë‚˜ì˜¤ë„ë¡
         float w = endingViewport.rect.width;
         if (w <= 0f) return;
 
@@ -141,17 +141,17 @@ public class LayoutManager : MonoBehaviour
         endingGrid.cellSize = new Vector2(cell, Mathf.Round(cell * endingCardRatio));
     }
 
-    // °æÇèÄ¡ ¹Ù: Ä«µå ºí·Ï À­º¯ À§¿¡ ºÙ´Â´Ù (ÀÌ¸§Ç¥¡¤ÅÇ¡¤D-day ±ÛÀÚ±îÁö Æ÷ÇÔÇÑ 'º¸ÀÌ´Â ¿µ¿ª' ±âÁØ)
-    // »óÅÂ UI: Ä«µå ºí·Ï ¾Æ·§º¯ ¾Æ·¡ °¡¿îµ¥¿¡ ºÙ´Â´Ù. µÑ ´Ù ÆÇ Æø¿¡ ¸ÂÃç Å©±â Á¶Àı
+    // ê²½í—˜ì¹˜ ë°”: ì¹´ë“œ ë¸”ë¡ ìœ—ë³€ ìœ„ì— ë¶™ëŠ”ë‹¤ (ì´ë¦„í‘œÂ·íƒ­Â·D-day ê¸€ìê¹Œì§€ í¬í•¨í•œ 'ë³´ì´ëŠ” ì˜ì—­' ê¸°ì¤€)
+    // ìƒíƒœ UI: ì¹´ë“œ ë¸”ë¡ ì•„ë«ë³€ ì•„ë˜ ê°€ìš´ë°ì— ë¶™ëŠ”ë‹¤. ë‘˜ ë‹¤ íŒ í­ì— ë§ì¶° í¬ê¸° ì¡°ì ˆ
     void PlaceXPBar(Rect r)
     {
-        // ¹ÙÀÇ º¸ÀÌ´Â ÀüÃ¼ ¿µ¿ªÀ» Ã³À½ ÇÑ ¹ø¸¸ Àé´Ù (¹Ù ±âÁØ ÁÂÇ¥)
+        // ë°”ì˜ ë³´ì´ëŠ” ì „ì²´ ì˜ì—­ì„ ì²˜ìŒ í•œ ë²ˆë§Œ ì°ë‹¤ (ë°” ê¸°ì¤€ ì¢Œí‘œ)
         EnsureXpBounds();
 
         float s = r.width * xpWidthRatio / xpBounds.size.x;
         xpBar.localScale = new Vector3(s, s, 1f);
 
-        // Ä«µå ºí·Ï À­º¯¿¡¼­ xpGap À§¿¡ º¸ÀÌ´Â ¿µ¿ªÀÇ ¾Æ·§º¯ÀÌ ¿Àµµ·Ï (ÆÇ ÁÂÇ¥)
+        // ì¹´ë“œ ë¸”ë¡ ìœ—ë³€ì—ì„œ xpGap ìœ„ì— ë³´ì´ëŠ” ì˜ì—­ì˜ ì•„ë«ë³€ì´ ì˜¤ë„ë¡ (íŒ ì¢Œí‘œ)
         Vector2 center = board.rect.center;
         float visBottom = r.yMax + xpGap * s;
         Vector2 barLocal = center + new Vector2(r.center.x - xpBounds.center.x * s, visBottom - xpBounds.min.y * s);
@@ -159,7 +159,7 @@ public class LayoutManager : MonoBehaviour
         pos.z = xpBar.position.z;
         xpBar.position = pos;
 
-        // Ä«µå ºí·Ï ºñÀ²ÀÌ Ã³À½ È®Á¤µÉ ¶§¸¸ À§ÂÊ ¿©¹éÀ» ´Ù½Ã °è»ê (ÀÌÈÄ¿£ °ªÀÌ º¯ÇÏÁö ¾Ê¾Æ ¹İº¹µÇÁö ¾ÊÀ½)
+        // ì¹´ë“œ ë¸”ë¡ ë¹„ìœ¨ì´ ì²˜ìŒ í™•ì •ë  ë•Œë§Œ ìœ„ìª½ ì—¬ë°±ì„ ë‹¤ì‹œ ê³„ì‚° (ì´í›„ì—” ê°’ì´ ë³€í•˜ì§€ ì•Šì•„ ë°˜ë³µë˜ì§€ ì•ŠìŒ)
         float k = r.height > 0f ? r.width / r.height : cardK;
         if (Mathf.Abs(k - cardK) > 0.0005f)
         {
@@ -177,29 +177,29 @@ public class LayoutManager : MonoBehaviour
     {
         if (xpBoundsReady) return;
 
-        // ¼û°ÜÁø ¹îÁö±îÁö Æ÷ÇÔÇØ¼­ Àç¾ß, ³ªÁß¿¡ ¹îÁö°¡ ÄÑÁ®µµ À§ÂÊ ¿©¹éÀÌ ÁÙÁö ¾Ê´Â´Ù
+        // ìˆ¨ê²¨ì§„ ë±ƒì§€ê¹Œì§€ í¬í•¨í•´ì„œ ì¬ì•¼, ë‚˜ì¤‘ì— ë±ƒì§€ê°€ ì¼œì ¸ë„ ìœ„ìª½ ì—¬ë°±ì´ ì¤„ì§€ ì•ŠëŠ”ë‹¤
         Transform badge = xpBar.Find("NameTag/Badge");
         bool wasOn = badge != null && badge.gameObject.activeSelf;
         if (badge != null) badge.gameObject.SetActive(true);
 
-        xpBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(xpBar);   // ¹Ù ÀÚ±â ÁÂÇ¥ ±âÁØÀÌ¶ó Å©±â¿Í ¹«°ü
+        xpBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(xpBar);   // ë°” ìê¸° ì¢Œí‘œ ê¸°ì¤€ì´ë¼ í¬ê¸°ì™€ ë¬´ê´€
 
         if (badge != null) badge.gameObject.SetActive(wasOn);
         xpBoundsReady = true;
     }
 
-    // ÆÇ À§ÂÊ ¿©¹é = È­¸é ¸Ç À§ ¿©¹é + ¹Ù ÀüÃ¼ ³ôÀÌ + °£°İ (¹Ù Å©±â´Â Ä«µå ºí·Ï Æø¿¡ ºñ·Ê)
-    // ¼­·Î ¸Â¹°¸° °ü°è¶ó¼­ ¹İº¹ÇÏÁö ¾Ê°í ½ÄÀ¸·Î ÇÑ ¹ø¿¡ Ç¬´Ù
+    // íŒ ìœ„ìª½ ì—¬ë°± = í™”ë©´ ë§¨ ìœ„ ì—¬ë°± + ë°” ì „ì²´ ë†’ì´ + ê°„ê²© (ë°” í¬ê¸°ëŠ” ì¹´ë“œ ë¸”ë¡ í­ì— ë¹„ë¡€)
+    // ì„œë¡œ ë§ë¬¼ë¦° ê´€ê³„ë¼ì„œ ë°˜ë³µí•˜ì§€ ì•Šê³  ì‹ìœ¼ë¡œ í•œ ë²ˆì— í‘¼ë‹¤
     float CalcInset(Vector2 size)
     {
         EnsureXpBounds();
-        float safeTop = Mathf.Max(0f, (Screen.height - Screen.safeArea.yMax) * size.y / Screen.height);   // ³ëÄ¡ (ÇÈ¼¿ ¡æ Äµ¹ö½º ´ÜÀ§)
+        float safeTop = Mathf.Max(0f, (Screen.height - Screen.safeArea.yMax) * size.y / Screen.height);   // ë…¸ì¹˜ (í”½ì…€ â†’ ìº”ë²„ìŠ¤ ë‹¨ìœ„)
         float c = (xpTopMargin + xpBounds.size.y + xpGap) * xpWidthRatio / xpBounds.size.x;
         float avail = size.y - bottomInset;
         float boardW = size.x + board.offsetMax.x - board.offsetMin.x;
 
-        float inset = (safeTop + c * cardK * avail) / (1f + c * cardK);   // ¼¼·Î°¡ ¸ÕÀú ÇÑ°èÀÏ ¶§
-        if (cardK * (avail - inset) >= boardW)                             // °¡·Î°¡ ¸ÕÀú ÇÑ°èÀÏ ¶§
+        float inset = (safeTop + c * cardK * avail) / (1f + c * cardK);   // ì„¸ë¡œê°€ ë¨¼ì € í•œê³„ì¼ ë•Œ
+        if (cardK * (avail - inset) >= boardW)                             // ê°€ë¡œê°€ ë¨¼ì € í•œê³„ì¼ ë•Œ
             inset = safeTop + c * boardW;
         return Mathf.Max(boardTop, inset);
     }

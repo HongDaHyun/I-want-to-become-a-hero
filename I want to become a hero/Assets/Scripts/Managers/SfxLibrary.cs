@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using Sirenix.OdinInspector;
@@ -7,8 +7,8 @@ using UnityEngine;
 using UnityEditor;
 #endif
 
-// È¿°úÀ½ ¸ñ·Ï: Á¾·ù(Sfx) ¡æ ¼Ò¸® ÆÄÀÏµé + º¼·ı µî ¼³Á¤
-// Assets/Resources/SfxLibrary.asset ·Î ÀúÀåµÇ°í AudioManager°¡ ÀÚµ¿À¸·Î ºÒ·¯¿Â´Ù
+// íš¨ê³¼ìŒ ëª©ë¡: ì¢…ë¥˜(Sfx) â†’ ì†Œë¦¬ íŒŒì¼ë“¤ + ë³¼ë¥¨ ë“± ì„¤ì •
+// Assets/Resources/SfxLibrary.asset ë¡œ ì €ì¥ë˜ê³  AudioManagerê°€ ìë™ìœ¼ë¡œ ë¶ˆëŸ¬ì˜¨ë‹¤
 public class SfxLibrary : ScriptableObject
 {
     [Serializable]
@@ -17,10 +17,10 @@ public class SfxLibrary : ScriptableObject
         public Sfx id;
         public AudioClip[] clips;
         [Range(0f, 1f)] public float volume = 1f;
-        [Range(0f, 0.3f)] public float pitchRandom = 0.05f;   // ÇÇÄ¡¸¦ ÀÌ Á¤µµ ¹«ÀÛÀ§·Î Èçµê (°°Àº ¼Ò¸®°¡ ¹İº¹µÅµµ ´ú Áö·çÇÔ)
-        [Min(0f)] public float cooldown = 0.04f;               // °°Àº ¼Ò¸®°¡ ÀÌ ½Ã°£ ¾È¿¡ ¶Ç ³ª¿À¸é °Ç³Ê¶Ü
-        [Min(1)] public int maxVoices = 3;                     // °°Àº ¼Ò¸® µ¿½Ã¿¡ ÃÖ´ë ¸î °³
-        [Tooltip("-1: ¹«ÀÛÀ§ / 0ºÎÅÍ: ±× ¹øÈ£ ¼Ò¸®¸¸ (¼Ò¸® ºñ±³¿ë)")]
+        [Range(0f, 0.3f)] public float pitchRandom = 0.05f;   // í”¼ì¹˜ë¥¼ ì´ ì •ë„ ë¬´ì‘ìœ„ë¡œ í”ë“¦ (ê°™ì€ ì†Œë¦¬ê°€ ë°˜ë³µë¼ë„ ëœ ì§€ë£¨í•¨)
+        [Min(0f)] public float cooldown = 0.04f;               // ê°™ì€ ì†Œë¦¬ê°€ ì´ ì‹œê°„ ì•ˆì— ë˜ ë‚˜ì˜¤ë©´ ê±´ë„ˆëœ€
+        [Min(1)] public int maxVoices = 3;                     // ê°™ì€ ì†Œë¦¬ ë™ì‹œì— ìµœëŒ€ ëª‡ ê°œ
+        [Tooltip("-1: ë¬´ì‘ìœ„ / 0ë¶€í„°: ê·¸ ë²ˆí˜¸ ì†Œë¦¬ë§Œ (ì†Œë¦¬ ë¹„êµìš©)")]
         public int fixedClip = -1;
     }
 
@@ -41,12 +41,12 @@ public class SfxLibrary : ScriptableObject
     }
 
 #if UNITY_EDITOR
-    [Button("Æú´õ¿¡¼­ ºÒ·¯¿À±â", ButtonSizes.Large)]
+    [Button("í´ë”ì—ì„œ ë¶ˆëŸ¬ì˜¤ê¸°", ButtonSizes.Large)]
     public void Import() => Import(true);
 
     public void Import(bool verbose)
     {
-        // ±âÁ¸ ¼³Á¤(º¼·ı µî)Àº ÀÌ¸§ÀÌ °°À¸¸é ±×´ë·Î À¯Áö
+        // ê¸°ì¡´ ì„¤ì •(ë³¼ë¥¨ ë“±)ì€ ì´ë¦„ì´ ê°™ìœ¼ë©´ ê·¸ëŒ€ë¡œ ìœ ì§€
         var old = new Dictionary<Sfx, Entry>();
         foreach (Entry e in entries) old[e.id] = e;
 
@@ -55,10 +55,10 @@ public class SfxLibrary : ScriptableObject
         {
             string path = AssetDatabase.GUIDToAssetPath(guid);
             string name = System.IO.Path.GetFileNameWithoutExtension(path);
-            string key = Regex.Replace(name, @"[-_ ]?\d+$", "");   // card-move-3 ¡æ card-move
+            string key = Regex.Replace(name, @"[-_ ]?\d+$", "");   // card-move-3 â†’ card-move
             if (!Enum.TryParse(ToPascal(key), true, out Sfx id))
             {
-                Debug.LogWarning($"[SfxLibrary] '{name}'¿¡ ¸Â´Â Sfx Á¾·ù°¡ ¾ø¾î °Ç³Ê¶İ´Ï´Ù (Data.csÀÇ Sfx enum È®ÀÎ)");
+                Debug.LogWarning($"[SfxLibrary] '{name}'ì— ë§ëŠ” Sfx ì¢…ë¥˜ê°€ ì—†ì–´ ê±´ë„ˆëœë‹ˆë‹¤ (Data.csì˜ Sfx enum í™•ì¸)");
                 continue;
             }
             if (!groups.TryGetValue(id, out List<AudioClip> list)) groups[id] = list = new List<AudioClip>();
@@ -79,13 +79,13 @@ public class SfxLibrary : ScriptableObject
         EditorUtility.SetDirty(this);
         AssetDatabase.SaveAssets();
 
-        if (!verbose) return;   // ÀÚµ¿ °»½ÅÀÏ ¶§´Â Á¶¿ëÈ÷
+        if (!verbose) return;   // ìë™ ê°±ì‹ ì¼ ë•ŒëŠ” ì¡°ìš©íˆ
         foreach (Sfx s in Enum.GetValues(typeof(Sfx)))
-            if (!groups.ContainsKey(s)) Debug.LogWarning($"[SfxLibrary] {s}: ¼Ò¸® ÆÄÀÏÀÌ ¾ø½À´Ï´Ù");
-        Debug.Log($"[SfxLibrary] {entries.Count}Á¾·ù ºÒ·¯¿È");
+            if (!groups.ContainsKey(s)) Debug.LogWarning($"[SfxLibrary] {s}: ì†Œë¦¬ íŒŒì¼ì´ ì—†ìŠµë‹ˆë‹¤");
+        Debug.Log($"[SfxLibrary] {entries.Count}ì¢…ë¥˜ ë¶ˆëŸ¬ì˜´");
     }
 
-    // »õ·Î ¸¸µé¾îÁö´Â Ç×¸ñÀÇ ±âº»°ª (ÀÌÈÄ¿¡´Â ÀÎ½ºÆåÅÍ¿¡¼­ ÀÚÀ¯·Ó°Ô ¼öÁ¤)
+    // ìƒˆë¡œ ë§Œë“¤ì–´ì§€ëŠ” í•­ëª©ì˜ ê¸°ë³¸ê°’ (ì´í›„ì—ëŠ” ì¸ìŠ¤í™í„°ì—ì„œ ììœ ë¡­ê²Œ ìˆ˜ì •)
     static void Defaults(Entry e)
     {
         switch (e.id)
@@ -93,7 +93,7 @@ public class SfxLibrary : ScriptableObject
             case Sfx.Hit: e.cooldown = 0.05f; e.maxVoices = 3; break;
             case Sfx.Click: e.cooldown = 0.05f; e.maxVoices = 2; break;
             case Sfx.Coin: e.cooldown = 0.03f; e.maxVoices = 4; break;
-            case Sfx.GemCollect: e.cooldown = 0f; e.maxVoices = 4; e.pitchRandom = 0f; break;   // À½°è·Î ¿Ã¶ó°¡¹Ç·Î ¹«ÀÛÀ§ ÇÇÄ¡ ¾øÀ½
+            case Sfx.GemCollect: e.cooldown = 0f; e.maxVoices = 4; e.pitchRandom = 0f; break;   // ìŒê³„ë¡œ ì˜¬ë¼ê°€ë¯€ë¡œ ë¬´ì‘ìœ„ í”¼ì¹˜ ì—†ìŒ
             case Sfx.TimerTick: e.cooldown = 0.1f; e.maxVoices = 2; e.pitchRandom = 0.02f; break;
             case Sfx.Arrow: e.cooldown = 0.08f; e.maxVoices = 2; break;
             case Sfx.Explosion: e.cooldown = 0.1f; e.maxVoices = 2; break;
@@ -106,7 +106,7 @@ public class SfxLibrary : ScriptableObject
             case Sfx.ElevatorArriveImpact:
             case Sfx.ElevatorArriveDing: e.cooldown = 0f; e.maxVoices = 1; e.pitchRandom = 0f; break;
             case Sfx.PromotionSound: e.cooldown = 0f; e.maxVoices = 1; e.pitchRandom = 0f; break;
-            case Sfx.Typing: e.cooldown = 0f; e.maxVoices = 4; e.pitchRandom = 0.04f; break;   // ±ÛÀÚ¸¶´Ù (ÃÊ´ç 30¹øÂë)
+            case Sfx.Typing: e.cooldown = 0f; e.maxVoices = 4; e.pitchRandom = 0.04f; break;   // ê¸€ìë§ˆë‹¤ (ì´ˆë‹¹ 30ë²ˆì¯¤)
             case Sfx.TypingEnd: e.cooldown = 0.05f; e.maxVoices = 1; e.pitchRandom = 0f; break;
             case Sfx.Paper:
             case Sfx.Pencil:
@@ -123,7 +123,7 @@ public class SfxLibrary : ScriptableObject
         return r;
     }
 
-    // ----- ÀÚµ¿ °»½Å -----
+    // ----- ìë™ ê°±ì‹  -----
     const string AssetPath = "Assets/Resources/SfxLibrary.asset";
 
     public static void AutoImport()
@@ -133,12 +133,12 @@ public class SfxLibrary : ScriptableObject
         if (lib != null) lib.Import(false);
     }
 
-    // ½ºÅ©¸³Æ®°¡ ´Ù½Ã ÄÄÆÄÀÏµÈ µÚ (Data.cs¿¡ enumÀ» Ãß°¡ÇßÀ» ¶§ µî)
+    // ìŠ¤í¬ë¦½íŠ¸ê°€ ë‹¤ì‹œ ì»´íŒŒì¼ëœ ë’¤ (Data.csì— enumì„ ì¶”ê°€í–ˆì„ ë•Œ ë“±)
     [InitializeOnLoadMethod]
     static void OnScriptsReloaded() => EditorApplication.delayCall += AutoImport;
 
-    // ¸Ş´º·Î ¿¡¼Â ¸¸µé±â + ºÒ·¯¿À±â (Ã³À½ ÇÑ ¹ø)
-    [MenuItem("Tools/È¿°úÀ½/¶óÀÌºê·¯¸® ¸¸µé±â + ºÒ·¯¿À±â")]
+    // ë©”ë‰´ë¡œ ì—ì…‹ ë§Œë“¤ê¸° + ë¶ˆëŸ¬ì˜¤ê¸° (ì²˜ìŒ í•œ ë²ˆ)
+    [MenuItem("Tools/íš¨ê³¼ìŒ/ë¼ì´ë¸ŒëŸ¬ë¦¬ ë§Œë“¤ê¸° + ë¶ˆëŸ¬ì˜¤ê¸°")]
     static void CreateOrImport()
     {
         const string path = "Assets/Resources/SfxLibrary.asset";
@@ -154,7 +154,7 @@ public class SfxLibrary : ScriptableObject
     }
 #endif
 #if UNITY_EDITOR
-    // SFX Æú´õ¿¡ ¼Ò¸® ÆÄÀÏÀÌ Ãß°¡¡¤»èÁ¦¡¤ÀÌµ¿µÇ¸é SfxLibrary¸¦ ÀÚµ¿À¸·Î °»½Å
+    // SFX í´ë”ì— ì†Œë¦¬ íŒŒì¼ì´ ì¶”ê°€Â·ì‚­ì œÂ·ì´ë™ë˜ë©´ SfxLibraryë¥¼ ìë™ìœ¼ë¡œ ê°±ì‹ 
     public class SfxAutoImport : AssetPostprocessor
     {
         const string Folder = "Assets/Sounds/SFX/";

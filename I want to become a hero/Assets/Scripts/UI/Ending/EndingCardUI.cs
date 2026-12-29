@@ -1,31 +1,31 @@
-using System;
+ï»¿using System;
 using DG.Tweening;
 using Sirenix.OdinInspector;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// ÅğÁ÷Áõ¸í¼­ÀÇ ¿£µù Ä«µå ÇÑ Àå
-//   ¸ğÀ½: ÅÇ »ö ¹êµå + ±×¸² + ÀÌ¸§ + ÃÊ·Ï º¸³Ê½º ÅÂ±×
-//   ¸ø ¸ğÀ½: È¸»ö ¹êµå + ¿¬ÇÑ ¹ÙÅÁ + "?" + È¸»ö º¸³Ê½º ÅÂ±× (º¸³Ê½º´Â ¹Ì¸® º¸¿© ÁÜ)
+// í‡´ì§ì¦ëª…ì„œì˜ ì—”ë”© ì¹´ë“œ í•œ ì¥
+//   ëª¨ìŒ: íƒ­ ìƒ‰ ë°´ë“œ + ê·¸ë¦¼ + ì´ë¦„ + ì´ˆë¡ ë³´ë„ˆìŠ¤ íƒœê·¸
+//   ëª» ëª¨ìŒ: íšŒìƒ‰ ë°´ë“œ + ì—°í•œ ë°”íƒ• + "?" + íšŒìƒ‰ ë³´ë„ˆìŠ¤ íƒœê·¸ (ë³´ë„ˆìŠ¤ëŠ” ë¯¸ë¦¬ ë³´ì—¬ ì¤Œ)
 public class EndingCardUI : MonoBehaviour
 {
-    [Title("±¸¼º")]
-    [SerializeField, Required] Image baseImage;   // Ä«µå ¸öÅë (UI_EndCard_Base, ¸ø ¸ğÀ¸¸é ¿¬ÇÑ »öÀ» °öÇÔ)
-    [SerializeField, Required] Image band;        // ¸Ó¸® ¶ì (UI_EndCard_Band, ÅÇ »ö)
-    [SerializeField, Required] Image icon;        // °¡¿îµ¥ ±×¸² (CSV sprite)
+    [Title("êµ¬ì„±")]
+    [SerializeField, Required] Image baseImage;   // ì¹´ë“œ ëª¸í†µ (UI_EndCard_Base, ëª» ëª¨ìœ¼ë©´ ì—°í•œ ìƒ‰ì„ ê³±í•¨)
+    [SerializeField, Required] Image band;        // ë¨¸ë¦¬ ë  (UI_EndCard_Band, íƒ­ ìƒ‰)
+    [SerializeField, Required] Image icon;        // ê°€ìš´ë° ê·¸ë¦¼ (CSV sprite)
     [SerializeField, Required] TMP_Text nameTxt;
-    [SerializeField, Required] TMP_Text questionTxt;   // ¸ø ¸ğ¾ÒÀ» ¶§ "?"
+    [SerializeField, Required] TMP_Text questionTxt;   // ëª» ëª¨ì•˜ì„ ë•Œ "?"
     [SerializeField, Required] TMP_Text bonusTxt;
-    [SerializeField, Required] TMP_Text newTxt;        // ¿ŞÂÊ À§ "NEW!"
+    [SerializeField, Required] TMP_Text newTxt;        // ì™¼ìª½ ìœ„ "NEW!"
 
     public EndingData Data { get; private set; }
     public bool Owned { get; private set; }
-    public event Action<EndingCardUI> Clicked;   // EndingPanelÀÌ ±¸µ¶ (¸ğÀº Ä«µå ¡æ »ó¼¼ ÆĞ³Î)
+    public event Action<EndingCardUI> Clicked;   // EndingPanelì´ êµ¬ë… (ëª¨ì€ ì¹´ë“œ â†’ ìƒì„¸ íŒ¨ë„)
 
     void Awake()
     {
-        // Ä«µå ¸Ç À§ ¿ÀºêÁ§Æ®ÀÇ ButtonÀ» ´©¸£¸é ¾Ë¸²
+        // ì¹´ë“œ ë§¨ ìœ„ ì˜¤ë¸Œì íŠ¸ì˜ Buttonì„ ëˆ„ë¥´ë©´ ì•Œë¦¼
         if (TryGetComponent(out Button button)) button.onClick.AddListener(() => Clicked?.Invoke(this));
     }
 
@@ -39,7 +39,7 @@ public class EndingCardUI : MonoBehaviour
         band.color = owned ? tabColor : c.gray;
 
         icon.sprite = e.iconSprite;
-        icon.gameObject.SetActive(owned && e.iconSprite != null);   // ¸ø ¸ğÀº Ä«µå´Â ±×¸² ´ë½Å "?"
+        icon.gameObject.SetActive(owned && e.iconSprite != null);   // ëª» ëª¨ì€ ì¹´ë“œëŠ” ê·¸ë¦¼ ëŒ€ì‹  "?"
         nameTxt.text = e.name;
         nameTxt.gameObject.SetActive(owned);
         questionTxt.gameObject.SetActive(!owned);
@@ -53,7 +53,7 @@ public class EndingCardUI : MonoBehaviour
         newTxt.color = GameColors.I.gold;
     }
 
-    // ¸ø ¸ğÀº Ä«µå¸¦ ´­·¶À» ¶§: ÁÂ¿ì·Î »ìÂ¦ Èçµé¸²
+    // ëª» ëª¨ì€ ì¹´ë“œë¥¼ ëˆŒë €ì„ ë•Œ: ì¢Œìš°ë¡œ ì‚´ì§ í”ë“¤ë¦¼
     public void PlayLocked()
     {
         RectTransform rt = (RectTransform)transform;

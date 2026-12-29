@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
@@ -8,10 +8,10 @@ using Redcode.Pools;
 [RequireComponent(typeof(Image), typeof(Animator))]
 public class Effect : MonoBehaviour, IPoolObject
 {
-    [Title("½ºÇÁ¶óÀÌÆ® ÇÑ ÇÁ·¹ÀÓÀÇ ¿øº» Å©±â (°¡·Î/¼¼·Î ºñÀ² °è»ê¿ë)")]
+    [Title("ìŠ¤í”„ë¼ì´íŠ¸ í•œ í”„ë ˆì„ì˜ ì›ë³¸ í¬ê¸° (ê°€ë¡œ/ì„¸ë¡œ ë¹„ìœ¨ ê³„ì‚°ìš©)")]
     [SerializeField] Vector2 spriteRefSize;
 
-    [Title("ÄÄÆ÷³ÍÆ®")]
+    [Title("ì»´í¬ë„ŒíŠ¸")]
     RectTransform rect;
     Image img;
     Animator anim;

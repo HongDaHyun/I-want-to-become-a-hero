@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.Serialization;
@@ -18,61 +18,61 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler, I
     Sprite normalSprite, hurtSprite;
     [SerializeField, Required] protected TMP_Text nameTxt;
     [SerializeField] protected TMP_Text mainValueTxt, subValueTxt;
-    // ¾ÆÀÌÄÜ = ¼ıÀÚ ÅØ½ºÆ®ÀÇ ºÎ¸ğ (ÇÁ¸®ÆÕ¿¡¼­ ¾ÆÀÌÄÜ ¾È¿¡ ¼ıÀÚ¸¦ ³Ö¾î µÎ¸é ÀÚµ¿À¸·Î Ã£À½)
-    // ¼ıÀÚ°¡ ¾ø´Â Ä«µå´Â null
+    // ì•„ì´ì½˜ = ìˆ«ì í…ìŠ¤íŠ¸ì˜ ë¶€ëª¨ (í”„ë¦¬íŒ¹ì—ì„œ ì•„ì´ì½˜ ì•ˆì— ìˆ«ìë¥¼ ë„£ì–´ ë‘ë©´ ìë™ìœ¼ë¡œ ì°¾ìŒ)
+    // ìˆ«ìê°€ ì—†ëŠ” ì¹´ë“œëŠ” null
     protected RectTransform mainValueIcon => mainValueTxt != null ? (RectTransform)mainValueTxt.transform.parent : null;
     protected RectTransform subValueIcon => subValueTxt != null ? (RectTransform)subValueTxt.transform.parent : null;
-    Image mainValueImgCache, subValueImgCache;   // Ã³À½ ¾µ ¶§ ÇÑ ¹ø¸¸ Ã£À½
+    Image mainValueImgCache, subValueImgCache;   // ì²˜ìŒ ì“¸ ë•Œ í•œ ë²ˆë§Œ ì°¾ìŒ
     protected Image mainValueImg => mainValueImgCache != null ? mainValueImgCache
         : (mainValueImgCache = mainValueIcon != null ? mainValueIcon.GetComponent<Image>() : null);
     protected Image subValueImg => subValueImgCache != null ? subValueImgCache
         : (subValueImgCache = subValueIcon != null ? subValueIcon.GetComponent<Image>() : null);
-    public bool FaceRight { get; private set; } = true;   // ±×¸²Àº ±âº»ÀûÀ¸·Î ¿À¸¥ÂÊÀ» º»´Ù
+    public bool FaceRight { get; private set; } = true;   // ê·¸ë¦¼ì€ ê¸°ë³¸ì ìœ¼ë¡œ ì˜¤ë¥¸ìª½ì„ ë³¸ë‹¤
     float FacingSign => FaceRight ? 1f : -1f;
 
-    [Title("º¯¼ö")]
+    [Title("ë³€ìˆ˜")]
     public abstract CardType Type { get; }
 
     public int Hp { get; protected set; }
     public int MaxHp { get; private set; }
     public int Dmg { get; private set; }
     public bool IsDead => Hp <= 0;
-    public bool IsOverHp => Hp > MaxHp;   // ÃÖ´ë Ã¼·ÂÀ» ³ÑÀº »óÅÂ (¿À¹ö Ã¼·Â)
+    public bool IsOverHp => Hp > MaxHp;   // ìµœëŒ€ ì²´ë ¥ì„ ë„˜ì€ ìƒíƒœ (ì˜¤ë²„ ì²´ë ¥)
 
-    public virtual bool FacesPlayer => false;     // »óÈ£ÀÛ¿ëÇÒ ¶§ ÇÃ·¹ÀÌ¾î ÂÊÀ» µ¹¾Æº¸´ÂÁö
-    public virtual bool TurnsPlayer => true;     // »óÈ£ÀÛ¿ëÇÒ ¶§ ÇÃ·¹ÀÌ¾î°¡ ÀÌ Ä«µå ÂÊÀ¸·Î ¹æÇâÀ» ¹Ù²Ù´ÂÁö
+    public virtual bool FacesPlayer => false;     // ìƒí˜¸ì‘ìš©í•  ë•Œ í”Œë ˆì´ì–´ ìª½ì„ ëŒì•„ë³´ëŠ”ì§€
+    public virtual bool TurnsPlayer => true;     // ìƒí˜¸ì‘ìš©í•  ë•Œ í”Œë ˆì´ì–´ê°€ ì´ ì¹´ë“œ ìª½ìœ¼ë¡œ ë°©í–¥ì„ ë°”ê¾¸ëŠ”ì§€
 
     public event Action<Card> Clicked;
-    // ½ºÅ×ÀÌÁö ·¹º§ = Áö±İ Á÷±Ş ¼ø¼­ + 1 (ÀÎÅÏ 1, »ç¿ø 2 ¡¦, Á÷±Ş¸¶´Ù ´øÀüÀÌ ÇÏ³ª)
+    // ìŠ¤í…Œì´ì§€ ë ˆë²¨ = ì§€ê¸ˆ ì§ê¸‰ ìˆœì„œ + 1 (ì¸í„´ 1, ì‚¬ì› 2 â€¦, ì§ê¸‰ë§ˆë‹¤ ë˜ì „ì´ í•˜ë‚˜)
     protected static int StageLevel => GameManager.HasInstance ? (int)GameManager.Instance.rank + 1 : 1;
 
-    // ±âÁØ°ª ¡¾ ½ºÅ×ÀÌÁö ·¹º§ Áß ¹«ÀÛÀ§ (ÃÖ¼Ò 1): ¸ó½ºÅÍ Ã¼·Â, Æ®·¦ °ø°İ·Â
+    // ê¸°ì¤€ê°’ Â± ìŠ¤í…Œì´ì§€ ë ˆë²¨ ì¤‘ ë¬´ì‘ìœ„ (ìµœì†Œ 1): ëª¬ìŠ¤í„° ì²´ë ¥, íŠ¸ë© ê³µê²©ë ¥
     protected static int RollByStage(int baseValue)
     {
         int level = StageLevel;
-        return Mathf.Max(1, UnityEngine.Random.Range(baseValue - level, baseValue + level + 1));   // Á¤¼ö Random.Range´Â ³¡°ª ¹ÌÆ÷ÇÔÀÌ¶ó +1
+        return Mathf.Max(1, UnityEngine.Random.Range(baseValue - level, baseValue + level + 1));   // ì •ìˆ˜ Random.RangeëŠ” ëê°’ ë¯¸í¬í•¨ì´ë¼ +1
     }
 
-    [Title("ÇÇ°İ")]
-    [SerializeField] RectTransform hpIcon;       // ÇÇ°İ ½Ã ¼ıÀÚ°¡ ±ğÀÌ´Â ¾ÆÀÌÄÜ (main ¶Ç´Â sub ¾ÆÀÌÄÜ). ºñ¿ì¸é ÇÇ°İµÇÁö ¾ÊÀ½
-    [SerializeField] bool isCharacter = true;   // Ä³¸¯ÅÍ Ä«µå: ¸ÂÀ¸¸é ±×¸²ÀÌ Âî±×·¯Á³´Ù ¹Ğ¸®¸ç ±â¿ï¾îÁü + Ã³À½ »ı¼ºµÉ ¶§ ÇÃ·¹ÀÌ¾î ÂÊÀ» ¹Ù¶óº½ (¾ÆÀÌÅÛ¡¤Æ®·¦¡¤ÄÚÀÎ µîÀº ²û)
+    [Title("í”¼ê²©")]
+    [SerializeField] RectTransform hpIcon;       // í”¼ê²© ì‹œ ìˆ«ìê°€ ê¹ì´ëŠ” ì•„ì´ì½˜ (main ë˜ëŠ” sub ì•„ì´ì½˜). ë¹„ìš°ë©´ í”¼ê²©ë˜ì§€ ì•ŠìŒ
+    [SerializeField] bool isCharacter = true;   // ìºë¦­í„° ì¹´ë“œ: ë§ìœ¼ë©´ ê·¸ë¦¼ì´ ì°Œê·¸ëŸ¬ì¡Œë‹¤ ë°€ë¦¬ë©° ê¸°ìš¸ì–´ì§ + ì²˜ìŒ ìƒì„±ë  ë•Œ í”Œë ˆì´ì–´ ìª½ì„ ë°”ë¼ë´„ (ì•„ì´í…œÂ·íŠ¸ë©Â·ì½”ì¸ ë“±ì€ ë”)
     public bool IsCharacter => isCharacter;
 
     protected RectTransform portraitRect;
-    // Ä«µå Áß½É ¡æ ±×¸² ¿µ¿ª Áß½É±îÁöÀÇ °Å¸® (Ä«µå ±âÁØ ÁÂÇ¥). È­»ì ¹ß»ç À§Ä¡ µî¿¡ »ç¿ë
+    // ì¹´ë“œ ì¤‘ì‹¬ â†’ ê·¸ë¦¼ ì˜ì—­ ì¤‘ì‹¬ê¹Œì§€ì˜ ê±°ë¦¬ (ì¹´ë“œ ê¸°ì¤€ ì¢Œí‘œ). í™”ì‚´ ë°œì‚¬ ìœ„ì¹˜ ë“±ì— ì‚¬ìš©
     public Vector2 PortraitOffset =>
         (Vector2)rect.InverseTransformPoint(portraitRect.TransformPoint(portraitRect.rect.center));
     protected Vector2 portraitPos;
     Color portraitColor;
     Sequence hitSeq;
 
-    // ¿¬Ãâ¿ë (°ÔÀÓ ¿À¹ö µî)
+    // ì—°ì¶œìš© (ê²Œì„ ì˜¤ë²„ ë“±)
     public Image Portrait => portrait;
     public RectTransform MainIcon => mainValueIcon;
     public RectTransform SubIcon => subValueIcon;
 
 
-    [Title("ÄÄÆ÷³ÍÆ®")]
+    [Title("ì»´í¬ë„ŒíŠ¸")]
     RectTransform rect;
     CanvasGroup dimGroup;
     Canvas fogCanvas;
@@ -85,7 +85,7 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler, I
         rect = (RectTransform)transform;
 
         portraitRect = portrait.rectTransform;
-        // ÇÇ¹şÀ» ¹ß¹Ø(0.5, 0)À¸·Î: ´Ã¾î³ª´Â ¾ŞÄ¿¶ó¼­ offsetÀ» º¸Á¸ÇÏ¸é À§Ä¡°¡ ¾È ¹Ù²ï´Ù
+        // í”¼ë²—ì„ ë°œë°‘(0.5, 0)ìœ¼ë¡œ: ëŠ˜ì–´ë‚˜ëŠ” ì•µì»¤ë¼ì„œ offsetì„ ë³´ì¡´í•˜ë©´ ìœ„ì¹˜ê°€ ì•ˆ ë°”ë€ë‹¤
         Vector2 oMin = portraitRect.offsetMin, oMax = portraitRect.offsetMax;
         portraitRect.pivot = new Vector2(0.5f, 0f);
         portraitRect.offsetMin = oMin;
@@ -107,7 +107,7 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler, I
         OnReset();
     }
 
-    // Æ©Åä¸®¾ó: ´©¸¦ ¼ö ¾ø´Â Ä«µå¸¦ Èå¸®°Ô (CanvasGroupÀº Ã³À½ Èå¸®°Ô ÇÒ ¶§¸¸ ºÙÀ½)
+    // íŠœí† ë¦¬ì–¼: ëˆ„ë¥¼ ìˆ˜ ì—†ëŠ” ì¹´ë“œë¥¼ íë¦¬ê²Œ (CanvasGroupì€ ì²˜ìŒ íë¦¬ê²Œ í•  ë•Œë§Œ ë¶™ìŒ)
     public void SetDim(bool dim, float alpha = 0.35f)
     {
         if (dimGroup == null)
@@ -121,7 +121,7 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler, I
     protected virtual void OnReset()
     {
         SetDim(false);
-    } // Ç®¿¡¼­ ´Ù½Ã ²¨³¾ ¶§ ÀÌÀü ±¸µ¶ Á¤¸®
+    } // í’€ì—ì„œ ë‹¤ì‹œ êº¼ë‚¼ ë•Œ ì´ì „ êµ¬ë… ì •ë¦¬
 
     protected virtual void OnDisable()
     {
@@ -130,15 +130,15 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler, I
         longPressed = false;
     }
 
-    // ----------------- ¼³Á¤ / ½ºÅÈ -----------------
+    // ----------------- ì„¤ì • / ìŠ¤íƒ¯ -----------------
 
-    // ¸ğµç Ä«µå °øÅë ÃÊ±âÈ­ (ÇÏÀ§ Å¬·¡½ºÀÇ Setup¿¡¼­¸¸ È£Ãâ)
-    // hp, dmg´Â ¼öÄ¡°¡ ÀÖ´Â Ä«µå¸¸ ³Ñ±ä´Ù (¾øÀ¸¸é 0)
-    public string CardName { get; private set; }   // È­¸é ÀÌ¸§ (¿¹: Ç®½½¶óÀÓ)
-    public string CardId { get; private set; }     // ¿£µù target ºñ±³¿ë (id ¾øÀ¸¸é ÀÌ¸§)
-    public virtual string InfoKey => CardName;   // CardInfos.csv¿¡¼­ ÀÌ Ä«µå¸¦ Ã£À» ÀÌ¸§ (Æ÷¼ÇÃ³·³ È­¸é ÀÌ¸§°ú ´Ù¸£¸é ÀçÁ¤ÀÇ)
+    // ëª¨ë“  ì¹´ë“œ ê³µí†µ ì´ˆê¸°í™” (í•˜ìœ„ í´ë˜ìŠ¤ì˜ Setupì—ì„œë§Œ í˜¸ì¶œ)
+    // hp, dmgëŠ” ìˆ˜ì¹˜ê°€ ìˆëŠ” ì¹´ë“œë§Œ ë„˜ê¸´ë‹¤ (ì—†ìœ¼ë©´ 0)
+    public string CardName { get; private set; }   // í™”ë©´ ì´ë¦„ (ì˜ˆ: í’€ìŠ¬ë¼ì„)
+    public string CardId { get; private set; }     // ì—”ë”© target ë¹„êµìš© (id ì—†ìœ¼ë©´ ì´ë¦„)
+    public virtual string InfoKey => CardName;   // CardInfos.csvì—ì„œ ì´ ì¹´ë“œë¥¼ ì°¾ì„ ì´ë¦„ (í¬ì…˜ì²˜ëŸ¼ í™”ë©´ ì´ë¦„ê³¼ ë‹¤ë¥´ë©´ ì¬ì •ì˜)
 
-    // ¼³¸í ¼Ó {main} {sub}¸¦ Ä«µå¿¡ º¸ÀÌ´Â ¼ıÀÚ·Î ¹Ù²Ş (main = Å« ¼ıÀÚ, sub = ÀÛÀº ¼ıÀÚ)
+    // ì„¤ëª… ì† {main} {sub}ë¥¼ ì¹´ë“œì— ë³´ì´ëŠ” ìˆ«ìë¡œ ë°”ê¿ˆ (main = í° ìˆ«ì, sub = ì‘ì€ ìˆ«ì)
     public string FillInfo(string text)
         => string.IsNullOrEmpty(text) ? text : text.Replace("{main}", Hp.ToString()).Replace("{sub}", Dmg.ToString());
     protected void Init(int index, string name, Sprite sprite, Sprite hurtSprite = null, int hp = 0, int dmg = 0, string id = null)
@@ -149,7 +149,7 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler, I
         Dmg = dmg;
 
         CardName = name;
-        CardId = string.IsNullOrEmpty(id) ? name : id;   // ¡ç Ãß°¡
+        CardId = string.IsNullOrEmpty(id) ? name : id;   // â† ì¶”ê°€
         SetName(name);
         SetPortrait(sprite, hurtSprite);
         RefreshStatsUI();
@@ -172,7 +172,7 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler, I
         hurtSprite = hurt;
     }
 
-    // Ä«µå ±×¸² ±³Ã¼ (Æ®·¦ È°¼º/ºñÈ°¼º µî)
+    // ì¹´ë“œ ê·¸ë¦¼ êµì²´ (íŠ¸ë© í™œì„±/ë¹„í™œì„± ë“±)
     protected void ChangePortrait(Sprite sprite)
     {
         if (sprite == null) return;
@@ -180,7 +180,7 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler, I
         normalSprite = sprite;
     }
 
-    Color? mainTxtBase;   // ¼ıÀÚ ¿ø·¡ »ö (¿À¹ö Ã¼·Â »ö¿¡¼­ µÇµ¹¸± ¶§)
+    Color? mainTxtBase;   // ìˆ«ì ì›ë˜ ìƒ‰ (ì˜¤ë²„ ì²´ë ¥ ìƒ‰ì—ì„œ ë˜ëŒë¦´ ë•Œ)
 
     protected virtual void RefreshStatsUI()
     {
@@ -201,7 +201,7 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler, I
 
     protected void SetHp(int hp)
     {
-        Hp = Mathf.Clamp(hp, 0, Mathf.Max(MaxHp, Hp));   // ³ÑÄ£ Ã¼·ÂÀº À¯Áö, È¸º¹À¸·Î »õ·Î ³ÑÄ¡Áö´Â ¾ÊÀ½
+        Hp = Mathf.Clamp(hp, 0, Mathf.Max(MaxHp, Hp));   // ë„˜ì¹œ ì²´ë ¥ì€ ìœ ì§€, íšŒë³µìœ¼ë¡œ ìƒˆë¡œ ë„˜ì¹˜ì§€ëŠ” ì•ŠìŒ
         RefreshStatsUI();
     }
 
@@ -211,14 +211,14 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler, I
         RefreshStatsUI();
     }
 
-    // ¿¬Ãâ¿ë: ¼ıÀÚ¸¦ ¸ğµÎ 0À¸·Î (°ÔÀÓ ¿À¹ö µî)
+    // ì—°ì¶œìš©: ìˆ«ìë¥¼ ëª¨ë‘ 0ìœ¼ë¡œ (ê²Œì„ ì˜¤ë²„ ë“±)
     public void ClearStats()
     {
         SetHp(0);
         SetDmg(0);
     }
 
-    // ----------------- ÇÇ°İ -----------------
+    // ----------------- í”¼ê²© -----------------
 
     enum HitSlot { None, Main, Sub }
     HitSlot Slot => hpIcon == null ? HitSlot.None
@@ -227,9 +227,9 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler, I
                   : HitSlot.None;
 
     public bool CanBeHit => Slot != HitSlot.None;
-    public int HitValue => Slot == HitSlot.Main ? Hp : Slot == HitSlot.Sub ? Dmg : 0;   // Áö±İ ±ğÀÏ ¼ıÀÚ
+    public int HitValue => Slot == HitSlot.Main ? Hp : Slot == HitSlot.Sub ? Dmg : 0;   // ì§€ê¸ˆ ê¹ì¼ ìˆ«ì
 
-    // hpIconÀÇ ¼ıÀÚ¸¦ dmg¸¸Å­ ±ğ´Â´Ù. 0ÀÌ µÇ¸é true (Ä«µå ÆÄ±«)
+    // hpIconì˜ ìˆ«ìë¥¼ dmgë§Œí¼ ê¹ëŠ”ë‹¤. 0ì´ ë˜ë©´ true (ì¹´ë“œ íŒŒê´´)
     public bool ReceiveHit(int dmg)
     {
         if (Slot == HitSlot.Main) TakeDmg(dmg);
@@ -240,38 +240,38 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler, I
         return HitValue <= 0;
     }
 
-    // ÇÇ°İÀ¸·Î ¼ıÀÚ°¡ ¹Ù²î¾úÀ» ¶§ Ä«µåº° ½ÇÁ¦ °ªµµ ¸ÂÃá´Ù (Æ÷¼Ç È¸º¹·®, ¼ö¸®·® µî)
+    // í”¼ê²©ìœ¼ë¡œ ìˆ«ìê°€ ë°”ë€Œì—ˆì„ ë•Œ ì¹´ë“œë³„ ì‹¤ì œ ê°’ë„ ë§ì¶˜ë‹¤ (í¬ì…˜ íšŒë³µëŸ‰, ìˆ˜ë¦¬ëŸ‰ ë“±)
     protected virtual void OnHitValueChanged(int value) { }
 
-    // ----------------- »óÈ£ÀÛ¿ë -----------------
+    // ----------------- ìƒí˜¸ì‘ìš© -----------------
 
-    // ÇÃ·¹ÀÌ¾î°¡ ÀÌ Ä«µå¿Í ºÎµúÇûÀ» ¶§ÀÇ Ã³¸® (Ä«µå Á¾·ù¸¶´Ù ÀçÁ¤ÀÇ)
+    // í”Œë ˆì´ì–´ê°€ ì´ ì¹´ë“œì™€ ë¶€ë”ªí˜”ì„ ë•Œì˜ ì²˜ë¦¬ (ì¹´ë“œ ì¢…ë¥˜ë§ˆë‹¤ ì¬ì •ì˜)
     public virtual IEnumerator OnInteract(Card_Player player, CardManager board)
     {
         yield break;
     }
 
-    // »óÈ£ÀÛ¿ëÀÌ ³¡³­ µÚ ÇÃ·¹ÀÌ¾î°¡ ÀÌ Ä­À¸·Î ÀÌµ¿ÇÏ´ÂÁö (»óÁ¡, NPCÃ³·³ ÀÌµ¿ÇÏÁö ¾Ê´Â Ä«µå´Â false·Î ÀçÁ¤ÀÇ)
+    // ìƒí˜¸ì‘ìš©ì´ ëë‚œ ë’¤ í”Œë ˆì´ì–´ê°€ ì´ ì¹¸ìœ¼ë¡œ ì´ë™í•˜ëŠ”ì§€ (ìƒì , NPCì²˜ëŸ¼ ì´ë™í•˜ì§€ ì•ŠëŠ” ì¹´ë“œëŠ” falseë¡œ ì¬ì •ì˜)
     public virtual bool AdvanceAfterInteract => true;
-    // ÅÏ ³¡ Çàµ¿ ¼ø¼­: ÀÛÀº °ªºÎÅÍ, °°Àº °ª³¢¸®´Â µ¿½Ã¿¡
+    // í„´ ë í–‰ë™ ìˆœì„œ: ì‘ì€ ê°’ë¶€í„°, ê°™ì€ ê°’ë¼ë¦¬ëŠ” ë™ì‹œì—
     public virtual int TurnOrder => 0;
-    // ÅÏÀÌ ³¡³¯ ¶§¸¶´Ù È£Ãâ (Æ®·¦ Ä«¿îÆ® µî). ÇÊ¿äÇÑ Ä«µå¸¸ ÀçÁ¤ÀÇ
+    // í„´ì´ ëë‚  ë•Œë§ˆë‹¤ í˜¸ì¶œ (íŠ¸ë© ì¹´ìš´íŠ¸ ë“±). í•„ìš”í•œ ì¹´ë“œë§Œ ì¬ì •ì˜
     public virtual IEnumerator OnTurnEnd(CardManager board) { yield break; }
 
-    // ----------------- ÀÔ·Â -----------------
+    // ----------------- ì…ë ¥ -----------------
 
     public void OnPointerClick(PointerEventData eventData)
     {
-        if (longPressed) { longPressed = false; return; }   // ±æ°Ô ´­·¯ ¼³¸íÀ» ¿­¾úÀ¸¸é, ¼ÕÀ» ¶¿ ¶§ÀÇ Å¬¸¯Àº ¹«½Ã
+        if (longPressed) { longPressed = false; return; }   // ê¸¸ê²Œ ëˆŒëŸ¬ ì„¤ëª…ì„ ì—´ì—ˆìœ¼ë©´, ì†ì„ ë—„ ë•Œì˜ í´ë¦­ì€ ë¬´ì‹œ
         Clicked?.Invoke(this);
     }
 
-    // ----------------- ±æ°Ô ´©¸£±â (¼³¸í ¸»Ç³¼±) -----------------
+    // ----------------- ê¸¸ê²Œ ëˆ„ë¥´ê¸° (ì„¤ëª… ë§í’ì„ ) -----------------
 
-    [Title("±æ°Ô ´©¸£±â")]
+    [Title("ê¸¸ê²Œ ëˆ„ë¥´ê¸°")]
     [SerializeField] float longPressTime = 0.4f;
     Coroutine pressRoutine;
-    bool longPressed;   // ¼³¸íÀ» ¿¬ »óÅÂ (ÀÌ¾î¼­ ¿À´Â Å¬¸¯À» ¹«½ÃÇÏ·Á°í)
+    bool longPressed;   // ì„¤ëª…ì„ ì—° ìƒíƒœ (ì´ì–´ì„œ ì˜¤ëŠ” í´ë¦­ì„ ë¬´ì‹œí•˜ë ¤ê³ )
 
     public void OnPointerDown(PointerEventData eventData)
     {
@@ -302,9 +302,9 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler, I
         pressRoutine = null;
     }
 
-    // ----------------- ¿¬Ãâ -----------------
+    // ----------------- ì—°ì¶œ -----------------
 
-    // ÀÌµ¿
+    // ì´ë™
     public Tween MoveTo(Vector2 target, float duration)
     {
         return rect.DOAnchorPos(target, duration)
@@ -312,7 +312,7 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler, I
             .SetLink(gameObject);
     }
 
-    // ¹Ù¶óº¸´Â ¹æÇâ ÀüÈ¯ (Âª°Ô µÚÁıÈ÷´Â ¿¬Ãâ)
+    // ë°”ë¼ë³´ëŠ” ë°©í–¥ ì „í™˜ (ì§§ê²Œ ë’¤ì§‘íˆëŠ” ì—°ì¶œ)
     public Tween Face(bool right, float duration = 0.1f)
     {
         FaceRight = right;
@@ -321,7 +321,7 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler, I
             .SetLink(gameObject);
     }
 
-    // ¹Ù¶óº¸´Â ¹æÇâÀ» ¾Ö´Ï¸ŞÀÌ¼Ç ¾øÀÌ ¹Ù·Î (»ı¼ºÇÒ ¶§ µî)
+    // ë°”ë¼ë³´ëŠ” ë°©í–¥ì„ ì• ë‹ˆë©”ì´ì…˜ ì—†ì´ ë°”ë¡œ (ìƒì„±í•  ë•Œ ë“±)
     public void SetFacing(bool right)
     {
         FaceRight = right;
@@ -329,7 +329,7 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler, I
         portraitRect.localScale = new Vector3(FacingSign, 1f, 1f);
     }
 
-    // »ç¶óÁö´Â ¿¬Ãâ (Å©±â 1 -> 0)
+    // ì‚¬ë¼ì§€ëŠ” ì—°ì¶œ (í¬ê¸° 1 -> 0)
     public Tween Vanish(float duration)
     {
         return rect.DOScale(0f, duration)
@@ -337,7 +337,7 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler, I
             .SetLink(gameObject);
     }
 
-    // »ı¼º ¿¬Ãâ (Å©±â 0 -> 1)
+    // ìƒì„± ì—°ì¶œ (í¬ê¸° 0 -> 1)
     public Tween PopIn(float duration)
     {
         rect.localScale = Vector3.zero;
@@ -346,30 +346,30 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler, I
             .SetLink(gameObject);
     }
 
-    // ÇÇ°İ: ¸ğµç Ä«µå´Â »¡°²°Ô ¹øÂ½ + Èçµé¸². Ä³¸¯ÅÍ Ä«µå(isCharacter)´Â ±×¸²ÀÌ Âî±×·¯Á³´Ù ¹Ğ¸®´Â µ¿ÀÛ±îÁö
-    public Tween PlayHit(bool blocked = false, bool silent = false)   // blocked: ¹æÆĞ°¡ ´Ù ¸·À½ ¡æ ÇÏ´Ã»öÀ¸·Î ¹øÂ½, ¾ÆÇÂ Ç¥Á¤ ¾øÀ½
+    // í”¼ê²©: ëª¨ë“  ì¹´ë“œëŠ” ë¹¨ê°›ê²Œ ë²ˆì© + í”ë“¤ë¦¼. ìºë¦­í„° ì¹´ë“œ(isCharacter)ëŠ” ê·¸ë¦¼ì´ ì°Œê·¸ëŸ¬ì¡Œë‹¤ ë°€ë¦¬ëŠ” ë™ì‘ê¹Œì§€
+    public Tween PlayHit(bool blocked = false, bool silent = false)   // blocked: ë°©íŒ¨ê°€ ë‹¤ ë§‰ìŒ â†’ í•˜ëŠ˜ìƒ‰ìœ¼ë¡œ ë²ˆì©, ì•„í”ˆ í‘œì • ì—†ìŒ
     {
         if (!silent) AudioManager.Play(blocked ? Sfx.ShieldBlock : Sfx.Hit);
 
-        hitSeq?.Kill();   // ÀÌÀü ÇÇ°İ ¿¬ÃâÀÌ ¾ÆÁ÷ µ¹°í ÀÖÀ¸¸é ¸ØÃß°í Ã³À½ºÎÅÍ (Èçµé¸²ÀÌ °ãÃÄ °¢µµ°¡ ³²´Â °Í ¹æÁö)
+        hitSeq?.Kill();   // ì´ì „ í”¼ê²© ì—°ì¶œì´ ì•„ì§ ëŒê³  ìˆìœ¼ë©´ ë©ˆì¶”ê³  ì²˜ìŒë¶€í„° (í”ë“¤ë¦¼ì´ ê²¹ì³ ê°ë„ê°€ ë‚¨ëŠ” ê²ƒ ë°©ì§€)
         ResetHitVisual();
 
         RectTransform heart = hpIcon != null ? hpIcon : (mainValueTxt != null ? mainValueTxt.rectTransform : null);
         float w = rect.rect.width;
-        float f = FacingSign;                                  // ¹İÀü »óÅÂ À¯Áö¿ë
-        float back = -f;                                       // µÚÂÊ ¹æÇâ
+        float f = FacingSign;                                  // ë°˜ì „ ìƒíƒœ ìœ ì§€ìš©
+        float back = -f;                                       // ë’¤ìª½ ë°©í–¥
         Vector2 knock = new Vector2(back * w * 0.04f, 0f);
         float lean = -9f * back;
 
         hitSeq = DOTween.Sequence().SetLink(gameObject);
 
-        // ¦¡¦¡ 1. ¸ŞÀÎ µ¿ÀÛ (0 ~ 0.34ÃÊ) ¦¡¦¡
-        // 0.00 ~ 0.05: ³³ÀÛÇÏ°Ô ´­¸² + »¡°³Áü
+        // â”€â”€ 1. ë©”ì¸ ë™ì‘ (0 ~ 0.34ì´ˆ) â”€â”€
+        // 0.00 ~ 0.05: ë‚©ì‘í•˜ê²Œ ëˆŒë¦¼ + ë¹¨ê°œì§
         hitSeq.AppendInterval(0.05f);
         if (isCharacter) hitSeq.Join(portraitRect.DOScale(new Vector3(1.14f * f, 0.86f, 1f), 0.05f));
         hitSeq.Join(portrait.DOColor(blocked ? GameColors.I.skyBlue : GameColors.I.pink, 0.05f));
 
-        // 0.05 ~ 0.12: ¹İµ¿À¸·Î ´Ã¾î³ª¸ç µÚ·Î ¹Ğ¸®°í ±â¿ï¾îÁü
+        // 0.05 ~ 0.12: ë°˜ë™ìœ¼ë¡œ ëŠ˜ì–´ë‚˜ë©° ë’¤ë¡œ ë°€ë¦¬ê³  ê¸°ìš¸ì–´ì§
         hitSeq.AppendInterval(0.07f);
         if (isCharacter)
         {
@@ -378,7 +378,7 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler, I
             hitSeq.Join(portraitRect.DOAnchorPos(portraitPos + knock, 0.07f));
         }
 
-        // 0.12 ~ 0.34: Åº·Â ÀÖ°Ô ¿ø·¡´ë·Î + »¡°­ÀÌ ºüÁü
+        // 0.12 ~ 0.34: íƒ„ë ¥ ìˆê²Œ ì›ë˜ëŒ€ë¡œ + ë¹¨ê°•ì´ ë¹ ì§
         hitSeq.AppendInterval(0.22f);
         if (isCharacter)
         {
@@ -388,19 +388,19 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler, I
         }
          hitSeq.Join(portrait.DOColor(portraitColor, 0.18f));
 
-        // ¦¡¦¡ 2. °çµéÀÌ´Â µ¿ÀÛ (0ÃÊ¿¡ µ¿½Ã ½ÃÀÛ) ¦¡¦¡
-        hitSeq.InsertCallback(0f, () => { if (!blocked && hurtSprite != null) portrait.sprite = hurtSprite; });   // ¾ÆÇÂ Ç¥Á¤ (¸·¾ÒÀ¸¸é ¾øÀ½)
+        // â”€â”€ 2. ê³ë“¤ì´ëŠ” ë™ì‘ (0ì´ˆì— ë™ì‹œ ì‹œì‘) â”€â”€
+        hitSeq.InsertCallback(0f, () => { if (!blocked && hurtSprite != null) portrait.sprite = hurtSprite; });   // ì•„í”ˆ í‘œì • (ë§‰ì•˜ìœ¼ë©´ ì—†ìŒ)
         hitSeq.Insert(0f, rect.DOPunchRotation(new Vector3(0f, 0f, 4f), 0.3f, 10, 1f));
         if (heart != null) hitSeq.Insert(0f, heart.DOPunchScale(Vector3.one * 0.3f, 0.3f, 6, 0.5f));
 
-        // ¦¡¦¡ 3. ³¡ (0.34 ~ 0.44ÃÊ) ¦¡¦¡
-        hitSeq.AppendInterval(0.1f);                                   // ¾ÆÇÂ Ç¥Á¤À» Àá±ñ ´õ º¸¿©ÁÖ±â
-        hitSeq.AppendCallback(() => portrait.sprite = normalSprite);   // ¿ø·¡ Ç¥Á¤À¸·Î
+        // â”€â”€ 3. ë (0.34 ~ 0.44ì´ˆ) â”€â”€
+        hitSeq.AppendInterval(0.1f);                                   // ì•„í”ˆ í‘œì •ì„ ì ê¹ ë” ë³´ì—¬ì£¼ê¸°
+        hitSeq.AppendCallback(() => portrait.sprite = normalSprite);   // ì›ë˜ í‘œì •ìœ¼ë¡œ
 
         return hitSeq;
     }
 
-    // È¸º¹: ÇÏÆ®(main) ¾ÆÀÌÄÜÀÌ ÅëÅë Æ¤´Ù (ÇÇ°İ ¶§Ã³·³)
+    // íšŒë³µ: í•˜íŠ¸(main) ì•„ì´ì½˜ì´ í†µí†µ íŠ„ë‹¤ (í”¼ê²© ë•Œì²˜ëŸ¼)
     public Tween PlayHeal()
     {
         if (mainValueIcon == null) return DOTween.Sequence();
@@ -413,7 +413,7 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler, I
 
     void ResetHitVisual()
     {
-        if (isCharacter)   // ¸ğ¾ç ¿¬ÃâÀ» ²ö Ä«µå(È¸ÀüÇü Æ®·¦)´Â ±×¸²ÀÇ Å©±â, È¸Àü, À§Ä¡¸¦ °Çµå¸®Áö ¾ÊÀ½
+        if (isCharacter)   // ëª¨ì–‘ ì—°ì¶œì„ ëˆ ì¹´ë“œ(íšŒì „í˜• íŠ¸ë©)ëŠ” ê·¸ë¦¼ì˜ í¬ê¸°, íšŒì „, ìœ„ì¹˜ë¥¼ ê±´ë“œë¦¬ì§€ ì•ŠìŒ
         {
             portraitRect.localScale = new Vector3(FacingSign, 1f, 1f);
             portraitRect.localRotation = Quaternion.identity;
@@ -427,23 +427,23 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler, I
         else if (mainValueTxt != null) mainValueTxt.rectTransform.localScale = Vector3.one;
     }
 
-    // °ø°İ: ¹Ù¶óº¸´Â ¹æÇâÀ¸·Î Åö Æ¢¾î³ª°¬´Ù°¡ µ¹¾Æ¿È (À§Ä¡´Â ¿ø·¡´ë·Î º¹±Í)
+    // ê³µê²©: ë°”ë¼ë³´ëŠ” ë°©í–¥ìœ¼ë¡œ íˆ­ íŠ€ì–´ë‚˜ê°”ë‹¤ê°€ ëŒì•„ì˜´ (ìœ„ì¹˜ëŠ” ì›ë˜ëŒ€ë¡œ ë³µê·€)
     public Tween PlayAttack()
     {
-        rect.SetAsLastSibling();                 // ´Ù¸¥ Ä«µå À§·Î º¸ÀÌ°Ô
+        rect.SetAsLastSibling();                 // ë‹¤ë¥¸ ì¹´ë“œ ìœ„ë¡œ ë³´ì´ê²Œ
 
         float w = rect.rect.width;
         Vector2 forward = new Vector2(FacingSign, 0f);
         Vector2 start = rect.anchoredPosition;
 
         return DOTween.Sequence()
-            .Append(rect.DOAnchorPos(start - forward * w * 0.05f, 0.08f).SetEase(Ease.OutQuad))  // µÚ·Î ±â ¸ğÀ¸±â
-            .Append(rect.DOAnchorPos(start + forward * w * 0.2f, 0.07f).SetEase(Ease.InQuad))    // ¾ÕÀ¸·Î µ¹Áø
-            .Append(rect.DOAnchorPos(start, 0.15f).SetEase(Ease.OutQuad))                         // º¹±Í
+            .Append(rect.DOAnchorPos(start - forward * w * 0.05f, 0.08f).SetEase(Ease.OutQuad))  // ë’¤ë¡œ ê¸° ëª¨ìœ¼ê¸°
+            .Append(rect.DOAnchorPos(start + forward * w * 0.2f, 0.07f).SetEase(Ease.InQuad))    // ì•ìœ¼ë¡œ ëŒì§„
+            .Append(rect.DOAnchorPos(start, 0.15f).SetEase(Ease.OutQuad))                         // ë³µê·€
             .SetLink(gameObject);
     }
 
-    // Æ®À© ¾øÀÌ Áï½Ã ¹èÄ¡ (·¹ÀÌ¾Æ¿ô °»½Å, »ı¼º ½Ã »ç¿ë)
+    // íŠ¸ìœˆ ì—†ì´ ì¦‰ì‹œ ë°°ì¹˜ (ë ˆì´ì•„ì›ƒ ê°±ì‹ , ìƒì„± ì‹œ ì‚¬ìš©)
     public void SnapTo(Vector2 pos)
     {
         rect.DOKill();
@@ -451,7 +451,7 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler, I
         rect.anchoredPosition = pos;
     }
 
-    // ¾È°³°¡ ÄÑÁ® ÀÖÀ» ¶§¸¸, ÀÌ Ä«µå¸¦ ¾È°³ À§·Î ¿Ã¸² (Æ®·¦ ¿¬ÃâÀÌ ¾È°³¿¡ °¡·Á ¾È º¸ÀÌÁö ¾Ê°Ô). ³¡³ª¸é false·Î µÇµ¹¸²
+    // ì•ˆê°œê°€ ì¼œì ¸ ìˆì„ ë•Œë§Œ, ì´ ì¹´ë“œë¥¼ ì•ˆê°œ ìœ„ë¡œ ì˜¬ë¦¼ (íŠ¸ë© ì—°ì¶œì´ ì•ˆê°œì— ê°€ë ¤ ì•ˆ ë³´ì´ì§€ ì•Šê²Œ). ëë‚˜ë©´ falseë¡œ ë˜ëŒë¦¼
     public void ShowAboveFog(bool on)
     {
         if (on && (CardManager.Instance == null || CardManager.Instance.Fog == null || !CardManager.Instance.Fog.IsOn)) return;
@@ -459,7 +459,7 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler, I
         {
             if (!on) return;
             fogCanvas = gameObject.AddComponent<Canvas>();
-            gameObject.AddComponent<UnityEngine.UI.GraphicRaycaster>();   // ¿Ã¸° µ¿¾È¿¡µµ ´­¸®°Ô
+            gameObject.AddComponent<UnityEngine.UI.GraphicRaycaster>();   // ì˜¬ë¦° ë™ì•ˆì—ë„ ëˆŒë¦¬ê²Œ
         }
         fogCanvas.overrideSorting = on;
         if (on && fogCanvas.rootCanvas != null) fogCanvas.sortingOrder = fogCanvas.rootCanvas.sortingOrder + 1;

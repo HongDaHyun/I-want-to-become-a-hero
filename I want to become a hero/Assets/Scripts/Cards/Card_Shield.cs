@@ -1,38 +1,38 @@
-using DG.Tweening;
+ï»¿using DG.Tweening;
 using System.Collections;
 using Sirenix.OdinInspector;
 using UnityEngine.UI;
 using UnityEngine;
 
-// ¹æÆĞ Àåºñ Ä«µå
-// Ã¼·Â¡¤°ø°İ·Â Ä­ ¾øÀÌ ¹æÆĞ ¾ÆÀÌÄÜ ÇÏ³ª¿¡ ¹æ¾îµµ¸¸ Ç¥½ÃÇÑ´Ù
+// ë°©íŒ¨ ì¥ë¹„ ì¹´ë“œ
+// ì²´ë ¥Â·ê³µê²©ë ¥ ì¹¸ ì—†ì´ ë°©íŒ¨ ì•„ì´ì½˜ í•˜ë‚˜ì— ë°©ì–´ë„ë§Œ í‘œì‹œí•œë‹¤
 public class Card_Shield : Card
 {
-    public override CardType Type => CardType.Equipment;   // ½ºÆù Å×ÀÌºí¿¡¼­´Â Àåºñ·Î ÇÔ²² ¼¾´Ù
+    public override CardType Type => CardType.Equipment;   // ìŠ¤í° í…Œì´ë¸”ì—ì„œëŠ” ì¥ë¹„ë¡œ í•¨ê»˜ ì„¼ë‹¤
 
-    [Title("¹æ¾îµµ ¾ÆÀÌÄÜ")]
-    [SerializeField, Required] Sprite defNormal;     // ±âº» ¹æÆĞ ¾ÆÀÌÄÜ
-    [SerializeField, Required] Sprite defCracked;    // ¹æ¾îµµ 1ÀÏ ¶§ ¾ÆÀÌÄÜ
+    [Title("ë°©ì–´ë„ ì•„ì´ì½˜")]
+    [SerializeField, Required] Sprite defNormal;     // ê¸°ë³¸ ë°©íŒ¨ ì•„ì´ì½˜
+    [SerializeField, Required] Sprite defCracked;    // ë°©ì–´ë„ 1ì¼ ë•Œ ì•„ì´ì½˜
 
     public EquipmentData Data { get; private set; }
 
     public void Setup(int index, EquipmentData data)
     {
         Data = data;
-        Init(index, data.name, data.sprite, hp: data.Def);   // ¹æ¾îµµ¸¦ dmg Ä­¿¡ Ç¥½Ã
+        Init(index, data.name, data.sprite, hp: data.Def);   // ë°©ì–´ë„ë¥¼ dmg ì¹¸ì— í‘œì‹œ
         mainValueImg.sprite = data.Def <= 1 ? defCracked : defNormal;
     }
 
-    // ÆÇ À§¿¡¼­ ÇÔÁ¤ µî¿¡ ¸Â¾Æ ¹æ¾îµµ°¡ ±ğ¿´À» ¶§: 1 ÀÌÇÏ¸é ±İ °£ ¾ÆÀÌÄÜ
+    // íŒ ìœ„ì—ì„œ í•¨ì • ë“±ì— ë§ì•„ ë°©ì–´ë„ê°€ ê¹ì˜€ì„ ë•Œ: 1 ì´í•˜ë©´ ê¸ˆ ê°„ ì•„ì´ì½˜
     protected override void OnHitValueChanged(int value)
     {
         mainValueImg.sprite = value <= 1 ? defCracked : defNormal;
     }
 
-    // ÇÃ·¹ÀÌ¾î°¡ ÀÌ Ä«µå¿Í ºÎµúÈ÷¸é ¹Ù·Î Âø¿ëÇÑ´Ù (ÀÌ¹Ì ¹æÆĞ°¡ ÀÖÀ¸¸é ±³Ã¼)
+    // í”Œë ˆì´ì–´ê°€ ì´ ì¹´ë“œì™€ ë¶€ë”ªíˆë©´ ë°”ë¡œ ì°©ìš©í•œë‹¤ (ì´ë¯¸ ë°©íŒ¨ê°€ ìˆìœ¼ë©´ êµì²´)
     public override IEnumerator OnInteract(Card_Player player, CardManager board)
     {
-        player.EquipShield(Data, Hp);   // Ä«µå¿¡ ³²Àº ¹æ¾îµµ·Î ÀåÂø
+        player.EquipShield(Data, Hp);   // ì¹´ë“œì— ë‚¨ì€ ë°©ì–´ë„ë¡œ ì¥ì°©
         yield return player.PlayShieldEquip().WaitForCompletion();
     }
 }

@@ -1,36 +1,36 @@
-#if UNITY_EDITOR
+ï»¿#if UNITY_EDITOR
 using Sirenix.OdinInspector;
 using UnityEngine;
 
-// ¸ğµç Å×½ºÆ® ¹öÆ° ¸ğÀ½ (GameManager ÀÎ½ºÆåÅÍ¿¡¼­ ÇÑ²¨¹ø¿¡ ´©¸¥´Ù)
-//   ½ÇÁ¦ µ¿ÀÛÀº °¢ Å¬·¡½ºÀÇ public Test... ¸Ş¼­µå°¡ ÇÏ°í, ¿©±â´Â ¹öÆ°°ú ´ë»ó Ã£±â¸¸ ÇÑ´Ù
-//   GameManager´Â ¸ğµç ¾À¿¡ ÀÖÀ¸¹Ç·Î, ´ë»óÀÌ ¾ø´Â ¾À¿¡¼­ ´©¸£¸é °æ°í¸¸ ¶ç¿î´Ù
-//   ¿¡µğÅÍ Àü¿ëÀÌ¶ó ºôµå¿¡´Â Æ÷ÇÔµÇÁö ¾Ê´Â´Ù
+// ëª¨ë“  í…ŒìŠ¤íŠ¸ ë²„íŠ¼ ëª¨ìŒ (GameManager ì¸ìŠ¤í™í„°ì—ì„œ í•œêº¼ë²ˆì— ëˆ„ë¥¸ë‹¤)
+//   ì‹¤ì œ ë™ì‘ì€ ê° í´ë˜ìŠ¤ì˜ public Test... ë©”ì„œë“œê°€ í•˜ê³ , ì—¬ê¸°ëŠ” ë²„íŠ¼ê³¼ ëŒ€ìƒ ì°¾ê¸°ë§Œ í•œë‹¤
+//   GameManagerëŠ” ëª¨ë“  ì”¬ì— ìˆìœ¼ë¯€ë¡œ, ëŒ€ìƒì´ ì—†ëŠ” ì”¬ì—ì„œ ëˆ„ë¥´ë©´ ê²½ê³ ë§Œ ë„ìš´ë‹¤
+//   ì—ë””í„° ì „ìš©ì´ë¼ ë¹Œë“œì—ëŠ” í¬í•¨ë˜ì§€ ì•ŠëŠ”ë‹¤
 public partial class GameManager
 {
-    const string GSave = "Å×½ºÆ® ¡¤ ÀúÀå¡¤ÅëÀå";
-    const string GGame = "Å×½ºÆ® ¡¤ ÀÎ°ÔÀÓ";
-    const string GUi = "Å×½ºÆ® ¡¤ UI ¿¬Ãâ";
+    const string GSave = "í…ŒìŠ¤íŠ¸ Â· ì €ì¥Â·í†µì¥";
+    const string GGame = "í…ŒìŠ¤íŠ¸ Â· ì¸ê²Œì„";
+    const string GUi = "í…ŒìŠ¤íŠ¸ Â· UI ì—°ì¶œ";
     const string Playing = "@UnityEngine.Application.isPlaying";
 
     static T Find<T>() where T : UnityEngine.Object
     {
-        T found = UnityEngine.Object.FindAnyObjectByType<T>(FindObjectsInactive.Include);   // ²¨Á® ÀÖ´Â ¿ÀºêÁ§Æ®(¾È°³ µî)µµ Ã£À½
-        if (found == null) Debug.LogWarning($"[GameManager Å×½ºÆ®] ÀÌ ¾À¿¡ {typeof(T).Name}ÀÌ(°¡) ¾ø½À´Ï´Ù.");
+        T found = UnityEngine.Object.FindAnyObjectByType<T>(FindObjectsInactive.Include);   // êº¼ì ¸ ìˆëŠ” ì˜¤ë¸Œì íŠ¸(ì•ˆê°œ ë“±)ë„ ì°¾ìŒ
+        if (found == null) Debug.LogWarning($"[GameManager í…ŒìŠ¤íŠ¸] ì´ ì”¬ì— {typeof(T).Name}ì´(ê°€) ì—†ìŠµë‹ˆë‹¤.");
         return found;
     }
 
-    // ¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡ ÀúÀå / ÅëÀå ¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡
+    // â”€â”€â”€â”€â”€â”€â”€â”€â”€ ì €ì¥ / í†µì¥ â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-    [Button("°æ·Â ÃÊ±âÈ­"), FoldoutGroup(GSave), EnableIf(Playing)]
+    [Button("ê²½ë ¥ ì´ˆê¸°í™”"), FoldoutGroup(GSave), EnableIf(Playing)]
     void TestResetCareer()
     {
         totalDays = 0;
-        bestRank = Rank.ÀÎÅÏ;
+        bestRank = Rank.ì¸í„´;
         Save();
     }
 
-    [Button("µ· ÃÊ±âÈ­"), FoldoutGroup(GSave), EnableIf(Playing)]
+    [Button("ëˆ ì´ˆê¸°í™”"), FoldoutGroup(GSave), EnableIf(Playing)]
     void TestResetBank()
     {
         bank = 0;
@@ -38,140 +38,140 @@ public partial class GameManager
         BankChanged?.Invoke();
     }
 
-    [Button("ÀÔ±İ 100"), FoldoutGroup(GSave), EnableIf(Playing)]
+    [Button("ì…ê¸ˆ 100"), FoldoutGroup(GSave), EnableIf(Playing)]
     void TestDeposit() => Deposit(100);
 
-    [Button("ÀÎÆ®·Î ´Ù½Ã º¸±â"), FoldoutGroup(GSave), EnableIf(Playing)]
+    [Button("ì¸íŠ¸ë¡œ ë‹¤ì‹œ ë³´ê¸°"), FoldoutGroup(GSave), EnableIf(Playing)]
     void TestResetIntro()
     {
         introDone = false;
         Save();
     }
 
-    [Button("Ä«µå ¼³¸í ´Ù½Ã º¸±â"), FoldoutGroup(GSave), EnableIf(Playing)]
+    [Button("ì¹´ë“œ ì„¤ëª… ë‹¤ì‹œ ë³´ê¸°"), FoldoutGroup(GSave), EnableIf(Playing)]
     void TestResetCardInfo() => CardManager.ResetSeenInfo();
 
-    [Button("µ¥¸ğ Á¾·á º¸±â")]
+    [Button("ë°ëª¨ ì¢…ë£Œ ë³´ê¸°")]
     void TestDemoEnd()
     {
         CardManager cm = Find<CardManager>();
         if (cm != null) cm.TestDemoEnd();
     }
 
-    [Button("ÆÜ ³ëµå ±¸¸Å"), FoldoutGroup(GSave), EnableIf(Playing)]
+    [Button("í½ ë…¸ë“œ êµ¬ë§¤"), FoldoutGroup(GSave), EnableIf(Playing)]
     void TestBuyPerk(string id)
     {
         if (PerkManager.HasInstance) PerkManager.Instance.TestBuy(id);
-        else Debug.LogWarning("[GameManager Å×½ºÆ®] ÀÌ ¾À¿¡ PerkManager°¡ ¾ø½À´Ï´Ù.");
+        else Debug.LogWarning("[GameManager í…ŒìŠ¤íŠ¸] ì´ ì”¬ì— PerkManagerê°€ ì—†ìŠµë‹ˆë‹¤.");
     }
 
-    [Button("¿£µù ¼öÁı"), FoldoutGroup(GSave), EnableIf(Playing)]
+    [Button("ì—”ë”© ìˆ˜ì§‘"), FoldoutGroup(GSave), EnableIf(Playing)]
     void TestUnlockEnding(string id)
     {
         if (EndingManager.HasInstance) EndingManager.Instance.TestUnlock(id);
-        else Debug.LogWarning("[GameManager Å×½ºÆ®] ÀÌ ¾À¿¡ EndingManager°¡ ¾ø½À´Ï´Ù.");
+        else Debug.LogWarning("[GameManager í…ŒìŠ¤íŠ¸] ì´ ì”¬ì— EndingManagerê°€ ì—†ìŠµë‹ˆë‹¤.");
     }
 
-    [Button("¸ğµç ÀúÀå ÃÊ±âÈ­ (ÅëÀå¡¤°æ·Â¡¤ÀÎÆ®·Î¡¤ÆÜ¡¤¿£µù)"), FoldoutGroup(GSave), EnableIf(Playing)]
+    [Button("ëª¨ë“  ì €ì¥ ì´ˆê¸°í™” (í†µì¥Â·ê²½ë ¥Â·ì¸íŠ¸ë¡œÂ·í½Â·ì—”ë”©)"), FoldoutGroup(GSave), EnableIf(Playing)]
     void TestResetAllSaves()
     {
         DeleteAllSaves();
         bank = 0;
         totalDays = 0;
-        bestRank = Rank.ÀÎÅÏ;
+        bestRank = Rank.ì¸í„´;
         introDone = false;
         BankChanged?.Invoke();
         if (PerkManager.HasInstance) PerkManager.Instance.ResetSave();
         if (EndingManager.HasInstance) EndingManager.Instance.ResetSave();
-        Debug.Log("[GameManager Å×½ºÆ®] ¸ğµç ÀúÀåÀ» ÃÊ±âÈ­Çß½À´Ï´Ù.");
+        Debug.Log("[GameManager í…ŒìŠ¤íŠ¸] ëª¨ë“  ì €ì¥ì„ ì´ˆê¸°í™”í–ˆìŠµë‹ˆë‹¤.");
     }
 
-    [Button("ÀúÀå Æú´õ ¿­±â"), FoldoutGroup(GSave)]
+    [Button("ì €ì¥ í´ë” ì—´ê¸°"), FoldoutGroup(GSave)]
     void OpenSaveFolder()
     {
-        Debug.Log($"[ÀúÀå] {Application.persistentDataPath}");
+        Debug.Log($"[ì €ì¥] {Application.persistentDataPath}");
         UnityEditor.EditorUtility.RevealInFinder(Application.persistentDataPath + "/");
     }
 
-    // ¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡ ÀÎ°ÔÀÓ ¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡
+    // â”€â”€â”€â”€â”€â”€â”€â”€â”€ ì¸ê²Œì„ â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-    [Button("Àåºñ ¹Ù·Î ÀåÂø"), FoldoutGroup(GGame), EnableIf(Playing)]
+    [Button("ì¥ë¹„ ë°”ë¡œ ì¥ì°©"), FoldoutGroup(GGame), EnableIf(Playing)]
     void TestEquip(string id = "rustySword")
     {
         if (CardManager.HasInstance) CardManager.Instance.TestEquip(id);
-        else Debug.LogWarning("[GameManager Å×½ºÆ®] ÀÌ ¾À¿¡ CardManager°¡ ¾ø½À´Ï´Ù.");
+        else Debug.LogWarning("[GameManager í…ŒìŠ¤íŠ¸] ì´ ì”¬ì— CardManagerê°€ ì—†ìŠµë‹ˆë‹¤.");
     }
 
-    [Button("¸ğµç ¸ó½ºÅÍ¿¡°Ô ÇÇÇØ"), FoldoutGroup(GGame), EnableIf(Playing)]
+    [Button("ëª¨ë“  ëª¬ìŠ¤í„°ì—ê²Œ í”¼í•´"), FoldoutGroup(GGame), EnableIf(Playing)]
     void TestHitAllMonsters(int dmg = 99)
     {
         if (CardManager.HasInstance) CardManager.Instance.TestHitAllMonsters(dmg);
-        else Debug.LogWarning("[GameManager Å×½ºÆ®] ÀÌ ¾À¿¡ CardManager°¡ ¾ø½À´Ï´Ù.");
+        else Debug.LogWarning("[GameManager í…ŒìŠ¤íŠ¸] ì´ ì”¬ì— CardManagerê°€ ì—†ìŠµë‹ˆë‹¤.");
     }
 
-    // ¹öÆ° ¿· ¢º¸¦ ÆîÃÄ ÃşÀ» ÀÔ·ÂÇÏ°í ´©¸£¸é ÆÇ°ú ÇÔ²² fromÃş ¡æ toÃş (Á÷±ŞÀº ±×´ë·Î)
-    [Button("¿¤¸®º£ÀÌÅÍ Å×½ºÆ® (°°Àº Á÷±Ş)"), FoldoutGroup(GGame), EnableIf(Playing)]
+    // ë²„íŠ¼ ì˜† â–¶ë¥¼ í¼ì³ ì¸µì„ ì…ë ¥í•˜ê³  ëˆ„ë¥´ë©´ íŒê³¼ í•¨ê»˜ fromì¸µ â†’ toì¸µ (ì§ê¸‰ì€ ê·¸ëŒ€ë¡œ)
+    [Button("ì—˜ë¦¬ë² ì´í„° í…ŒìŠ¤íŠ¸ (ê°™ì€ ì§ê¸‰)"), FoldoutGroup(GGame), EnableIf(Playing)]
     void TestDescend(int from = 3, int to = -3)
     {
         if (CardManager.HasInstance) CardManager.Instance.TestDescend(from, to);
-        else Debug.LogWarning("[GameManager Å×½ºÆ®] ÀÌ ¾À¿¡ CardManager°¡ ¾ø½À´Ï´Ù.");
+        else Debug.LogWarning("[GameManager í…ŒìŠ¤íŠ¸] ì´ ì”¬ì— CardManagerê°€ ì—†ìŠµë‹ˆë‹¤.");
     }
 
-    // ÆÇÀº ¾È ¿òÁ÷ÀÌ°í ¿¤¸®º£ÀÌÅÍ ¿¬Ãâ¸¸
-    [Button("¿¤¸®º£ÀÌÅÍ Å×½ºÆ® (ÆÇ ¾øÀÌ)"), FoldoutGroup(GGame), EnableIf(Playing)]
+    // íŒì€ ì•ˆ ì›€ì§ì´ê³  ì—˜ë¦¬ë² ì´í„° ì—°ì¶œë§Œ
+    [Button("ì—˜ë¦¬ë² ì´í„° í…ŒìŠ¤íŠ¸ (íŒ ì—†ì´)"), FoldoutGroup(GGame), EnableIf(Playing)]
     void TestRide(int from = 3, int to = -3)
     {
         ElevatorRide ride = Find<ElevatorRide>();
         if (ride != null) ride.TestRide(from, to);
     }
 
-    // °æÇèÄ¡ ¹Ù¸¦ °¡µæ Ã¤¿ò ¡æ ´ÙÀ½¿¡ »õ Ä«µå°¡ »ı±æ ¶§ ÀÎ»ç´ã´ç µîÀå
-    [Button("°æÇèÄ¡ °¡µæ Ã¤¿ì±â"), FoldoutGroup(GGame), EnableIf(Playing)]
+    // ê²½í—˜ì¹˜ ë°”ë¥¼ ê°€ë“ ì±„ì›€ â†’ ë‹¤ìŒì— ìƒˆ ì¹´ë“œê°€ ìƒê¸¸ ë•Œ ì¸ì‚¬ë‹´ë‹¹ ë“±ì¥
+    [Button("ê²½í—˜ì¹˜ ê°€ë“ ì±„ìš°ê¸°"), FoldoutGroup(GGame), EnableIf(Playing)]
     void TestFillExp()
     {
-        if (!CardManager.HasInstance) { Debug.LogWarning("[GameManager Å×½ºÆ®] ÀÌ ¾À¿¡ CardManager°¡ ¾ø½À´Ï´Ù."); return; }
+        if (!CardManager.HasInstance) { Debug.LogWarning("[GameManager í…ŒìŠ¤íŠ¸] ì´ ì”¬ì— CardManagerê°€ ì—†ìŠµë‹ˆë‹¤."); return; }
         CardManager cm = CardManager.Instance;
         cm.AddExp(cm.ExpToPromote);
     }
 
-    [Button("¾È°³ ÄÑ±â"), FoldoutGroup(GGame), EnableIf(Playing)]
+    [Button("ì•ˆê°œ ì¼œê¸°"), FoldoutGroup(GGame), EnableIf(Playing)]
     void TestFogOn()
     {
         FogOfWar fog = Find<FogOfWar>();
         if (fog != null) fog.SetOn(true);
     }
 
-    [Button("¾È°³ ²ô±â"), FoldoutGroup(GGame), EnableIf(Playing)]
+    [Button("ì•ˆê°œ ë„ê¸°"), FoldoutGroup(GGame), EnableIf(Playing)]
     void TestFogOff()
     {
         FogOfWar fog = Find<FogOfWar>();
         if (fog != null) fog.SetOn(false);
     }
 
-    // ¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡ UI ¿¬Ãâ ¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡
+    // â”€â”€â”€â”€â”€â”€â”€â”€â”€ UI ì—°ì¶œ â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-    [Button("ÄÚÀÎ 30 ³¯¸®±â"), FoldoutGroup(GUi), EnableIf(Playing)]
+    [Button("ì½”ì¸ 30 ë‚ ë¦¬ê¸°"), FoldoutGroup(GUi), EnableIf(Playing)]
     void TestCoins()
     {
         CoinBagUI ui = Find<CoinBagUI>();
         if (ui != null) ui.TestCoins();
     }
 
-    [Button("°æÇèÄ¡ Áª 5°³"), FoldoutGroup(GUi), EnableIf(Playing)]
+    [Button("ê²½í—˜ì¹˜ ì ¬ 5ê°œ"), FoldoutGroup(GUi), EnableIf(Playing)]
     void TestGems()
     {
         XPBar bar = Find<XPBar>();
         if (bar != null) bar.TestGems();
     }
 
-    [Button("ÅëÀå 5ÄÚÀÎ ¾²±â ¿¬Ãâ"), FoldoutGroup(GUi), EnableIf(Playing)]
+    [Button("í†µì¥ 5ì½”ì¸ ì“°ê¸° ì—°ì¶œ"), FoldoutGroup(GUi), EnableIf(Playing)]
     void TestSpend()
     {
         BankWalletUI ui = Find<BankWalletUI>();
         if (ui != null) ui.TestSpend();
     }
 
-    [Button("±¸Á÷ ½Å¹® ´Ù½Ã Âï±â"), FoldoutGroup(GUi), EnableIf(Playing)]
+    [Button("êµ¬ì§ ì‹ ë¬¸ ë‹¤ì‹œ ì°ê¸°"), FoldoutGroup(GUi), EnableIf(Playing)]
     void TestPublishNews()
     {
         JobBoard board = Find<JobBoard>();

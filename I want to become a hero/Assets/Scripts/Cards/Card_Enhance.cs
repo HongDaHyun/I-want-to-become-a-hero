@@ -1,61 +1,61 @@
-using System.Collections;
+ï»¿using System.Collections;
 using DG.Tweening;
 using Sirenix.OdinInspector;
 using UnityEngine;
 
-// °­È­ ¾ÆÀÌÅÛ Ä«µå: »ı¼ºµÉ ¶§ È²±İ ¸ğ·ç(¹«±â) / È²±İ ¸ÁÄ¡(¹æÆĞ) Áß ÇÏ³ª°¡ ¹«ÀÛÀ§·Î Á¤ÇØÁø´Ù
-// ·¹º§(¹«±â ±âÁØ »ó½ÂÆø)Àº 1 ~ (maxLevel + ½ºÅ×ÀÌÁö ·¹º§ - 1)¿¡¼­ ¹«ÀÛÀ§, ¼º°ø È®·üÀº 60% ¡À ·¹º§
-// ¼º°ø: ¹«±â´Â °ø°İ·Â°ú ³»±¸µµ + »ó½ÂÆø, ¹æÆĞ´Â ¹æ¾îµµ + »ó½ÂÆø(·¹º§ ¡¿ 1.5, ¿Ã¸²) / ½ÇÆĞ: Àåºñ ÆÄ±«
-// Ä«µå Ç¥½Ã: main = »ó½ÂÆø(°ø°İ·Â / ¹æÆĞ ¾ÆÀÌÄÜ), sub = ¼º°ø È®·ü(Å¬·Î¹ö)
-// Àåºñ°¡ ¾øÀ¸¸é ¾Æ¹« È¿°ú ¾øÀÌ »ç¶óÁø´Ù
+// ê°•í™” ì•„ì´í…œ ì¹´ë“œ: ìƒì„±ë  ë•Œ í™©ê¸ˆ ëª¨ë£¨(ë¬´ê¸°) / í™©ê¸ˆ ë§ì¹˜(ë°©íŒ¨) ì¤‘ í•˜ë‚˜ê°€ ë¬´ì‘ìœ„ë¡œ ì •í•´ì§„ë‹¤
+// ë ˆë²¨(ë¬´ê¸° ê¸°ì¤€ ìƒìŠ¹í­)ì€ 1 ~ (maxLevel + ìŠ¤í…Œì´ì§€ ë ˆë²¨ - 1)ì—ì„œ ë¬´ì‘ìœ„, ì„±ê³µ í™•ë¥ ì€ 60% Ã· ë ˆë²¨
+// ì„±ê³µ: ë¬´ê¸°ëŠ” ê³µê²©ë ¥ê³¼ ë‚´êµ¬ë„ + ìƒìŠ¹í­, ë°©íŒ¨ëŠ” ë°©ì–´ë„ + ìƒìŠ¹í­(ë ˆë²¨ Ã— 1.5, ì˜¬ë¦¼) / ì‹¤íŒ¨: ì¥ë¹„ íŒŒê´´
+// ì¹´ë“œ í‘œì‹œ: main = ìƒìŠ¹í­(ê³µê²©ë ¥ / ë°©íŒ¨ ì•„ì´ì½˜), sub = ì„±ê³µ í™•ë¥ (í´ë¡œë²„)
+// ì¥ë¹„ê°€ ì—†ìœ¼ë©´ ì•„ë¬´ íš¨ê³¼ ì—†ì´ ì‚¬ë¼ì§„ë‹¤
 public class Card_Enhance : Card
 {
     public override CardType Type => CardType.Item;
 
-    const float BaseChance = 0.6f;                                    // ·¹º§ 1ÀÏ ¶§ ¼º°ø È®·ü (·¹º§ÀÌ ¿À¸£¸é ¡À ·¹º§)
-    [SerializeField] float shieldMul = 2f;                          // ¹æÆĞ »ó½ÂÆø = ·¹º§ ¡¿ ÀÌ °ª (¿Ã¸²)
+    const float BaseChance = 0.6f;                                    // ë ˆë²¨ 1ì¼ ë•Œ ì„±ê³µ í™•ë¥  (ë ˆë²¨ì´ ì˜¤ë¥´ë©´ Ã· ë ˆë²¨)
+    [SerializeField] float shieldMul = 2f;                          // ë°©íŒ¨ ìƒìŠ¹í­ = ë ˆë²¨ Ã— ì´ ê°’ (ì˜¬ë¦¼)
 
-    [Title("µÎ±ÙµÎ±Ù ¿¬Ãâ")]
-    [SerializeField] float suspense = 0.45f;   // °á°ú Àü¿¡ Ä«µå°¡ ¶³¸®´Â ½Ã°£
+    [Title("ë‘ê·¼ë‘ê·¼ ì—°ì¶œ")]
+    [SerializeField] float suspense = 0.45f;   // ê²°ê³¼ ì „ì— ì¹´ë“œê°€ ë–¨ë¦¬ëŠ” ì‹œê°„
 
     public RepairTarget Target { get; private set; }
-    public int Amount { get; private set; }    // ¼º°ø ½Ã »ó½ÂÆø
-    public int Percent { get; private set; }   // ¼º°ø È®·ü (%)
+    public int Amount { get; private set; }    // ì„±ê³µ ì‹œ ìƒìŠ¹í­
+    public int Percent { get; private set; }   // ì„±ê³µ í™•ë¥  (%)
     bool IsWeapon => Target == RepairTarget.Weapon;
 
     public void Setup(int index, EnhanceData data)
     {
         Target = data.target;
 
-        int maxLevel = Mathf.Max(1, data.maxLevel + StageLevel - 1);      // ½ºÅ×ÀÌÁö¸¶´Ù ÃÖ´ë +1 (1½ºÅ×ÀÌÁö = CSV °ª ±×´ë·Î)
+        int maxLevel = Mathf.Max(1, data.maxLevel + StageLevel - 1);      // ìŠ¤í…Œì´ì§€ë§ˆë‹¤ ìµœëŒ€ +1 (1ìŠ¤í…Œì´ì§€ = CSV ê°’ ê·¸ëŒ€ë¡œ)
         int level = UnityEngine.Random.Range(1, maxLevel + 1);            // 1 ~ maxLevel
-        Amount = IsWeapon ? level : Mathf.CeilToInt(level * shieldMul);   // ¹æÆĞ´Â 2¹è
-        Percent = Mathf.RoundToInt(BaseChance * 100f / level);            // 60% ¡À ·¹º§
+        Amount = IsWeapon ? level : Mathf.CeilToInt(level * shieldMul);   // ë°©íŒ¨ëŠ” 2ë°°
+        Percent = Mathf.RoundToInt(BaseChance * 100f / level);            // 60% Ã· ë ˆë²¨
 
-        Init(index, data.name, data.sprite, hp: Amount, dmg: Percent);    // main: »ó½ÂÆø, sub: È®·ü
+        Init(index, data.name, data.sprite, hp: Amount, dmg: Percent);    // main: ìƒìŠ¹í­, sub: í™•ë¥ 
         subValueTxt.text = $"{Percent}<size=70%>%</size>";
     }
 
-    // ¼ıÀÚ°¡ »õ·Î ±×·ÁÁú ¶§¸¶´Ù È®·ü¿¡ %¸¦ ´Ù½Ã ºÙÀÓ (Card°¡ ¼ıÀÚ¸¸ µ¤¾î¾²±â ¶§¹®)
+    // ìˆ«ìê°€ ìƒˆë¡œ ê·¸ë ¤ì§ˆ ë•Œë§ˆë‹¤ í™•ë¥ ì— %ë¥¼ ë‹¤ì‹œ ë¶™ì„ (Cardê°€ ìˆ«ìë§Œ ë®ì–´ì“°ê¸° ë•Œë¬¸)
     protected override void RefreshStatsUI()
     {
         base.RefreshStatsUI();
         if (subValueTxt != null) subValueTxt.text = $"{Percent}<size=70%>%</size>";
     }
 
-    // ÇÇ°İÀ¸·Î ¼ıÀÚ°¡ ±ğÀÌ¸é ½ÇÁ¦ »ó½ÂÆøµµ ¸ÂÃá´Ù (main = »ó½ÂÆø)
+    // í”¼ê²©ìœ¼ë¡œ ìˆ«ìê°€ ê¹ì´ë©´ ì‹¤ì œ ìƒìŠ¹í­ë„ ë§ì¶˜ë‹¤ (main = ìƒìŠ¹í­)
     protected override void OnHitValueChanged(int value) => Amount = Hp;
 
     public override IEnumerator OnInteract(Card_Player p, CardManager board)
     {
-        if (IsWeapon ? !p.HasWeapon : !p.HasShield) yield break;   // Àåºñ ¾øÀ½ ¡æ È¿°ú ¾øÀÌ »ç¶óÁü
+        if (IsWeapon ? !p.HasWeapon : !p.HasShield) yield break;   // ì¥ë¹„ ì—†ìŒ â†’ íš¨ê³¼ ì—†ì´ ì‚¬ë¼ì§
 
-        // °á°ú Àü¿¡ Ä«µå°¡ ºÎµéºÎµé ¶³¸°´Ù
+        // ê²°ê³¼ ì „ì— ì¹´ë“œê°€ ë¶€ë“¤ë¶€ë“¤ ë–¨ë¦°ë‹¤
         yield return transform.DOShakeRotation(suspense, new Vector3(0f, 0f, 12f), 20, 90f, false)
                               .SetLink(gameObject).WaitForCompletion();
 
-        bool success = Random.Range(0, 100) < Percent;   // Ä«µå¿¡ º¸ÀÌ´Â % ±×´ë·Î ÆÇÁ¤
-        board.PlayEnhanceFx(this, success);   // Ãß°¡: Ä«µå À§Ä¡¿¡ °á°ú ÆË¾÷
+        bool success = Random.Range(0, 100) < Percent;   // ì¹´ë“œì— ë³´ì´ëŠ” % ê·¸ëŒ€ë¡œ íŒì •
+        board.PlayEnhanceFx(this, success);   // ì¶”ê°€: ì¹´ë“œ ìœ„ì¹˜ì— ê²°ê³¼ íŒì—…
         if (IsWeapon) { if (success) p.EnhanceWeapon(Amount); else p.DestroyWeapon(); }
         else { if (success) p.EnhanceShield(Amount); else p.DestroyShield(); }
 

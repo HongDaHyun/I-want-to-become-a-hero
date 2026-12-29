@@ -1,4 +1,4 @@
-using DG.Tweening;
+ï»¿using DG.Tweening;
 using Redcode.Pools;
 using Sirenix.OdinInspector;
 using TMPro;
@@ -8,60 +8,60 @@ using UnityEngine.UI;
 
 public enum HandSlot { Weapon, Shield }
 
-// È­¸é ¿ŞÂÊ ¾Æ·¡: ÇÃ·¹ÀÌ¾î°¡ Âø¿ëÇÑ ¹«±â(ÀÌ¹ÌÁö, °ø°İ·Â, ³»±¸µµ)¸¦ ¼Õ¿¡ Áå ¸ğ½ÀÀ¸·Î º¸¿©ÁØ´Ù
-// »ç¿ë: CardManager¿¡¼­ ÇÃ·¹ÀÌ¾î¸¦ ¸¸µç µÚ handUI.Bind(player) È£Ãâ
+// í™”ë©´ ì™¼ìª½ ì•„ë˜: í”Œë ˆì´ì–´ê°€ ì°©ìš©í•œ ë¬´ê¸°(ì´ë¯¸ì§€, ê³µê²©ë ¥, ë‚´êµ¬ë„)ë¥¼ ì†ì— ì¥” ëª¨ìŠµìœ¼ë¡œ ë³´ì—¬ì¤€ë‹¤
+// ì‚¬ìš©: CardManagerì—ì„œ í”Œë ˆì´ì–´ë¥¼ ë§Œë“  ë’¤ handUI.Bind(player) í˜¸ì¶œ
 public class HandUI : MonoBehaviour
 {
-    [Title("´ã´ç Àåºñ")]
-    [SerializeField] HandSlot slot = HandSlot.Weapon;   // ¿Ş¼Õ = Weapon, ¿À¸¥¼Õ = Shield
+    [Title("ë‹´ë‹¹ ì¥ë¹„")]
+    [SerializeField] HandSlot slot = HandSlot.Weapon;   // ì™¼ì† = Weapon, ì˜¤ë¥¸ì† = Shield
 
-    [Title("¼Õ°ú ¹«±â")]
+    [Title("ì†ê³¼ ë¬´ê¸°")]
     [SerializeField, Required] RectTransform handBack;
     [SerializeField, Required] Image equipImg;
     [SerializeField, Required] RectTransform handFront;
 
-    [Title("¼öÄ¡")]
+    [Title("ìˆ˜ì¹˜")]
     [SerializeField, Required] RectTransform mainIcon;
     [SerializeField, Required] TMP_Text mainTxt;
     [SerializeField] Image subIcon;
     [SerializeField] TMP_Text subTxt;
 
-    [Title("°¡º¯ ½ºÇÁ¶óÀÌÆ®")]
-    [SerializeField, Required] Sprite iconNormal;     // ¿Ş¼Õ: ¼è ÁÖ±« / ¿À¸¥¼Õ: ¹æÆĞ ¾ÆÀÌÄÜ
-    [SerializeField, Required] Sprite iconCracked;    // °ªÀÌ 1ÀÏ ¶§ ¾ÆÀÌÄÜ
+    [Title("ê°€ë³€ ìŠ¤í”„ë¼ì´íŠ¸")]
+    [SerializeField, Required] Sprite iconNormal;     // ì™¼ì†: ì‡  ì£¼ê´´ / ì˜¤ë¥¸ì†: ë°©íŒ¨ ì•„ì´ì½˜
+    [SerializeField, Required] Sprite iconCracked;    // ê°’ì´ 1ì¼ ë•Œ ì•„ì´ì½˜
 
-    [Title("¿¬Ãâ")]
-    [SerializeField] float hideMargin = 40f;                               // È­¸é ¹ÛÀ¸·Î ºüÁú ¶§ ¿©À¯ °Å¸® (ÇØ»óµµ¿Í ¹«°üÇÏ°Ô ÀÚµ¿ °è»ê + ÀÌ¸¸Å­ ´õ)
+    [Title("ì—°ì¶œ")]
+    [SerializeField] float hideMargin = 40f;                               // í™”ë©´ ë°–ìœ¼ë¡œ ë¹ ì§ˆ ë•Œ ì—¬ìœ  ê±°ë¦¬ (í•´ìƒë„ì™€ ë¬´ê´€í•˜ê²Œ ìë™ ê³„ì‚° + ì´ë§Œí¼ ë”)
     [SerializeField] float slideDuration = 0.25f;
-    [SerializeField] float swingAngle = 14f;                               // °ø°İÇÒ ¶§ ÈÖµÎ¸£´Â °¢µµ
-    [SerializeField] float popupSize = 560f;   // ÆË¾÷ ±ÛÀÚ Å©±â ±âÁØ (Ä«µå ³ôÀÌ¿Í ºñ½ÁÇÏ°Ô, Äµ¹ö½º ´ÜÀ§)
+    [SerializeField] float swingAngle = 14f;                               // ê³µê²©í•  ë•Œ íœ˜ë‘ë¥´ëŠ” ê°ë„
+    [SerializeField] float popupSize = 560f;   // íŒì—… ê¸€ì í¬ê¸° ê¸°ì¤€ (ì¹´ë“œ ë†’ì´ì™€ ë¹„ìŠ·í•˜ê²Œ, ìº”ë²„ìŠ¤ ë‹¨ìœ„)
 
     RectTransform rect;
-    Vector2 shownPos;        // ÇöÀç È­¸é Å©±â¿¡ ¸ÂÃá º¸ÀÌ´Â À§Ä¡
-    Vector2 baseShownPos;    // ¿¡µğÅÍ¿¡¼­ ¹èÄ¡ÇÑ ¿ø·¡ À§Ä¡
+    Vector2 shownPos;        // í˜„ì¬ í™”ë©´ í¬ê¸°ì— ë§ì¶˜ ë³´ì´ëŠ” ìœ„ì¹˜
+    Vector2 baseShownPos;    // ì—ë””í„°ì—ì„œ ë°°ì¹˜í•œ ì›ë˜ ìœ„ì¹˜
     bool visible;
-    public float Height => rect.rect.height * rect.localScale.y;     // È­¸é¿¡ ½ÇÁ¦·Î º¸ÀÌ´Â ¼Õ UI ³ôÀÌ (Äµ¹ö½º ´ÜÀ§)
+    public float Height => rect.rect.height * rect.localScale.y;     // í™”ë©´ì— ì‹¤ì œë¡œ ë³´ì´ëŠ” ì† UI ë†’ì´ (ìº”ë²„ìŠ¤ ë‹¨ìœ„)
     Card_Player player;
 
     bool IsWeapon => slot == HandSlot.Weapon;
-    bool FromRight => !IsWeapon;                                    // ¿À¸¥¼ÕÀº ¿À¸¥ÂÊ È­¸é ¹Û¿¡¼­ µé¾î¿Â´Ù
+    bool FromRight => !IsWeapon;                                    // ì˜¤ë¥¸ì†ì€ ì˜¤ë¥¸ìª½ í™”ë©´ ë°–ì—ì„œ ë“¤ì–´ì˜¨ë‹¤
     bool Has => IsWeapon ? player.HasWeapon : player.HasShield;
 
     Image mainIconImg;
-    Image WarnIcon => IsWeapon ? subIcon : mainIconImg;      // ¹«±â: ³»±¸µµ Ä­ / ¹æÆĞ: ¹æ¾îµµ Ä­
+    Image WarnIcon => IsWeapon ? subIcon : mainIconImg;      // ë¬´ê¸°: ë‚´êµ¬ë„ ì¹¸ / ë°©íŒ¨: ë°©ì–´ë„ ì¹¸
     TMP_Text WarnText => IsWeapon ? subTxt : mainTxt;
 
     Sequence seq;
     Tween warnTween;
     Color warnTxtColor;
     Color mainTxtColor;
-    int lastValue;   // ¸¶Áö¸·À¸·Î Ç¥½ÃÇÑ ¹æ¾îµµ (¸·Àº ¾ç °è»ê¿ë)
+    int lastValue;   // ë§ˆì§€ë§‰ìœ¼ë¡œ í‘œì‹œí•œ ë°©ì–´ë„ (ë§‰ì€ ì–‘ ê³„ì‚°ìš©)
 
     void Awake()
     {
         rect = (RectTransform)transform;
 
-        // ÆÇ À§ Ä«µå Å¬¸¯À» ¸·Áö ¾Ê°Ô ¼Õ UIÀÇ ¸ğµç ÀÌ¹ÌÁö/ÅØ½ºÆ® Raycast TargetÀ» ²ö´Ù
+        // íŒ ìœ„ ì¹´ë“œ í´ë¦­ì„ ë§‰ì§€ ì•Šê²Œ ì† UIì˜ ëª¨ë“  ì´ë¯¸ì§€/í…ìŠ¤íŠ¸ Raycast Targetì„ ëˆë‹¤
         foreach (Graphic g in GetComponentsInChildren<Graphic>(true))
             g.raycastTarget = false;
 
@@ -71,28 +71,28 @@ public class HandUI : MonoBehaviour
         warnTxtColor = WarnText.color;
         mainTxtColor = mainTxt.color;
 
-        // Ã³À½¿¡´Â ¹«±â°¡ ¾øÀ¸´Ï È­¸é ¹Û¿¡ ¼û°Ü µĞ´Ù (¾ËÆÄ´Â °Çµå¸®Áö ¾ÊÀ½)
-        Canvas.ForceUpdateCanvases();   // Canvas Scaler°¡ Àû¿ëµÈ Å©±â·Î °è»êÇÏ±â À§ÇØ
+        // ì²˜ìŒì—ëŠ” ë¬´ê¸°ê°€ ì—†ìœ¼ë‹ˆ í™”ë©´ ë°–ì— ìˆ¨ê²¨ ë‘”ë‹¤ (ì•ŒíŒŒëŠ” ê±´ë“œë¦¬ì§€ ì•ŠìŒ)
+        Canvas.ForceUpdateCanvases();   // Canvas Scalerê°€ ì ìš©ëœ í¬ê¸°ë¡œ ê³„ì‚°í•˜ê¸° ìœ„í•´
         rect.anchoredPosition = HiddenPos();
     }
 
-    // Å©±â Àû¿ë (LayoutManager°¡ È­¸é Å©±â¿¡ ¸ÂÃç È£Ãâ)
+    // í¬ê¸° ì ìš© (LayoutManagerê°€ í™”ë©´ í¬ê¸°ì— ë§ì¶° í˜¸ì¶œ)
     public void SetScale(float s)
     {
         rect.localScale = new Vector3(s, s, 1f);
-        shownPos = baseShownPos * s;   // ¸ğ¼­¸®¿¡¼­ ¶³¾îÁø °Å¸®µµ °°ÀÌ ºñ·Ê
+        shownPos = baseShownPos * s;   // ëª¨ì„œë¦¬ì—ì„œ ë–¨ì–´ì§„ ê±°ë¦¬ë„ ê°™ì´ ë¹„ë¡€
 
         seq?.Kill(true);
         rect.anchoredPosition = visible ? shownPos : HiddenPos();
     }
 
-    // ¼û±è À§Ä¡: ¼Õ¡¤¹«±â Áß °¡Àå ¿À¸¥ÂÊ ³¡ÀÌ È­¸é(ºÎ¸ğ) ¿ŞÂÊ ³¡ ¹ÛÀ¸·Î ³ª°¡´Â À§Ä¡¸¦ ¸Å¹ø °è»ê
-    // ¡æ ±â±â ÇØ»óµµ/ºñÀ²ÀÌ ´Ş¶óµµ, ¼Õ Å©±â¸¦ ¹Ù²ãµµ Ç×»ó µü È­¸é ¹ÛÀ¸·Î ºüÁø´Ù
+    // ìˆ¨ê¹€ ìœ„ì¹˜: ì†Â·ë¬´ê¸° ì¤‘ ê°€ì¥ ì˜¤ë¥¸ìª½ ëì´ í™”ë©´(ë¶€ëª¨) ì™¼ìª½ ë ë°–ìœ¼ë¡œ ë‚˜ê°€ëŠ” ìœ„ì¹˜ë¥¼ ë§¤ë²ˆ ê³„ì‚°
+    // â†’ ê¸°ê¸° í•´ìƒë„/ë¹„ìœ¨ì´ ë‹¬ë¼ë„, ì† í¬ê¸°ë¥¼ ë°”ê¿”ë„ í•­ìƒ ë”± í™”ë©´ ë°–ìœ¼ë¡œ ë¹ ì§„ë‹¤
     Vector2 HiddenPos()
     {
         RectTransform parent = (RectTransform)rect.parent;
         Vector3[] corners = new Vector3[4];
-        // ¿Ş¼Õ: °¡Àå ¿À¸¥ÂÊ ³¡ÀÌ È­¸é ¿ŞÂÊ ¹ÛÀ¸·Î / ¿À¸¥¼Õ: °¡Àå ¿ŞÂÊ ³¡ÀÌ È­¸é ¿À¸¥ÂÊ ¹ÛÀ¸·Î
+        // ì™¼ì†: ê°€ì¥ ì˜¤ë¥¸ìª½ ëì´ í™”ë©´ ì™¼ìª½ ë°–ìœ¼ë¡œ / ì˜¤ë¥¸ì†: ê°€ì¥ ì™¼ìª½ ëì´ í™”ë©´ ì˜¤ë¥¸ìª½ ë°–ìœ¼ë¡œ
         float edge = FromRight ? float.MaxValue : float.MinValue;
 
         foreach (Graphic g in GetComponentsInChildren<Graphic>(true))
@@ -106,8 +106,8 @@ public class HandUI : MonoBehaviour
         }
 
         float dist = FromRight
-            ? parent.rect.xMax - edge + hideMargin       // ¿À¸¥ÂÊÀ¸·Î ÀÌ¸¸Å­
-            : -(edge - parent.rect.xMin + hideMargin);   // ¿ŞÂÊÀ¸·Î ÀÌ¸¸Å­
+            ? parent.rect.xMax - edge + hideMargin       // ì˜¤ë¥¸ìª½ìœ¼ë¡œ ì´ë§Œí¼
+            : -(edge - parent.rect.xMin + hideMargin);   // ì™¼ìª½ìœ¼ë¡œ ì´ë§Œí¼
         return new Vector2(rect.anchoredPosition.x + dist, shownPos.y);
     }
 
@@ -131,7 +131,7 @@ public class HandUI : MonoBehaviour
         Listen(false);
     }
 
-    // ÇÃ·¹ÀÌ¾î Ä«µå¿Í ¿¬°á (ÇÃ·¹ÀÌ¾î°¡ »õ·Î ¸¸µé¾îÁú ¶§¸¶´Ù È£Ãâ)
+    // í”Œë ˆì´ì–´ ì¹´ë“œì™€ ì—°ê²° (í”Œë ˆì´ì–´ê°€ ìƒˆë¡œ ë§Œë“¤ì–´ì§ˆ ë•Œë§ˆë‹¤ í˜¸ì¶œ)
     public void Bind(Card_Player p)
     {
         Listen(false);
@@ -142,12 +142,12 @@ public class HandUI : MonoBehaviour
         else Hide(true);
     }
 
-    // ----------------- ÀÌº¥Æ® -----------------
+    // ----------------- ì´ë²¤íŠ¸ -----------------
 
     void OnChanged(EquipmentEvent e)
     {
-        // ¹æÆĞ: ¸·¾Ò°Å³ª ºÎ¼­Á³À¸¸é, ÁÙ¾îµç ¹æ¾îµµ¸¸Å­ ¾ÆÀÌÄÜ¿¡¼­ ÆÄ¶õ ÆË¾÷
-        //   lastValue = ¸Â±â Àü È­¸é ¼ıÀÚ, player.ShieldDef = ¸ÂÀº µÚ ³²Àº °ª (ºÎ¼­Á³À¸¸é 0)
+        // ë°©íŒ¨: ë§‰ì•˜ê±°ë‚˜ ë¶€ì„œì¡Œìœ¼ë©´, ì¤„ì–´ë“  ë°©ì–´ë„ë§Œí¼ ì•„ì´ì½˜ì—ì„œ íŒŒë€ íŒì—…
+        //   lastValue = ë§ê¸° ì „ í™”ë©´ ìˆ«ì, player.ShieldDef = ë§ì€ ë’¤ ë‚¨ì€ ê°’ (ë¶€ì„œì¡Œìœ¼ë©´ 0)
         if (!IsWeapon && (e == EquipmentEvent.Use || e == EquipmentEvent.Break))
         {
             int lost = lastValue - player.ShieldDef;
@@ -161,15 +161,15 @@ public class HandUI : MonoBehaviour
             case EquipmentEvent.Use: Refresh(); if (IsWeapon) PlaySwing(); else PlayBlock(); break;
             case EquipmentEvent.Break: PlayBreak(); break;
             case EquipmentEvent.Repair:
-                int.TryParse(WarnText.text, out int before);   // °»½Å Àü È­¸é ¼ıÀÚ
+                int.TryParse(WarnText.text, out int before);   // ê°±ì‹  ì „ í™”ë©´ ìˆ«ì
                 Refresh();
-                int.TryParse(WarnText.text, out int after);    // °»½Å ÈÄ È­¸é ¼ıÀÚ
+                int.TryParse(WarnText.text, out int after);    // ê°±ì‹  í›„ í™”ë©´ ìˆ«ì
                 if (after > before) ShowPopup($"+{after - before}", GameColors.I.skyBlue, WarnIcon.rectTransform);
                 PlayRepair();
                 break;
             case EquipmentEvent.Enhance:
-                int.TryParse(mainTxt.text, out int prevMain);   // ¹«±â: °ø°İ·Â / ¹æÆĞ: ¹æ¾îµµ
-                int.TryParse(WarnText.text, out int prevDur);   // ¹«±â: ³»±¸µµ
+                int.TryParse(mainTxt.text, out int prevMain);   // ë¬´ê¸°: ê³µê²©ë ¥ / ë°©íŒ¨: ë°©ì–´ë„
+                int.TryParse(WarnText.text, out int prevDur);   // ë¬´ê¸°: ë‚´êµ¬ë„
                 Refresh();
                 int.TryParse(mainTxt.text, out int nextMain);
                 int.TryParse(WarnText.text, out int nextDur);
@@ -186,7 +186,7 @@ public class HandUI : MonoBehaviour
         }
     }
 
-    // ----------------- Ç¥½Ã -----------------
+    // ----------------- í‘œì‹œ -----------------
 
     void Refresh()
     {
@@ -205,7 +205,7 @@ public class HandUI : MonoBehaviour
         else
         {
             equipImg.sprite = player.Shield.sprite;
-            mainTxt.text = player.ShieldDef.ToString();   // ³²Àº ¹æ¾îµµ
+            mainTxt.text = player.ShieldDef.ToString();   // ë‚¨ì€ ë°©ì–´ë„
             lastValue = player.ShieldDef;
 
             bool warn = player.ShieldDef <= 1;
@@ -214,7 +214,7 @@ public class HandUI : MonoBehaviour
         }
     }
 
-    // ³»±¸µµ 1: ¼ıÀÚ°¡ »¡°²°Ô ±ôºıÀÎ´Ù
+    // ë‚´êµ¬ë„ 1: ìˆ«ìê°€ ë¹¨ê°›ê²Œ ê¹œë¹¡ì¸ë‹¤
     void SetWarning(bool on)
     {
         warnTween?.Kill();
@@ -227,19 +227,19 @@ public class HandUI : MonoBehaviour
             .SetLink(gameObject);
     }
 
-    // ¼Õ UI ¾ÆÀÌÄÜ À§¿¡ ÆË¾÷ ÅØ½ºÆ® (¸·Àº ¾ç, ¼ö¸®·® µî °ø¿ë)
+    // ì† UI ì•„ì´ì½˜ ìœ„ì— íŒì—… í…ìŠ¤íŠ¸ (ë§‰ì€ ì–‘, ìˆ˜ë¦¬ëŸ‰ ë“± ê³µìš©)
     void ShowPopup(string text, Color color, RectTransform at)
     {
         RectTransform area = (RectTransform)rect.parent;
         PopUp_Text p = PoolManager.Instance.GetFromPool<PopUp_Text>("PopUp_Text");
         p.transform.SetParent(area, false);
 
-        // ¾ÆÀÌÄÜÀÇ È­¸é À§Ä¡¸¦ ºÎ¸ğ ±âÁØ ÁÂÇ¥·Î ¹Ù²Û´Ù (ÆË¾÷ ¾ŞÄ¿´Â ºÎ¸ğ °¡¿îµ¥)
+        // ì•„ì´ì½˜ì˜ í™”ë©´ ìœ„ì¹˜ë¥¼ ë¶€ëª¨ ê¸°ì¤€ ì¢Œí‘œë¡œ ë°”ê¾¼ë‹¤ (íŒì—… ì•µì»¤ëŠ” ë¶€ëª¨ ê°€ìš´ë°)
         Vector2 pos = (Vector2)area.InverseTransformPoint(at.position) - area.rect.center;
-        p.Play(text, color, pos, popupSize * rect.localScale.x);   // ¼Õ UI Å©±â¿¡ ¸ÂÃç ±ÛÀÚ Å©±âµµ ºñ·Ê
+        p.Play(text, color, pos, popupSize * rect.localScale.x);   // ì† UI í¬ê¸°ì— ë§ì¶° ê¸€ì í¬ê¸°ë„ ë¹„ë¡€
     }
 
-    // ----------------- ¿¬Ãâ -----------------
+    // ----------------- ì—°ì¶œ -----------------
 
     void Begin()
     {
@@ -247,7 +247,7 @@ public class HandUI : MonoBehaviour
         seq = DOTween.Sequence().SetLink(gameObject);
     }
 
-    // ÀåÂø: ¼ÕÀÌ È­¸é ¹Û¿¡¼­ ¾¦ ¿Ã¶ó¿À°í, ¹«±â°¡ Åå ²ÈÈù´Ù
+    // ì¥ì°©: ì†ì´ í™”ë©´ ë°–ì—ì„œ ì‘¥ ì˜¬ë¼ì˜¤ê³ , ë¬´ê¸°ê°€ í†¡ ê½‚íŒë‹¤
     void Show()
     {
         Begin();
@@ -259,7 +259,7 @@ public class HandUI : MonoBehaviour
         if (subIcon != null) seq.Join(subIcon.rectTransform.DOPunchScale(Vector3.one * 0.3f, 0.25f, 6, 0.5f));
     }
 
-    // ¼û±â±â: È­¸é ¹ÛÀ¸·Î ºüÁø´Ù
+    // ìˆ¨ê¸°ê¸°: í™”ë©´ ë°–ìœ¼ë¡œ ë¹ ì§„ë‹¤
     void Hide(bool instant = false)
     {
         Begin();
@@ -274,7 +274,7 @@ public class HandUI : MonoBehaviour
         seq.Append(rect.DOAnchorPos(hidden, slideDuration).SetEase(Ease.InCubic));
     }
 
-    // ±³Ã¼: ±âÁ¸ ¹«±â°¡ ½ï ÀÛ¾ÆÁ³´Ù°¡ »õ ¹«±â°¡ Åå Ä¿Áø´Ù
+    // êµì²´: ê¸°ì¡´ ë¬´ê¸°ê°€ ì™ ì‘ì•„ì¡Œë‹¤ê°€ ìƒˆ ë¬´ê¸°ê°€ í†¡ ì»¤ì§„ë‹¤
     void PlaySwap()
     {
         Begin();
@@ -286,11 +286,11 @@ public class HandUI : MonoBehaviour
         if (subIcon != null) seq.Join(subIcon.rectTransform.DOPunchScale(Vector3.one * 0.3f, 0.25f, 6, 0.5f));
     }
 
-    // »ç¿ë: ¼Õ°ú ¹«±â¸¦ ÇÔ²² ÈÖµÎ¸£°í, ³»±¸µµ ¼ıÀÚ°¡ ÆŞ¶±ÀÎ´Ù
+    // ì‚¬ìš©: ì†ê³¼ ë¬´ê¸°ë¥¼ í•¨ê»˜ íœ˜ë‘ë¥´ê³ , ë‚´êµ¬ë„ ìˆ«ìê°€ í„ë–¡ì¸ë‹¤
     void PlaySwing()
     {
         Begin();
-        Vector3 swing = new Vector3(0f, 0f, -swingAngle);   // Ä®³¡ÀÌ ¿À¸¥ÂÊ À§ ¡æ ½Ã°è ¹æÇâÀ¸·Î ³»·ÁÄ£´Ù
+        Vector3 swing = new Vector3(0f, 0f, -swingAngle);   // ì¹¼ëì´ ì˜¤ë¥¸ìª½ ìœ„ â†’ ì‹œê³„ ë°©í–¥ìœ¼ë¡œ ë‚´ë ¤ì¹œë‹¤
         foreach (RectTransform r in new[] { handBack, equipImg.rectTransform, handFront })
         {
             r.localRotation = Quaternion.identity;
@@ -299,7 +299,7 @@ public class HandUI : MonoBehaviour
         seq.Join(subIcon.rectTransform.DOPunchScale(Vector3.one * 0.3f, 0.3f, 6, 0.5f));
     }
 
-    // ¸·±â: ¼Õ°ú ¹æÆĞ°¡ Ãæ°İ¿¡ ´ú´ú ¶³¸®°í, ¹æ¾îµµ ¼ıÀÚ°¡ ÆŞ¶±ÀÎ´Ù
+    // ë§‰ê¸°: ì†ê³¼ ë°©íŒ¨ê°€ ì¶©ê²©ì— ëœëœ ë–¨ë¦¬ê³ , ë°©ì–´ë„ ìˆ«ìê°€ í„ë–¡ì¸ë‹¤
     void PlayBlock()
     {
         Begin();
@@ -311,7 +311,7 @@ public class HandUI : MonoBehaviour
         seq.Join(mainIcon.DOPunchScale(Vector3.one * 0.3f, 0.3f, 6, 0.5f));
     }
 
-    // ¼ö¸®: Àåºñ¿Í ³»±¸µµ(¹æ¾îµµ) ¾ÆÀÌÄÜÀÌ Åë Æ¤´Ù. ±İ °£ ¾ÆÀÌÄÜ, »¡°£ ±ôºıÀÓÀº Refresh¿¡¼­ Ç®¸°´Ù
+    // ìˆ˜ë¦¬: ì¥ë¹„ì™€ ë‚´êµ¬ë„(ë°©ì–´ë„) ì•„ì´ì½˜ì´ í†µ íŠ„ë‹¤. ê¸ˆ ê°„ ì•„ì´ì½˜, ë¹¨ê°„ ê¹œë¹¡ì„ì€ Refreshì—ì„œ í’€ë¦°ë‹¤
     void PlayRepair()
     {
         Begin();
@@ -326,18 +326,18 @@ public class HandUI : MonoBehaviour
         Begin();
         RectTransform w = equipImg.rectTransform;
         w.localScale = Vector3.one;
-        seq.Join(w.DOPunchScale(Vector3.one * 0.3f, 0.4f, 8, 0.5f));                      // Àåºñ ±×¸²
-        seq.Join(mainIcon.DOPunchScale(Vector3.one * 0.4f, 0.4f, 8, 0.5f));               // °ø°İ·Â(¹æ¾îµµ) ¾ÆÀÌÄÜ
+        seq.Join(w.DOPunchScale(Vector3.one * 0.3f, 0.4f, 8, 0.5f));                      // ì¥ë¹„ ê·¸ë¦¼
+        seq.Join(mainIcon.DOPunchScale(Vector3.one * 0.4f, 0.4f, 8, 0.5f));               // ê³µê²©ë ¥(ë°©ì–´ë„) ì•„ì´ì½˜
         seq.Join(w.DOPunchRotation(new Vector3(0, 0, 10f), 0.4f, 8, 0.5f));
-        if (IsWeapon) seq.Join(WarnIcon.rectTransform.DOPunchScale(Vector3.one * 0.4f, 0.4f, 8, 0.5f));   // Ãß°¡: ³»±¸µµ ¾ÆÀÌÄÜ
+        if (IsWeapon) seq.Join(WarnIcon.rectTransform.DOPunchScale(Vector3.one * 0.4f, 0.4f, 8, 0.5f));   // ì¶”ê°€: ë‚´êµ¬ë„ ì•„ì´ì½˜
     }
 
-    // ³¯ ´âÀ½: ÈÖµÎ¸¥ Á÷ÈÄ ³¯ÀÌ ¹øÂ½ÀÌ¸ç ¶³¸®°í ¼íÁ¶°¢ÀÌ Æ¤´Ù
+    // ë‚  ë‹³ìŒ: íœ˜ë‘ë¥¸ ì§í›„ ë‚ ì´ ë²ˆì©ì´ë©° ë–¨ë¦¬ê³  ì‡³ì¡°ê°ì´ íŠ„ë‹¤
     void PlayDull()
     {
         DOVirtual.DelayedCall(0.28f, () =>
         {
-            if (!visible) return;   // ÀÌ¹ø °ø°İÀ¸·Î ºÎ¼­Á³À¸¸é »ı·«
+            if (!visible) return;   // ì´ë²ˆ ê³µê²©ìœ¼ë¡œ ë¶€ì„œì¡Œìœ¼ë©´ ìƒëµ
             RectTransform w = equipImg.rectTransform;
             AudioManager.Play(Sfx.ShieldBlock);
 
@@ -350,13 +350,13 @@ public class HandUI : MonoBehaviour
             mainTxt.DOColor(GameColors.I.red, 0.15f).SetLoops(4, LoopType.Yoyo).SetLink(gameObject);
             mainIcon.DOPunchScale(Vector3.one * 0.4f, 0.35f, 8, 0.5f).SetLink(gameObject);
 
-            ShowPopup("ÀÌ ºüÁü!", GameColors.I.gray, w);
+            ShowPopup("ì´ ë¹ ì§!", GameColors.I.gray, w);
             ShowPopup("-1", GameColors.I.red, mainIcon);
             SpawnShards(w, 8);
         }).SetLink(gameObject);
     }
 
-    // ¼íÁ¶°¢: Àá±ñ ¸¸µé¾ú´Ù°¡ ¶³¾îÁö¸ç »ç¶óÁü
+    // ì‡³ì¡°ê°: ì ê¹ ë§Œë“¤ì—ˆë‹¤ê°€ ë–¨ì–´ì§€ë©° ì‚¬ë¼ì§
     void SpawnShards(RectTransform from, int count)
     {
         RectTransform area = (RectTransform)rect.parent;
@@ -388,7 +388,7 @@ public class HandUI : MonoBehaviour
         }
     }
 
-    // ºÎ¼­Áü: ¹«±â°¡ ºÎÇ®¾ú´Ù°¡ »ç¶óÁö°í, ¼ÕÀÌ È­¸é ¹ÛÀ¸·Î ³»·Á°£´Ù
+    // ë¶€ì„œì§: ë¬´ê¸°ê°€ ë¶€í’€ì—ˆë‹¤ê°€ ì‚¬ë¼ì§€ê³ , ì†ì´ í™”ë©´ ë°–ìœ¼ë¡œ ë‚´ë ¤ê°„ë‹¤
     void PlayBreak()
     {
         AudioManager.Play(Sfx.EquipBreak);
@@ -396,14 +396,14 @@ public class HandUI : MonoBehaviour
         visible = false;
         SetWarning(false);
         RectTransform w = equipImg.rectTransform;
-        Vector2 hidden = HiddenPos();   // ¹«±â°¡ ÀÛ¾ÆÁö±â Àü¿¡ ¹Ì¸® °è»ê
+        Vector2 hidden = HiddenPos();   // ë¬´ê¸°ê°€ ì‘ì•„ì§€ê¸° ì „ì— ë¯¸ë¦¬ ê³„ì‚°
         seq.Append(w.DOScale(1.25f, 0.1f).SetEase(Ease.OutQuad));
         seq.Append(w.DOScale(0f, 0.15f).SetEase(Ease.InBack));
         seq.Join(mainIcon.DOScale(0f, 0.15f));
         if (subIcon != null) seq.Join(subIcon.rectTransform.DOScale(0f, 0.15f));
         seq.AppendInterval(0.1f);
         seq.Append(rect.DOAnchorPos(hidden, slideDuration).SetEase(Ease.InCubic));
-        seq.AppendCallback(() =>   // ´ÙÀ½ ÀåÂøÀ» À§ÇØ Å©±â ¿ø·¡´ë·Î
+        seq.AppendCallback(() =>   // ë‹¤ìŒ ì¥ì°©ì„ ìœ„í•´ í¬ê¸° ì›ë˜ëŒ€ë¡œ
         {
             w.localScale = Vector3.one;
             mainIcon.localScale = Vector3.one;
