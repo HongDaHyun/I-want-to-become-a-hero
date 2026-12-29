@@ -258,7 +258,7 @@ public class Card_Player : Card
         yield break;
     }
 
-    // 턴이 끝날 때마다 CardManager가 호출: 장착한 장비의 턴 종료 효과
+    // 턴이 끝날 때 OnTurnEnd에서 호출: 장착한 장비의 턴 종료 효과
     public void TickEquipment()
     {
         WeaponFx.OnTurnEnd(this);
