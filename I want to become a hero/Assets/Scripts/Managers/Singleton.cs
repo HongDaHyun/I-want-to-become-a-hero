@@ -1,8 +1,8 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 
 /// <summary>
-/// ¾À¿¡ ¼ÓÇÏ´Â ½Ì±ÛÅæ. ¾ÀÀÌ ¹Ù²î¸é ÇÔ²² ÆÄ±«µÈ´Ù. (¿¹: PoolManager, BoardView ¸Å´ÏÀú)
-/// »ç¿ë: public class PoolManager : Singleton<PoolManager> { }
+/// ì”¬ì— ì†í•˜ëŠ” ì‹±ê¸€í†¤. ì”¬ì´ ë°”ë€Œë©´ í•¨ê»˜ íŒŒê´´ëœë‹¤. (ì˜ˆ: PoolManager, BoardView ë§¤ë‹ˆì €)
+/// ì‚¬ìš©: public class PoolManager : Singleton<PoolManager> { }
 /// </summary>
 public abstract class Singleton<T> : MonoBehaviour where T : Singleton<T>
 {
@@ -16,21 +16,21 @@ public abstract class Singleton<T> : MonoBehaviour where T : Singleton<T>
             {
                 instance = FindAnyObjectByType<T>();
                 if (instance == null)
-                    Debug.LogError($"[{typeof(T).Name}] ¾À¿¡ Á¸ÀçÇÏÁö ¾Ê½À´Ï´Ù.");
+                    Debug.LogError($"[{typeof(T).Name}] ì”¬ì— ì¡´ì¬í•˜ì§€ ì•ŠìŠµë‹ˆë‹¤.");
             }
             return instance;
         }
     }
 
-    // Á¸Àç ¿©ºÎ¸¸ È®ÀÎÇÏ°í ½ÍÀ» ¶§ (¿¡·¯ ·Î±× ¾øÀÌ, OnDestroy µî¿¡¼­ ¾ÈÀüÇÏ°Ô »ç¿ë)
+    // ì¡´ì¬ ì—¬ë¶€ë§Œ í™•ì¸í•˜ê³  ì‹¶ì„ ë•Œ (ì—ëŸ¬ ë¡œê·¸ ì—†ì´, OnDestroy ë“±ì—ì„œ ì•ˆì „í•˜ê²Œ ì‚¬ìš©)
     public static bool HasInstance => instance != null;
 
-    // ¾ÀÀÌ ¹Ù²î¾îµµ À¯ÁöÇÒÁö ¿©ºÎ. PersistentSingleton¿¡¼­ true·Î ¹Ù²ï´Ù.
+    // ì”¬ì´ ë°”ë€Œì–´ë„ ìœ ì§€í• ì§€ ì—¬ë¶€. PersistentSingletonì—ì„œ trueë¡œ ë°”ë€ë‹¤.
     protected virtual bool Persistent => false;
 
     protected virtual void Awake()
     {
-        // ÀÌ¹Ì ´Ù¸¥ ÀÎ½ºÅÏ½º°¡ ÀÖÀ¸¸é ÀÌ ¿ÀºêÁ§Æ®´Â Áßº¹ÀÌ¹Ç·Î Á¦°Å
+        // ì´ë¯¸ ë‹¤ë¥¸ ì¸ìŠ¤í„´ìŠ¤ê°€ ìˆìœ¼ë©´ ì´ ì˜¤ë¸Œì íŠ¸ëŠ” ì¤‘ë³µì´ë¯€ë¡œ ì œê±°
         if (instance != null && instance != this)
         {
             Destroy(gameObject);
@@ -41,7 +41,7 @@ public abstract class Singleton<T> : MonoBehaviour where T : Singleton<T>
 
         if (Persistent)
         {
-            // DontDestroyOnLoad´Â ·çÆ® ¿ÀºêÁ§Æ®¿¡¸¸ µ¿ÀÛÇÑ´Ù
+            // DontDestroyOnLoadëŠ” ë£¨íŠ¸ ì˜¤ë¸Œì íŠ¸ì—ë§Œ ë™ì‘í•œë‹¤
             if (transform.parent != null) transform.SetParent(null);
             DontDestroyOnLoad(gameObject);
         }
@@ -49,14 +49,14 @@ public abstract class Singleton<T> : MonoBehaviour where T : Singleton<T>
 
     protected virtual void OnDestroy()
     {
-        // ÆÄ±«µÇ´Â °ÍÀÌ ÇöÀç InstanceÀÏ ¶§¸¸ ºñ¿î´Ù
+        // íŒŒê´´ë˜ëŠ” ê²ƒì´ í˜„ì¬ Instanceì¼ ë•Œë§Œ ë¹„ìš´ë‹¤
         if (instance == this) instance = null;
     }
 }
 
 /// <summary>
-/// ¾ÀÀÌ ¹Ù²î¾îµµ À¯ÁöµÇ´Â ½Ì±ÛÅæ. (¿¹: ÀúÀå µ¥ÀÌÅÍ, ¿Àµğ¿À, ¼³Á¤)
-/// »ç¿ë: public class SaveManager : PersistentSingleton<SaveManager> { }
+/// ì”¬ì´ ë°”ë€Œì–´ë„ ìœ ì§€ë˜ëŠ” ì‹±ê¸€í†¤. (ì˜ˆ: ì €ì¥ ë°ì´í„°, ì˜¤ë””ì˜¤, ì„¤ì •)
+/// ì‚¬ìš©: public class SaveManager : PersistentSingleton<SaveManager> { }
 /// </summary>
 public abstract class PersistentSingleton<T> : Singleton<T> where T : PersistentSingleton<T>
 {

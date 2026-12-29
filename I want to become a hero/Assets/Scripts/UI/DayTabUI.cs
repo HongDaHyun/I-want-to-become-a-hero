@@ -1,19 +1,19 @@
-using DG.Tweening;
+ï»¿using DG.Tweening;
 using Sirenix.OdinInspector;
 using TMPro;
 using UnityEngine;
 
-// ÀÎ°ÔÀÓ D-day ÅÇ: ÀÔ»çÇÑ ³¯ D-0, ÅÏ(±Ù¹« ÀÏ¼ö)ÀÌ Áö³¯ ¶§¸¶´Ù »õ ¼ıÀÚ°¡ ¾Æ·¡¿¡¼­ ¿Ã¶ó¿À¸ç ¹Ù²ï´Ù
+// ì¸ê²Œì„ D-day íƒ­: ì…ì‚¬í•œ ë‚  D-0, í„´(ê·¼ë¬´ ì¼ìˆ˜)ì´ ì§€ë‚  ë•Œë§ˆë‹¤ ìƒˆ ìˆ«ìê°€ ì•„ë˜ì—ì„œ ì˜¬ë¼ì˜¤ë©° ë°”ë€ë‹¤
 public class DayTabUI : MonoBehaviour
 {
-    [Title("¿¬°á")]
+    [Title("ì—°ê²°")]
     [SerializeField, Required] TMP_Text dayTxt;
 
-    [Title("Ç¥½Ã")]
-    [SerializeField] string format = "D-{0}";       // {0} = ±Ù¹« ÀÏ¼ö
+    [Title("í‘œì‹œ")]
+    [SerializeField] string format = "D-{0}";       // {0} = ê·¼ë¬´ ì¼ìˆ˜
 
-    [Title("¿¬Ãâ")]
-    [SerializeField] float slide = 24f;             // »õ ¼ıÀÚ°¡ ¿Ã¶ó¿À´Â °Å¸®
+    [Title("ì—°ì¶œ")]
+    [SerializeField] float slide = 24f;             // ìƒˆ ìˆ«ìê°€ ì˜¬ë¼ì˜¤ëŠ” ê±°ë¦¬
     [SerializeField] float duration = 0.25f;
 
     Vector2 txtBase;
@@ -26,7 +26,7 @@ public class DayTabUI : MonoBehaviour
     {
         if (!GameManager.HasInstance) return;
         GameManager.Instance.TurnChanged += Refresh;
-        Refresh();   // Ã³À½¿£ ¿¬Ãâ ¾øÀÌ D-0
+        Refresh();   // ì²˜ìŒì—” ì—°ì¶œ ì—†ì´ D-0
     }
 
     void OnDestroy()
@@ -51,8 +51,8 @@ public class DayTabUI : MonoBehaviour
         rt.localScale = Vector3.one;
 
         seq = DOTween.Sequence().SetLink(gameObject)
-            .Append(rt.DOAnchorPos(txtBase, duration).SetEase(Ease.OutBack))     // ¾Æ·¡¿¡¼­ Åå
+            .Append(rt.DOAnchorPos(txtBase, duration).SetEase(Ease.OutBack))     // ì•„ë˜ì—ì„œ í†¡
             .Join(dayTxt.DOFade(1f, duration * 0.6f))
-            .Join(rt.DOPunchScale(Vector3.one * 0.15f, duration + 0.1f, 6, 0.5f)); // ±ÛÀÚ ÅëÅë
+            .Join(rt.DOPunchScale(Vector3.one * 0.15f, duration + 0.1f, 6, 0.5f)); // ê¸€ì í†µí†µ
     }
 }

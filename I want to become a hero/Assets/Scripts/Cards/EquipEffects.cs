@@ -1,23 +1,23 @@
-using System.Collections.Generic;
+ï»¿using System.Collections.Generic;
 using UnityEngine;
 using System.Collections;
 
-// Àåºñ Æ¯¼ö È¿°ú. ¾Æ¹«°Íµµ ¾È ÇÏ´Â ±âº» µ¿ÀÛ = È¿°ú ¾øÀ½(None). ÇÊ¿äÇÑ ½ÃÁ¡¸¸ override ÇÑ´Ù.
+// ì¥ë¹„ íŠ¹ìˆ˜ íš¨ê³¼. ì•„ë¬´ê²ƒë„ ì•ˆ í•˜ëŠ” ê¸°ë³¸ ë™ì‘ = íš¨ê³¼ ì—†ìŒ(None). í•„ìš”í•œ ì‹œì ë§Œ override í•œë‹¤.
 public class EquipEffect
 {
-    public virtual void OnAttack(Card_Player p, CardManager board, int overkill) { }   // ¹«±â: °ø°İÀÌ ´ê´Â ¼ø°£ (¹«±â°¡ ´â±â Àü)
-    public virtual IEnumerator OnKill(Card_Player p, CardManager board, Card killed) { yield break; }   // Ã³Ä¡ÇßÀ» ¶§ (¹«±â·Î = ¹«±â È¿°ú, ¸Ç¼Õ = ¹æÆĞ È¿°ú)
-    public virtual void OnBlock(Card_Player p, int absorbed) { }                        // ¹æÆĞ: ÇÇÇØ¸¦ ¸·¾ÒÀ» ¶§
-    public virtual void OnTurnEnd(Card_Player p) { }                                    // ÅÏÀÌ ³¡³¯ ¶§
-    public virtual bool BlocksAll => false;                                             // ¹æÆĞ: ¼öÄ¡º¸´Ù Å« ÇÇÇØµµ ÀüºÎ ¸·À½
-    public virtual float ExpBonus => 0f;                                                // ÀåÂø Áß °æÇèÄ¡ º¸³Ê½º (0.1 = +10%)
+    public virtual void OnAttack(Card_Player p, CardManager board, int overkill) { }   // ë¬´ê¸°: ê³µê²©ì´ ë‹¿ëŠ” ìˆœê°„ (ë¬´ê¸°ê°€ ë‹³ê¸° ì „)
+    public virtual IEnumerator OnKill(Card_Player p, CardManager board, Card killed) { yield break; }   // ì²˜ì¹˜í–ˆì„ ë•Œ (ë¬´ê¸°ë¡œ = ë¬´ê¸° íš¨ê³¼, ë§¨ì† = ë°©íŒ¨ íš¨ê³¼)
+    public virtual void OnBlock(Card_Player p, int absorbed) { }                        // ë°©íŒ¨: í”¼í•´ë¥¼ ë§‰ì•˜ì„ ë•Œ
+    public virtual void OnTurnEnd(Card_Player p) { }                                    // í„´ì´ ëë‚  ë•Œ
+    public virtual bool BlocksAll => false;                                             // ë°©íŒ¨: ìˆ˜ì¹˜ë³´ë‹¤ í° í”¼í•´ë„ ì „ë¶€ ë§‰ìŒ
+    public virtual float ExpBonus => 0f;                                                // ì¥ì°© ì¤‘ ê²½í—˜ì¹˜ ë³´ë„ˆìŠ¤ (0.1 = +10%)
 }
 
 public static class EquipEffects
 {
     public static readonly EquipEffect None = new EquipEffect();
 
-    // CSVÀÇ skill ¿­(EquipmentSkill) ¡æ È¿°ú. »õ È¿°ú´Â ¿©±â¿¡ ÇÑ ÁÙ Ãß°¡
+    // CSVì˜ skill ì—´(EquipmentSkill) â†’ íš¨ê³¼. ìƒˆ íš¨ê³¼ëŠ” ì—¬ê¸°ì— í•œ ì¤„ ì¶”ê°€
     static readonly Dictionary<EquipmentSkill, EquipEffect> map = new Dictionary<EquipmentSkill, EquipEffect>
     {
         { EquipmentSkill.Lifesteal,    new LifestealEffect() },
@@ -34,7 +34,7 @@ public static class EquipEffects
     public static EquipEffect Of(EquipmentSkill skill) => map.TryGetValue(skill, out EquipEffect fx) ? fx : None;
 }
 
-// ÀÌ±ÛÀÌ±Û ¾ç³¯µµ³¢: ¸ó½ºÅÍ ³²Àº Ã¼·Âº¸´Ù ³ÑÄ£ ÇÇÇØ¸¸Å­ Ã¼·Â È¸º¹
+// ì´ê¸€ì´ê¸€ ì–‘ë‚ ë„ë¼: ëª¬ìŠ¤í„° ë‚¨ì€ ì²´ë ¥ë³´ë‹¤ ë„˜ì¹œ í”¼í•´ë§Œí¼ ì²´ë ¥ íšŒë³µ
 public class LifestealEffect : EquipEffect
 {
     public override void OnAttack(Card_Player p, CardManager board, int overkill)
@@ -45,13 +45,13 @@ public class LifestealEffect : EquipEffect
     }
 }
 
-// ¼º±â»çÀÇ ¹æÆĞ: ³²Àº ¼öÄ¡º¸´Ù Å« ÇÇÇØµµ ÀüºÎ ¸·À½
+// ì„±ê¸°ì‚¬ì˜ ë°©íŒ¨: ë‚¨ì€ ìˆ˜ì¹˜ë³´ë‹¤ í° í”¼í•´ë„ ì „ë¶€ ë§‰ìŒ
 public class PerfectBlockEffect : EquipEffect
 {
     public override bool BlocksAll => true;
 }
 
-// Ä«Å¸³ª: Ã³Ä¡ÇÒ ¶§¸¶´Ù °ø°İ·Â +1
+// ì¹´íƒ€ë‚˜: ì²˜ì¹˜í•  ë•Œë§ˆë‹¤ ê³µê²©ë ¥ +1
 public class GrowEffect : EquipEffect
 {
     public override IEnumerator OnKill(Card_Player p, CardManager board, Card killed)
@@ -61,7 +61,7 @@ public class GrowEffect : EquipEffect
     }
 }
 
-// ÈÆ·Ã¿ë ´Ü°Ë: Ã³Ä¡ÇÏ¸é ÄÚÀÎ +1
+// í›ˆë ¨ìš© ë‹¨ê²€: ì²˜ì¹˜í•˜ë©´ ì½”ì¸ +1
 public class PickpocketEffect : EquipEffect
 {
     public override IEnumerator OnKill(Card_Player p, CardManager board, Card killed)
@@ -71,13 +71,13 @@ public class PickpocketEffect : EquipEffect
     }
 }
 
-// Ä¿ÅÍÄ®: °ø°İÇÒ ¶§¸¶´Ù °ø°İ·Â -1
+// ì»¤í„°ì¹¼: ê³µê²©í•  ë•Œë§ˆë‹¤ ê³µê²©ë ¥ -1
 public class DullEffect : EquipEffect
 {
     public override void OnAttack(Card_Player p, CardManager board, int overkill) => p.DullWeapon(1);
 }
 
-// ½½¶óÀÓ ¹æÆĞ: ÇÇÇØ¸¦ ¸·À» ¶§¸¶´Ù Ã¼·Â +1
+// ìŠ¬ë¼ì„ ë°©íŒ¨: í”¼í•´ë¥¼ ë§‰ì„ ë•Œë§ˆë‹¤ ì²´ë ¥ +1
 public class AbsorbEffect : EquipEffect
 {
     public override void OnBlock(Card_Player p, int absorbed)
@@ -86,19 +86,19 @@ public class AbsorbEffect : EquipEffect
     }
 }
 
-// µÎ²¨¿î Ã¥: ÀåÂø Áß °æÇèÄ¡ +10%
+// ë‘êº¼ìš´ ì±…: ì¥ì°© ì¤‘ ê²½í—˜ì¹˜ +10%
 public class ScholarEffect : EquipEffect
 {
     public override float ExpBonus => 0.1f;
 }
 
-// ´ë¹®Â¦ ¹æÆĞ: Ã³Ä¡ÇÏ¸é ÁöÁø
+// ëŒ€ë¬¸ì§ ë°©íŒ¨: ì²˜ì¹˜í•˜ë©´ ì§€ì§„
 public class QuakeEffect : EquipEffect
 {
     public override IEnumerator OnKill(Card_Player p, CardManager board, Card killed) => board.Quake(1, killed);
 }
 
-// ³ì½¼ °Ë: ¾²Áö ¾ÊÀ¸¸é ³ìÀÌ ½¼´Ù
+// ë…¹ìŠ¨ ê²€: ì“°ì§€ ì•Šìœ¼ë©´ ë…¹ì´ ìŠ¨ë‹¤
 public class RustEffect : EquipEffect
 {
     public override void OnTurnEnd(Card_Player p)

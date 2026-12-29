@@ -1,24 +1,24 @@
-using System.Collections;
+ï»¿using System.Collections;
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// µ¥¸ğ Á¾·á ÆĞ³Î: ÆÄ¼â±â¸¦ ¾²·¯¶ß¸®¸é "¿©±â±îÁö°¡ µ¥¸ğ" ¾È³» + ¼³¹® ¸µÅ© + ½ºÆå¾÷ ÇÏ·¯ °¡±â
-// ·çÆ®(ÀÌ ½ºÅ©¸³Æ®°¡ ºÙÀº ¿ÀºêÁ§Æ®)´Â ²¨ µÎ¸é µÈ´Ù. Play°¡ ÄÑ ÁØ´Ù
+// ë°ëª¨ ì¢…ë£Œ íŒ¨ë„: íŒŒì‡„ê¸°ë¥¼ ì“°ëŸ¬ëœ¨ë¦¬ë©´ "ì—¬ê¸°ê¹Œì§€ê°€ ë°ëª¨" ì•ˆë‚´ + ì„¤ë¬¸ ë§í¬ + ìŠ¤í™ì—… í•˜ëŸ¬ ê°€ê¸°
+// ë£¨íŠ¸(ì´ ìŠ¤í¬ë¦½íŠ¸ê°€ ë¶™ì€ ì˜¤ë¸Œì íŠ¸)ëŠ” êº¼ ë‘ë©´ ëœë‹¤. Playê°€ ì¼œ ì¤€ë‹¤
 public class DemoEndPanel : MonoBehaviour
 {
-    [SerializeField] CanvasGroup group;      // ÆĞ³Î ÀüÃ¼ (ÆäÀÌµå + ÀÔ·Â ¸·±â)
-    [SerializeField] RectTransform panel;    // °¡¿îµ¥ Ä«µå (»ìÂ¦ Ä¿Áö¸ç µîÀå)
+    [SerializeField] CanvasGroup group;      // íŒ¨ë„ ì „ì²´ (í˜ì´ë“œ + ì…ë ¥ ë§‰ê¸°)
+    [SerializeField] RectTransform panel;    // ê°€ìš´ë° ì¹´ë“œ (ì‚´ì§ ì»¤ì§€ë©° ë“±ì¥)
     [SerializeField] TMP_Text bodyTxt;
-    [SerializeField] Button surveyButton;    // ¼³¹® Âü¿©ÇÏ±â ¡æ ±¸±Û Æû ¿­±â
-    [SerializeField] Button specUpButton;    // ½ºÆå¾÷ ÇÏ·¯ °¡±â ¡æ ÆÜÆ®¸® ¾À
+    [SerializeField] Button surveyButton;    // ì„¤ë¬¸ ì°¸ì—¬í•˜ê¸° â†’ êµ¬ê¸€ í¼ ì—´ê¸°
+    [SerializeField] Button specUpButton;    // ìŠ¤í™ì—… í•˜ëŸ¬ ê°€ê¸° â†’ í½íŠ¸ë¦¬ ì”¬
     [SerializeField] float fadeTime = 0.4f;
 
-    [SerializeField] string formUrl = "";                    // ±¸±Û Æû ¸µÅ© (°øÀ¯ ¡æ ¸µÅ© º¹»ç)
-    [SerializeField] string perkTreeScene = "PerkTree";      // GameOverCutscene°ú °°Àº ¾À ÀÌ¸§
+    [SerializeField] string formUrl = "";                    // êµ¬ê¸€ í¼ ë§í¬ (ê³µìœ  â†’ ë§í¬ ë³µì‚¬)
+    [SerializeField] string perkTreeScene = "PerkTree";      // GameOverCutsceneê³¼ ê°™ì€ ì”¬ ì´ë¦„
     [SerializeField, TextArea(4, 10)]
-    string body = "ÆÄ¼â±â¸¦ ¾²·¯¶ß·È¾î¿ä!\nµ¥¸ğ´Â ¿©±â±îÁö¿¹¿ä.\n\nÇÃ·¹ÀÌÇØ ÁÖ¼Å¼­ °¨»çÇÕ´Ï´Ù.\n<color=blue>1ºĞ</color>¸¸ <color=red>ÀÇ°ß</color>À» ³²°Ü ÁÖ½Ã¸é\nÅ« ÈûÀÌ µÅ¿ä!";
+    string body = "íŒŒì‡„ê¸°ë¥¼ ì“°ëŸ¬ëœ¨ë ¸ì–´ìš”!\në°ëª¨ëŠ” ì—¬ê¸°ê¹Œì§€ì˜ˆìš”.\n\ní”Œë ˆì´í•´ ì£¼ì…”ì„œ ê°ì‚¬í•©ë‹ˆë‹¤.\n<color=blue>1ë¶„</color>ë§Œ <color=red>ì˜ê²¬</color>ì„ ë‚¨ê²¨ ì£¼ì‹œë©´\ní° í˜ì´ ë¼ìš”!";
 
     bool leaving;
 
@@ -28,8 +28,8 @@ public class DemoEndPanel : MonoBehaviour
         bodyTxt.text = body;
 
         group.alpha = 0f;
-        group.interactable = false;      // ´Ù ³ªÅ¸³ª±â Àü¿¡´Â ´©¸¦ ¼ö ¾øÀ½
-        group.blocksRaycasts = true;     // µÚÀÇ Ä«µå´Â °è¼Ó ¸ø ´©¸£°Ô
+        group.interactable = false;      // ë‹¤ ë‚˜íƒ€ë‚˜ê¸° ì „ì—ëŠ” ëˆ„ë¥¼ ìˆ˜ ì—†ìŒ
+        group.blocksRaycasts = true;     // ë’¤ì˜ ì¹´ë“œëŠ” ê³„ì† ëª» ëˆ„ë¥´ê²Œ
         panel.localScale = Vector3.one * 0.9f;
 
         surveyButton.onClick.RemoveAllListeners();
@@ -47,13 +47,13 @@ public class DemoEndPanel : MonoBehaviour
 
     void OpenSurvey()
     {
-        if (string.IsNullOrEmpty(formUrl)) { Debug.LogWarning("[DemoEndPanel] formUrlÀÌ ºñ¾î ÀÖ½À´Ï´Ù."); return; }
-        Application.OpenURL(formUrl);   // WebGLÀº »õ ÅÇÀ¸·Î ¿­¸² (¹öÆ° Å¬¸¯ ¾È¿¡¼­ ºÒ·¯¾ß ¸ğ¹ÙÀÏ¿¡¼­ ¾È ¸·Èû)
+        if (string.IsNullOrEmpty(formUrl)) { Debug.LogWarning("[DemoEndPanel] formUrlì´ ë¹„ì–´ ìˆìŠµë‹ˆë‹¤."); return; }
+        Application.OpenURL(formUrl);   // WebGLì€ ìƒˆ íƒ­ìœ¼ë¡œ ì—´ë¦¼ (ë²„íŠ¼ í´ë¦­ ì•ˆì—ì„œ ë¶ˆëŸ¬ì•¼ ëª¨ë°”ì¼ì—ì„œ ì•ˆ ë§‰í˜)
     }
 
     void GoSpecUp()
     {
-        if (leaving) return;   // ¿¬Å¸ ¹æÁö
+        if (leaving) return;   // ì—°íƒ€ ë°©ì§€
         leaving = true;
         SceneFader.Load(perkTreeScene);
     }

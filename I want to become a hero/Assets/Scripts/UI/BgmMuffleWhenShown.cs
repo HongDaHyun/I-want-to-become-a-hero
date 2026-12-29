@@ -1,7 +1,7 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 
-// ÀÌ ¿ÀºêÁ§Æ®°¡ ÄÑÁ® ÀÖ´Â µ¿¾È BGM¿¡ ·Î¿ìÆÐ½ºÇÊÅÍ¸¦ °Ç´Ù (È­¸éÀ» °¡¸®´Â UI ÆÐ³Î¿ë)
-// ÄÑÁö¸é(SetActive true) ¸Ô¸ÔÇØÁö°í, ²¨Áö¸é Ç®¸°´Ù. ´Ù¸¥ UI³ª ¸»Ç³¼±ÀÌ ¾ÆÁ÷ ¶° ÀÖÀ¸¸é Ç®¸®Áö ¾Ê´Â´Ù
+// ì´ ì˜¤ë¸Œì íŠ¸ê°€ ì¼œì ¸ ìžˆëŠ” ë™ì•ˆ BGMì— ë¡œìš°íŒ¨ìŠ¤í•„í„°ë¥¼ ê±´ë‹¤ (í™”ë©´ì„ ê°€ë¦¬ëŠ” UI íŒ¨ë„ìš©)
+// ì¼œì§€ë©´(SetActive true) ë¨¹ë¨¹í•´ì§€ê³ , êº¼ì§€ë©´ í’€ë¦°ë‹¤. ë‹¤ë¥¸ UIë‚˜ ë§í’ì„ ì´ ì•„ì§ ë–  ìžˆìœ¼ë©´ í’€ë¦¬ì§€ ì•ŠëŠ”ë‹¤
 public class BgmMuffleWhenShown : MonoBehaviour
 {
     void OnEnable() => AudioManager.SetBgmMuffled(true, this);

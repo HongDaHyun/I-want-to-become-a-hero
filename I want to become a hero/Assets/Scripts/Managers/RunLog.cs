@@ -1,24 +1,24 @@
-using System;
+ï»¿using System;
 using System.IO;
 using System.Text;
 using UnityEngine;
 
-// ³­ÀÌµµ Á¶Àı¿ë ±â·Ï: ÆÇÀÌ ³¡³¯ ¶§ runs.csv, Áø±Ş ½ÃÇè¸¶´Ù exams.csv¿¡ ÇÑ ÁÙ¾¿ Ãß°¡
-//   ÀúÀå À§Ä¡: Application.persistentDataPath (game.json°ú °°Àº Æú´õ)
-//   ¿¢¼¿¿¡¼­ ÇÑ±ÛÀÌ ±úÁöÁö ¾Ê°Ô UTF-8 BOMÀ¸·Î ÀúÀå
+// ë‚œì´ë„ ì¡°ì ˆìš© ê¸°ë¡: íŒì´ ëë‚  ë•Œ runs.csv, ì§„ê¸‰ ì‹œí—˜ë§ˆë‹¤ exams.csvì— í•œ ì¤„ì”© ì¶”ê°€
+//   ì €ì¥ ìœ„ì¹˜: Application.persistentDataPath (game.jsonê³¼ ê°™ì€ í´ë”)
+//   ì—‘ì…€ì—ì„œ í•œê¸€ì´ ê¹¨ì§€ì§€ ì•Šê²Œ UTF-8 BOMìœ¼ë¡œ ì €ì¥
 public static class RunLog
 {
 #if UNITY_WEBGL && !UNITY_EDITOR
-    public static bool Enabled = false;   // À¥Àº ·Î±× ÆÄÀÏÀ» º¼ ¼ö ¾ø¾î¼­ ²û
+    public static bool Enabled = false;   // ì›¹ì€ ë¡œê·¸ íŒŒì¼ì„ ë³¼ ìˆ˜ ì—†ì–´ì„œ ë”
 #else
-    public static bool Enabled = true;    // µğ¹ö±× ·Î±×
+    public static bool Enabled = true;    // ë””ë²„ê·¸ ë¡œê·¸
 #endif
 
     const string RunsFile = "runs.csv";
     const string ExamsFile = "exams.csv";
 
-    const string RunsHeader = "³¯Â¥,³¡³­ Á÷±Ş,ÃÖ°í Á÷±Ş,±Ù¹« ÀÏ¼ö,³¡³­ ÀÌÀ¯,¿øÀÎ Ä«µå,¸ğÀº ÄÚÀÎ,ÅğÁ÷±İ,Ã³Ä¡ ¼ö,°æÇèÄ¡,ÇÊ¿ä °æÇèÄ¡,½ÃÇè È½¼ö,ÇÕ°İ È½¼ö,º¸À¯ ÆÜ,º¸À¯ ¿£µù";
-    const string ExamsHeader = "³¯Â¥,Á÷±Ş,Ã³À½ °¡´Â Á÷±Ş,½Ãµµ,º¸ÀÌ´Â È®·ü,½ÇÁ¦ È®·ü,°á°ú";
+    const string RunsHeader = "ë‚ ì§œ,ëë‚œ ì§ê¸‰,ìµœê³  ì§ê¸‰,ê·¼ë¬´ ì¼ìˆ˜,ëë‚œ ì´ìœ ,ì›ì¸ ì¹´ë“œ,ëª¨ì€ ì½”ì¸,í‡´ì§ê¸ˆ,ì²˜ì¹˜ ìˆ˜,ê²½í—˜ì¹˜,í•„ìš” ê²½í—˜ì¹˜,ì‹œí—˜ íšŸìˆ˜,í•©ê²© íšŸìˆ˜,ë³´ìœ  í½,ë³´ìœ  ì—”ë”©";
+    const string ExamsHeader = "ë‚ ì§œ,ì§ê¸‰,ì²˜ìŒ ê°€ëŠ” ì§ê¸‰,ì‹œë„,ë³´ì´ëŠ” í™•ë¥ ,ì‹¤ì œ í™•ë¥ ,ê²°ê³¼";
 
     public static string Folder => Application.persistentDataPath;
 
@@ -35,7 +35,7 @@ public static class RunLog
     {
         Append(ExamsFile, ExamsHeader,
                Now(), rank, firstTime ? "O" : "X", attempt,
-               Mathf.RoundToInt(shown * 100f), Mathf.RoundToInt(actual * 100f), pass ? "ÇÕ°İ" : "ºÒÇÕ°İ");
+               Mathf.RoundToInt(shown * 100f), Mathf.RoundToInt(actual * 100f), pass ? "í•©ê²©" : "ë¶ˆí•©ê²©");
     }
 
     static string Now() => DateTime.Now.ToString("yyyy-MM-dd HH:mm");
@@ -57,15 +57,15 @@ public static class RunLog
             }
             sb.AppendLine();
 
-            File.AppendAllText(path, sb.ToString(), new UTF8Encoding(isNew));   // »õ ÆÄÀÏÀÏ ¶§¸¸ BOM
+            File.AppendAllText(path, sb.ToString(), new UTF8Encoding(isNew));   // ìƒˆ íŒŒì¼ì¼ ë•Œë§Œ BOM
         }
         catch (Exception e)
         {
-            Debug.LogWarning($"[RunLog] ±â·Ï ½ÇÆĞ: {e.Message}");
+            Debug.LogWarning($"[RunLog] ê¸°ë¡ ì‹¤íŒ¨: {e.Message}");
         }
     }
 
-    // ½°Ç¥¡¤µû¿ÈÇ¥¡¤ÁÙ¹Ù²ŞÀÌ ÀÖÀ¸¸é "..."·Î °¨½Ó
+    // ì‰¼í‘œÂ·ë”°ì˜´í‘œÂ·ì¤„ë°”ê¿ˆì´ ìˆìœ¼ë©´ "..."ë¡œ ê°ìŒˆ
     static string Escape(object v)
     {
         string s = v?.ToString() ?? "";

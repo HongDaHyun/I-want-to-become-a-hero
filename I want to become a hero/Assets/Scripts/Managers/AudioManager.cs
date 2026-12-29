@@ -1,47 +1,47 @@
-using System.Collections;
+ï»¿using System.Collections;
 using Sirenix.OdinInspector;
 using UnityEngine;
 using System.Collections.Generic;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
-// ¼Ò¸® ´ã´ç (¾ÀÀÌ ¹Ù²î¾îµµ À¯Áö)
-//   BGM : PlayBgm(clip) ¡æ °°Àº °îÀÌ ³ª¿À´Â ÁßÀÌ¸é ÀÌ¾î¼­, ´Ù¸¥ °îÀÌ¸é Å©·Î½ºÆäÀÌµå, nullÀÌ¸é ÆäÀÌµå ¾Æ¿ô
-//   È¿°úÀ½: PlaySfx(clip)
-// ¾À¿¡ µû·Î ³ÖÁö ¾Ê¾Æµµ SceneBgmÀÌ Ensure()·Î ¸¸µé¾î ÁØ´Ù
+// ì†Œë¦¬ ë‹´ë‹¹ (ì”¬ì´ ë°”ë€Œì–´ë„ ìœ ì§€)
+//   BGM : PlayBgm(clip) â†’ ê°™ì€ ê³¡ì´ ë‚˜ì˜¤ëŠ” ì¤‘ì´ë©´ ì´ì–´ì„œ, ë‹¤ë¥¸ ê³¡ì´ë©´ í¬ë¡œìŠ¤í˜ì´ë“œ, nullì´ë©´ í˜ì´ë“œ ì•„ì›ƒ
+//   íš¨ê³¼ìŒ: PlaySfx(clip)
+// ì”¬ì— ë”°ë¡œ ë„£ì§€ ì•Šì•„ë„ SceneBgmì´ Ensure()ë¡œ ë§Œë“¤ì–´ ì¤€ë‹¤
 public class AudioManager : PersistentSingleton<AudioManager>
 {
-    [Title("º¼·ı")]
+    [Title("ë³¼ë¥¨")]
     [SerializeField, Range(0f, 1f)] float bgmVolume = 0.3f;
     [SerializeField, Range(0f, 1f)] float sfxVolume = 1f;
-    [SerializeField, Min(0.01f)] float fadeTime = 1f;   // °îÀÌ ¹Ù²ğ ¶§ Å©·Î½ºÆäÀÌµå ½Ã°£
+    [SerializeField, Min(0.01f)] float fadeTime = 1f;   // ê³¡ì´ ë°”ë€” ë•Œ í¬ë¡œìŠ¤í˜ì´ë“œ ì‹œê°„
 
-    [Title("´ë»ç Áß BGM ·Î¿ìÆĞ½ºÇÊÅÍ")]
-    [SerializeField, Range(200f, 5000f)] float muffledCutoff = 600f;   // ³·À»¼ö·Ï ¸Ô¸ÔÇÔ (¸»Ç³¼±ÀÌ ¶° ÀÖ´Â µ¿¾È)
-    [SerializeField, Min(0.01f)] float muffleFade = 0.3f;              // ¸Ô¸ÔÇØÁö°í Ç®¸®´Â ½Ã°£
-    [SerializeField, Min(0f)] float releaseDelay = 0.8f;   // ¸»Ç³¼±ÀÌ ´İÈù µÚ ÀÌ ½Ã°£ µ¿¾È »õ ´ë»ç°¡ ¾øÀ¸¸é ¿ø·¡´ë·Î
-    [SerializeField, Range(0f, 1f)] float duckVolume = 0.5f;   // ´ë»ç Áß BGM º¼·ı ¹èÀ² (³·À»¼ö·Ï ÀÛ¾ÆÁü)
-    readonly float[] bgmBase = new float[2];                   // Å©·Î½ºÆäÀÌµå°¡ Á¤ÇÑ ±âÁØ º¼·ı
-    float bgmDuck = 1f;                                        // Áö±İ Àû¿ë ÁßÀÎ ¹èÀ²
-    readonly HashSet<object> muffleOwners = new HashSet<object>();   // ¸Ô¸ÔÇÏ°Ô ÇØ ´Ş¶ó°í ÇÑ °÷µé (ÇÏ³ª¶óµµ ÀÖÀ¸¸é À¯Áö)
-    static readonly object DefaultMuffleOwner = new object();         // owner¸¦ ¾È ³Ñ±ä È£Ãâ (¸»Ç³¼±)
+    [Title("ëŒ€ì‚¬ ì¤‘ BGM ë¡œìš°íŒ¨ìŠ¤í•„í„°")]
+    [SerializeField, Range(200f, 5000f)] float muffledCutoff = 600f;   // ë‚®ì„ìˆ˜ë¡ ë¨¹ë¨¹í•¨ (ë§í’ì„ ì´ ë–  ìˆëŠ” ë™ì•ˆ)
+    [SerializeField, Min(0.01f)] float muffleFade = 0.3f;              // ë¨¹ë¨¹í•´ì§€ê³  í’€ë¦¬ëŠ” ì‹œê°„
+    [SerializeField, Min(0f)] float releaseDelay = 0.8f;   // ë§í’ì„ ì´ ë‹«íŒ ë’¤ ì´ ì‹œê°„ ë™ì•ˆ ìƒˆ ëŒ€ì‚¬ê°€ ì—†ìœ¼ë©´ ì›ë˜ëŒ€ë¡œ
+    [SerializeField, Range(0f, 1f)] float duckVolume = 0.5f;   // ëŒ€ì‚¬ ì¤‘ BGM ë³¼ë¥¨ ë°°ìœ¨ (ë‚®ì„ìˆ˜ë¡ ì‘ì•„ì§)
+    readonly float[] bgmBase = new float[2];                   // í¬ë¡œìŠ¤í˜ì´ë“œê°€ ì •í•œ ê¸°ì¤€ ë³¼ë¥¨
+    float bgmDuck = 1f;                                        // ì§€ê¸ˆ ì ìš© ì¤‘ì¸ ë°°ìœ¨
+    readonly HashSet<object> muffleOwners = new HashSet<object>();   // ë¨¹ë¨¹í•˜ê²Œ í•´ ë‹¬ë¼ê³  í•œ ê³³ë“¤ (í•˜ë‚˜ë¼ë„ ìˆìœ¼ë©´ ìœ ì§€)
+    static readonly object DefaultMuffleOwner = new object();         // ownerë¥¼ ì•ˆ ë„˜ê¸´ í˜¸ì¶œ (ë§í’ì„ )
     AudioLowPassFilter bgmLpf;
     Coroutine muffling;
 
-    readonly AudioSource[] bgm = new AudioSource[2];    // µÎ °³¸¦ ¹ø°¥¾Æ ½á¼­ Å©·Î½ºÆäÀÌµå
+    readonly AudioSource[] bgm = new AudioSource[2];    // ë‘ ê°œë¥¼ ë²ˆê°ˆì•„ ì¨ì„œ í¬ë¡œìŠ¤í˜ì´ë“œ
     AudioSource sfx;
-    int cur;                 // Áö±İ ³ª¿À´Â ÂÊ
+    int cur;                 // ì§€ê¸ˆ ë‚˜ì˜¤ëŠ” ìª½
     AudioClip curClip;
     Coroutine fading;
 
-    // ----- È¿°úÀ½ -----
-    [Title("È¿°úÀ½")]
-    [SerializeField, Range(0f, 1f)] float sfxHeadroom = 0.8f;   // ÀüÃ¼ ¿©À¯ º¼·ı (¼Ò¸®°¡ °ãÃÄµµ ±úÁöÁö ¾Ê°Ô)
-    [SerializeField, Min(2)] int voiceCount = 12;               // µ¿½Ã¿¡ ³¾ ¼ö ÀÖ´Â È¿°úÀ½ ¼ö
-    [SerializeField, Min(0f)] float crowdPenalty = 0.12f;       // ÀÌ¹Ì ³ª´Â ¼Ò¸® 1°³´ç »õ ¼Ò¸® º¼·ı °¨¼Ò ºñÀ²
-    [SerializeField, Min(0.1f)] float gemResetTime = 0.6f;      // ÁªÀÌ ÀÌ¸¸Å­ ¾È µé¾î¿À¸é À½°è°¡ Ã³À½À¸·Î
+    // ----- íš¨ê³¼ìŒ -----
+    [Title("íš¨ê³¼ìŒ")]
+    [SerializeField, Range(0f, 1f)] float sfxHeadroom = 0.8f;   // ì „ì²´ ì—¬ìœ  ë³¼ë¥¨ (ì†Œë¦¬ê°€ ê²¹ì³ë„ ê¹¨ì§€ì§€ ì•Šê²Œ)
+    [SerializeField, Min(2)] int voiceCount = 12;               // ë™ì‹œì— ë‚¼ ìˆ˜ ìˆëŠ” íš¨ê³¼ìŒ ìˆ˜
+    [SerializeField, Min(0f)] float crowdPenalty = 0.12f;       // ì´ë¯¸ ë‚˜ëŠ” ì†Œë¦¬ 1ê°œë‹¹ ìƒˆ ì†Œë¦¬ ë³¼ë¥¨ ê°ì†Œ ë¹„ìœ¨
+    [SerializeField, Min(0.1f)] float gemResetTime = 0.6f;      // ì ¬ì´ ì´ë§Œí¼ ì•ˆ ë“¤ì–´ì˜¤ë©´ ìŒê³„ê°€ ì²˜ìŒìœ¼ë¡œ
 
-    static readonly int[] gemScale = { 0, 2, 4, 5, 7, 9, 11, 12 };   // µµ·¹¹ÌÆÄ¼Ö¶ó½Ãµµ (¹İÀ½ ¼ö)
+    static readonly int[] gemScale = { 0, 2, 4, 5, 7, 9, 11, 12 };   // ë„ë ˆë¯¸íŒŒì†”ë¼ì‹œë„ (ë°˜ìŒ ìˆ˜)
 
     SfxLibrary lib;
     AudioSource[] voices;
@@ -52,11 +52,11 @@ public class AudioManager : PersistentSingleton<AudioManager>
     int gemStep;
     float lastGem;
     readonly List<RaycastResult> uiHits = new List<RaycastResult>();
-    // ¹öÆ°¸¶´Ù ´Ù¸¥ Å¬¸¯À½À» ¾²°í ½ÍÀ» ¶§ µî·Ï (µî·Ï ¾È ÇÑ ¹öÆ°Àº Sfx.Click)
+    // ë²„íŠ¼ë§ˆë‹¤ ë‹¤ë¥¸ í´ë¦­ìŒì„ ì“°ê³  ì‹¶ì„ ë•Œ ë“±ë¡ (ë“±ë¡ ì•ˆ í•œ ë²„íŠ¼ì€ Sfx.Click)
     readonly Dictionary<UnityEngine.UI.Button, Sfx> buttonSfx = new Dictionary<UnityEngine.UI.Button, Sfx>();
     public static void SetButtonSfx(UnityEngine.UI.Button b, Sfx id) => Ensure().buttonSfx[b] = id;
 
-    // ¾øÀ¸¸é ¸¸µé¾î¼­ µ¹·ÁÁØ´Ù
+    // ì—†ìœ¼ë©´ ë§Œë“¤ì–´ì„œ ëŒë ¤ì¤€ë‹¤
     public static AudioManager Ensure()
     {
         if (!HasInstance) new GameObject("AudioManager").AddComponent<AudioManager>();
@@ -66,9 +66,9 @@ public class AudioManager : PersistentSingleton<AudioManager>
     protected override void Awake()
     {
         base.Awake();
-        if (Instance != this) return;   // Áßº¹ÀÌ¶ó Áö¿öÁö´Â ÂÊ
+        if (Instance != this) return;   // ì¤‘ë³µì´ë¼ ì§€ì›Œì§€ëŠ” ìª½
 
-        // BGM¸¸ µû·Î ÀÚ½Ä ¿ÀºêÁ§Æ®¿¡ µĞ´Ù (·Î¿ìÆĞ½º ÇÊÅÍ°¡ È¿°úÀ½±îÁö ¸Ô¸ÔÇÏ°Ô ¸¸µéÁö ¾Ê°Ô)
+        // BGMë§Œ ë”°ë¡œ ìì‹ ì˜¤ë¸Œì íŠ¸ì— ë‘”ë‹¤ (ë¡œìš°íŒ¨ìŠ¤ í•„í„°ê°€ íš¨ê³¼ìŒê¹Œì§€ ë¨¹ë¨¹í•˜ê²Œ ë§Œë“¤ì§€ ì•Šê²Œ)
         GameObject bgmObj = new GameObject("Bgm");
         bgmObj.transform.SetParent(transform, false);
         for (int i = 0; i < bgm.Length; i++)
@@ -78,14 +78,14 @@ public class AudioManager : PersistentSingleton<AudioManager>
             bgm[i].loop = true;
             bgm[i].volume = 0f;
         }
-        bgmLpf = bgmObj.AddComponent<AudioLowPassFilter>();   // ¼Ò½ºµéº¸´Ù ³ªÁß¿¡ ºÙ¿©¾ß ÇÊÅÍ°¡ Àû¿ëµÊ
+        bgmLpf = bgmObj.AddComponent<AudioLowPassFilter>();   // ì†ŒìŠ¤ë“¤ë³´ë‹¤ ë‚˜ì¤‘ì— ë¶™ì—¬ì•¼ í•„í„°ê°€ ì ìš©ë¨
         bgmLpf.cutoffFrequency = 22000f;
-        bgmLpf.enabled = false;   // Æò¼Ò¿£ ²¨ µÒ (CPU Àı¾à)
+        bgmLpf.enabled = false;   // í‰ì†Œì—” êº¼ ë‘  (CPU ì ˆì•½)
         sfx = gameObject.AddComponent<AudioSource>();
         sfx.playOnAwake = false;
 
         lib = Resources.Load<SfxLibrary>("SfxLibrary");
-        if (lib == null) Debug.LogWarning("[AudioManager] Resources/SfxLibrary ¿¡¼ÂÀÌ ¾ø½À´Ï´Ù (¸Ş´º Tools > È¿°úÀ½ > ¶óÀÌºê·¯¸® ¸¸µé±â + ºÒ·¯¿À±â)");
+        if (lib == null) Debug.LogWarning("[AudioManager] Resources/SfxLibrary ì—ì…‹ì´ ì—†ìŠµë‹ˆë‹¤ (ë©”ë‰´ Tools > íš¨ê³¼ìŒ > ë¼ì´ë¸ŒëŸ¬ë¦¬ ë§Œë“¤ê¸° + ë¶ˆëŸ¬ì˜¤ê¸°)");
 
         int n = Mathf.Max(2, voiceCount);
         voices = new AudioSource[n];
@@ -110,10 +110,10 @@ public class AudioManager : PersistentSingleton<AudioManager>
         AudioManager.SetBgmMuffled(false);
     }
 
-    // clipÀÌ nullÀÌ¸é BGMÀ» ²ö´Ù
+    // clipì´ nullì´ë©´ BGMì„ ëˆë‹¤
     public void PlayBgm(AudioClip clip)
     {
-        if (clip == curClip && (clip == null || bgm[cur].isPlaying)) return;   // ÀÌ¹Ì ±× °î ¡æ ÀÌ¾î¼­
+        if (clip == curClip && (clip == null || bgm[cur].isPlaying)) return;   // ì´ë¯¸ ê·¸ ê³¡ â†’ ì´ì–´ì„œ
         curClip = clip;
         if (fading != null) StopCoroutine(fading);
         fading = StartCoroutine(Crossfade(clip));
@@ -121,7 +121,7 @@ public class AudioManager : PersistentSingleton<AudioManager>
 
     public void StopBgm() => PlayBgm(null);
 
-    // ±âÁØ º¼·ı ¡¿ ´ë»ç Áß ¹èÀ²À» Àû¿ë (º¼·ıÀÌ ¹Ù²î´Â ÄÚ·çÆ¾¿¡¼­¸¸ ºÎ¸§)
+    // ê¸°ì¤€ ë³¼ë¥¨ Ã— ëŒ€ì‚¬ ì¤‘ ë°°ìœ¨ì„ ì ìš© (ë³¼ë¥¨ì´ ë°”ë€ŒëŠ” ì½”ë£¨í‹´ì—ì„œë§Œ ë¶€ë¦„)
     void ApplyBgmVolume()
     {
         for (int i = 0; i < bgm.Length; i++)
@@ -139,15 +139,15 @@ public class AudioManager : PersistentSingleton<AudioManager>
         else muffleOwners.Remove(owner);
 
         if (muffling != null) StopCoroutine(muffling);
-        bool delayed = !on && ReferenceEquals(owner, DefaultMuffleOwner);   // ¸»Ç³¼±¸¸ ´Ê°Ô Ç®°í, UI ÆĞ³ÎÀº ¹Ù·Î Ç®±â
-        muffling = StartCoroutine(MuffleRoutine(muffleOwners.Count > 0 ? muffledCutoff : 22000f, delayed));   // ÇÑ °÷ÀÌ¶óµµ ³²¾Æ ÀÖÀ¸¸é °è¼Ó ¸Ô¸Ô
+        bool delayed = !on && ReferenceEquals(owner, DefaultMuffleOwner);   // ë§í’ì„ ë§Œ ëŠ¦ê²Œ í’€ê³ , UI íŒ¨ë„ì€ ë°”ë¡œ í’€ê¸°
+        muffling = StartCoroutine(MuffleRoutine(muffleOwners.Count > 0 ? muffledCutoff : 22000f, delayed));   // í•œ ê³³ì´ë¼ë„ ë‚¨ì•„ ìˆìœ¼ë©´ ê³„ì† ë¨¹ë¨¹
     }
 
     IEnumerator MuffleRoutine(float target, bool delayed)
     {
         bool on = target < 22000f;
         float duckTarget = on ? duckVolume : 1f;
-        if (!on && delayed) yield return new WaitForSecondsRealtime(releaseDelay);   // »õ ¸»Ç³¼±ÀÌ ¶ß¸é ÀÌ ÄÚ·çÆ¾ÀÌ Ãë¼ÒµÊ
+        if (!on && delayed) yield return new WaitForSecondsRealtime(releaseDelay);   // ìƒˆ ë§í’ì„ ì´ ëœ¨ë©´ ì´ ì½”ë£¨í‹´ì´ ì·¨ì†Œë¨
 
         bgmLpf.enabled = true;
         float from = bgmLpf.cutoffFrequency;
@@ -199,23 +199,23 @@ public class AudioManager : PersistentSingleton<AudioManager>
         fading = null;
     }
 
-    // È¿°úÀ½ ÇÑ ¹ø Àç»ı (volumeÀº °î¸¶´Ù Å©±â°¡ ´Ù¸¦ ¶§ º¸Á¤¿ë)
+    // íš¨ê³¼ìŒ í•œ ë²ˆ ì¬ìƒ (volumeì€ ê³¡ë§ˆë‹¤ í¬ê¸°ê°€ ë‹¤ë¥¼ ë•Œ ë³´ì •ìš©)
     public void PlaySfx(AudioClip clip, float volume = 1f)
     {
         if (clip == null) return;
         sfx.PlayOneShot(clip, volume * sfxVolume);
     }
 
-    // ===== È¿°úÀ½ =====
+    // ===== íš¨ê³¼ìŒ =====
 
-    // ¾îµğ¼­µç: AudioManager.Play(Sfx.Hit);
+    // ì–´ë””ì„œë“ : AudioManager.Play(Sfx.Hit);
     public static void Play(Sfx id, float volume = 1f, float pitch = 0f)
         => Ensure().PlayVoice(id, volume, pitch);
 
-    // °æÇèÄ¡ Áª ¼Ò¸®: ¸ÔÀ» ¶§¸¶´Ù ÇÑ À½¾¿ ¿Ã¶ó°¡°í, ³ôÀº µµ¿¡¼­ ¸ØÃá´Ù
+    // ê²½í—˜ì¹˜ ì ¬ ì†Œë¦¬: ë¨¹ì„ ë•Œë§ˆë‹¤ í•œ ìŒì”© ì˜¬ë¼ê°€ê³ , ë†’ì€ ë„ì—ì„œ ë©ˆì¶˜ë‹¤
     public static void PlayGem() => Ensure().PlayGemStep();
 
-    // ±× Á¾·ùÀÇ ¼Ò¸®¸¦ ¼­¼­È÷ ÁÙ¿©¼­ ²û (¿¤¸®º£ÀÌÅÍ ÀÌµ¿À½Ã³·³ ±æ°Ô ³ª´Â ¼Ò¸®¿ë)
+    // ê·¸ ì¢…ë¥˜ì˜ ì†Œë¦¬ë¥¼ ì„œì„œíˆ ì¤„ì—¬ì„œ ë” (ì—˜ë¦¬ë² ì´í„° ì´ë™ìŒì²˜ëŸ¼ ê¸¸ê²Œ ë‚˜ëŠ” ì†Œë¦¬ìš©)
     public static void Stop(Sfx id, float fade = 0.15f)
     {
         if (HasInstance) Instance.StopVoices(id, fade);
@@ -233,7 +233,7 @@ public class AudioManager : PersistentSingleton<AudioManager>
         float from = src.volume;
         for (float t = 0f; t < fade; t += Time.unscaledDeltaTime)
         {
-            if (!src.isPlaying || src.clip != clip) yield break;   // ±× »çÀÌ ´Ù¸¥ ¼Ò¸®°¡ ÀÌ Ã¤³ÎÀ» ¾²¸é °Çµå¸®Áö ¾ÊÀ½
+            if (!src.isPlaying || src.clip != clip) yield break;   // ê·¸ ì‚¬ì´ ë‹¤ë¥¸ ì†Œë¦¬ê°€ ì´ ì±„ë„ì„ ì“°ë©´ ê±´ë“œë¦¬ì§€ ì•ŠìŒ
             src.volume = Mathf.Lerp(from, 0f, t / fade);
             yield return null;
         }
@@ -243,7 +243,7 @@ public class AudioManager : PersistentSingleton<AudioManager>
     void PlayGemStep()
     {
         float now = Time.unscaledTime;
-        if (now - lastGem > gemResetTime) gemStep = 0;   // Àá±ñ ½¬¾úÀ¸¸é Ã³À½ À½ºÎÅÍ
+        if (now - lastGem > gemResetTime) gemStep = 0;   // ì ê¹ ì‰¬ì—ˆìœ¼ë©´ ì²˜ìŒ ìŒë¶€í„°
         lastGem = now;
 
         int semitones = gemScale[Mathf.Min(gemStep, gemScale.Length - 1)];
@@ -259,13 +259,13 @@ public class AudioManager : PersistentSingleton<AudioManager>
 
         int k = (int)id;
         float now = Time.unscaledTime;
-        if (now - lastPlay[k] < e.cooldown) return;   // ³Ê¹« ºÙ¾î¼­ ³ª´Â °°Àº ¼Ò¸®´Â °Ç³Ê¶Ü
+        if (now - lastPlay[k] < e.cooldown) return;   // ë„ˆë¬´ ë¶™ì–´ì„œ ë‚˜ëŠ” ê°™ì€ ì†Œë¦¬ëŠ” ê±´ë„ˆëœ€
 
         AudioClip clip = PickClip(e, k);
         if (clip == null) return;
         lastPlay[k] = now;
 
-        // Áö±İ ³ª´Â ¼Ò¸® »ìÆìº¸±â
+        // ì§€ê¸ˆ ë‚˜ëŠ” ì†Œë¦¬ ì‚´í´ë³´ê¸°
         int active = 0, same = 0, oldestSame = -1, oldestAny = -1, free = -1;
         for (int i = 0; i < voices.Length; i++)
         {
@@ -279,7 +279,7 @@ public class AudioManager : PersistentSingleton<AudioManager>
             }
         }
 
-        // °°Àº ¼Ò¸®°¡ ²Ë Ã¡À¸¸é °¡Àå ¿À·¡µÈ °°Àº ¼Ò¸®¸¦ ´ëÃ¼, ¾Æ´Ï¸é ºó Ã¤³Î, ±×°Íµµ ¾øÀ¸¸é °¡Àå ¿À·¡µÈ ¼Ò¸®¸¦ ´ëÃ¼
+        // ê°™ì€ ì†Œë¦¬ê°€ ê½‰ ì°¼ìœ¼ë©´ ê°€ì¥ ì˜¤ë˜ëœ ê°™ì€ ì†Œë¦¬ë¥¼ ëŒ€ì²´, ì•„ë‹ˆë©´ ë¹ˆ ì±„ë„, ê·¸ê²ƒë„ ì—†ìœ¼ë©´ ê°€ì¥ ì˜¤ë˜ëœ ì†Œë¦¬ë¥¼ ëŒ€ì²´
         int v = same >= e.maxVoices ? oldestSame : (free >= 0 ? free : oldestAny);
         AudioSource src = voices[v];
         src.Stop();
@@ -291,11 +291,11 @@ public class AudioManager : PersistentSingleton<AudioManager>
         voiceStart[v] = now;
     }
 
-    // ¿©·¯ °³¸é ¹«ÀÛÀ§ (¹æ±İ ³ª¿Â ¼Ò¸®´Â Á¦¿Ü)
+    // ì—¬ëŸ¬ ê°œë©´ ë¬´ì‘ìœ„ (ë°©ê¸ˆ ë‚˜ì˜¨ ì†Œë¦¬ëŠ” ì œì™¸)
     AudioClip PickClip(SfxLibrary.Entry e, int k)
     {
         int n = e.clips.Length, i;
-        if (e.fixedClip >= 0) i = Mathf.Min(e.fixedClip, n - 1);   // ºñ±³¿ëÀ¸·Î °íÁ¤
+        if (e.fixedClip >= 0) i = Mathf.Min(e.fixedClip, n - 1);   // ë¹„êµìš©ìœ¼ë¡œ ê³ ì •
         else if (n == 1) i = 0;
         else
         {
@@ -306,8 +306,8 @@ public class AudioManager : PersistentSingleton<AudioManager>
         return e.clips[i];
     }
 
-    // UI ¹öÆ° Å¬¸¯À½: Æ÷ÀÎÅÍ¸¦ ´©¸¥ ÀÚ¸®ÀÇ ¸Ç À§ UI°¡ (È°¼º) ¹öÆ°ÀÌ¸é click
-    // »õ Input System ¹æ½ÄÀÌ¶ó ¹öÆ°¸¶´Ù ÄÚµå¸¦ ºÙÀÏ ÇÊ¿ä°¡ ¾ø´Ù
+    // UI ë²„íŠ¼ í´ë¦­ìŒ: í¬ì¸í„°ë¥¼ ëˆ„ë¥¸ ìë¦¬ì˜ ë§¨ ìœ„ UIê°€ (í™œì„±) ë²„íŠ¼ì´ë©´ click
+    // ìƒˆ Input System ë°©ì‹ì´ë¼ ë²„íŠ¼ë§ˆë‹¤ ì½”ë“œë¥¼ ë¶™ì¼ í•„ìš”ê°€ ì—†ë‹¤
     void Update()
     {
         if (Pointer.current == null || !Pointer.current.press.wasPressedThisFrame) return;

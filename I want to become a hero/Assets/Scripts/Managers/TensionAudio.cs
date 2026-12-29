@@ -1,44 +1,44 @@
-using System.Collections;
+ï»¿using System.Collections;
 using DG.Tweening;
 using Sirenix.OdinInspector;
 using UnityEngine;
 
-// ¸»Ç³¼±ÀÌ ´ë»ç¸¦ ÁøÇàÇÏ´Â µ¿¾È ¾Ë·Á ÁÖ´Â ½ÅÈ£ (TensionAudio°¡ ¹Ş´Â´Ù)
+// ë§í’ì„ ì´ ëŒ€ì‚¬ë¥¼ ì§„í–‰í•˜ëŠ” ë™ì•ˆ ì•Œë ¤ ì£¼ëŠ” ì‹ í˜¸ (TensionAudioê°€ ë°›ëŠ”ë‹¤)
 public interface ISayEvents
 {
-    void OnSayStart(int total);                  // Ã¹ ´ë»ç°¡ ³ª¿À±â Á÷Àü
-    void OnAdvance(int number, int total);       // ÅÇÇØ¼­ ´ÙÀ½ ´ë»ç°¡ ³ª¿Â ¼ø°£ (number: Áö±İ ´ë»ç ¹øÈ£, 1ºÎÅÍ)
-    IEnumerator OnSayEnd();                      // ¸¶Áö¸· ´ë»ç¸¦ ÅÇÇÑ µÚ, ¸»Ç³¼±À» ´İ±â Àü¿¡
+    void OnSayStart(int total);                  // ì²« ëŒ€ì‚¬ê°€ ë‚˜ì˜¤ê¸° ì§ì „
+    void OnAdvance(int number, int total);       // íƒ­í•´ì„œ ë‹¤ìŒ ëŒ€ì‚¬ê°€ ë‚˜ì˜¨ ìˆœê°„ (number: ì§€ê¸ˆ ëŒ€ì‚¬ ë²ˆí˜¸, 1ë¶€í„°)
+    IEnumerator OnSayEnd();                      // ë§ˆì§€ë§‰ ëŒ€ì‚¬ë¥¼ íƒ­í•œ ë’¤, ë§í’ì„ ì„ ë‹«ê¸° ì „ì—
 }
 
-// ÀÎ»ç´ã´ç ½ÃÇè °á°ú ´ëÈ­ÀÇ ±äÀå°¨ ¼Ò¸®
-//   ½ÃÀÛ: µå·Ğ ·çÇÁ¸¦ ÀÛÀº º¼·ıÀ¸·Î
-//   ´ë»ç¸¦ ³Ñ±æ ¶§¸¶´Ù: ¹Úµ¿ ÇÑ ¹ø (1, 2 ¹ø°¥¾Æ) + µå·Ğ º¼·ı ÇÑ ´Ü°è ¾÷ (DOFade)
-//   ¸¶Áö¸· ÅÇ: rise Àç»ı ¡æ ³¡³ª¸é µå·Ğ ²ô°í ¡æ °á°ú ¿¬Ãâ
+// ì¸ì‚¬ë‹´ë‹¹ ì‹œí—˜ ê²°ê³¼ ëŒ€í™”ì˜ ê¸´ì¥ê° ì†Œë¦¬
+//   ì‹œì‘: ë“œë¡  ë£¨í”„ë¥¼ ì‘ì€ ë³¼ë¥¨ìœ¼ë¡œ
+//   ëŒ€ì‚¬ë¥¼ ë„˜ê¸¸ ë•Œë§ˆë‹¤: ë°•ë™ í•œ ë²ˆ (1, 2 ë²ˆê°ˆì•„) + ë“œë¡  ë³¼ë¥¨ í•œ ë‹¨ê³„ ì—… (DOFade)
+//   ë§ˆì§€ë§‰ íƒ­: rise ì¬ìƒ â†’ ëë‚˜ë©´ ë“œë¡  ë„ê³  â†’ ê²°ê³¼ ì—°ì¶œ
 public class TensionAudio : MonoBehaviour, ISayEvents
 {
-    [Title("¼Ò¸® ÆÄÀÏ")]
+    [Title("ì†Œë¦¬ íŒŒì¼")]
     [SerializeField, Required] AudioClip droneLoop;
-    [SerializeField, Required] AudioClip[] heartbeatLoops;   // ¹Úµ¿ ·çÇÁ, ´À¸° °ÍºÎÅÍ (58 ¡æ 72 ¡æ 86 ¡æ 100 ¡æ 114 ¡æ 128bpm). µå·Ğ º¼·ı ´Ü°è¿Í °°Àº ¼ø¼­
+    [SerializeField, Required] AudioClip[] heartbeatLoops;   // ë°•ë™ ë£¨í”„, ëŠë¦° ê²ƒë¶€í„° (58 â†’ 72 â†’ 86 â†’ 100 â†’ 114 â†’ 128bpm). ë“œë¡  ë³¼ë¥¨ ë‹¨ê³„ì™€ ê°™ì€ ìˆœì„œ
     [SerializeField, Required] AudioClip rise;
 
-    [Title("µå·Ğ º¼·ı ´Ü°è")]
+    [Title("ë“œë¡  ë³¼ë¥¨ ë‹¨ê³„")]
     [SerializeField] float[] levels = { 0.18f, 0.28f, 0.4f, 0.52f, 0.66f, 0.8f };
     [SerializeField, Min(0.01f)] float fadeTime = 0.3f;
 
-    [Title("±× ¹ÛÀÇ º¼·ı")]
+    [Title("ê·¸ ë°–ì˜ ë³¼ë¥¨")]
     [SerializeField, Range(0f, 1f)] float heartbeatVolume = 0.8f;
     [SerializeField, Range(0f, 1f)] float riseVolume = 0.9f;
 
-    AudioSource drone, heart, riser;   // ¹Úµ¿Àº AudioSource ÇÏ³ª·Î µ¹·Á¾´´Ù (»¡¸® ³Ñ°Üµµ °ãÃÄ ½×ÀÌÁö ¾ÊÀ½)
-    int heartLevel = -1;               // Áö±İ µ¹°í ÀÖ´Â ¹Úµ¿ ·çÇÁ ¹øÈ£
-    int level;                         // Áö±İ µå·Ğ ´Ü°è
+    AudioSource drone, heart, riser;   // ë°•ë™ì€ AudioSource í•˜ë‚˜ë¡œ ëŒë ¤ì“´ë‹¤ (ë¹¨ë¦¬ ë„˜ê²¨ë„ ê²¹ì³ ìŒ“ì´ì§€ ì•ŠìŒ)
+    int heartLevel = -1;               // ì§€ê¸ˆ ëŒê³  ìˆëŠ” ë°•ë™ ë£¨í”„ ë²ˆí˜¸
+    int level;                         // ì§€ê¸ˆ ë“œë¡  ë‹¨ê³„
 
     void Awake()
     {
         drone = Make(true);
         drone.clip = droneLoop;
-        heart = Make(true);   // ¹Úµ¿µµ ·çÇÁ
+        heart = Make(true);   // ë°•ë™ë„ ë£¨í”„
         riser = Make(false);
         riser.clip = rise;
     }
@@ -48,46 +48,46 @@ public class TensionAudio : MonoBehaviour, ISayEvents
         AudioSource s = gameObject.AddComponent<AudioSource>();
         s.playOnAwake = false;
         s.loop = loop;
-        s.spatialBlend = 0f;   // 2D ¼Ò¸®
+        s.spatialBlend = 0f;   // 2D ì†Œë¦¬
         return s;
     }
 
-    // ¹Úµ¿ ·çÇÁ ¹Ù²Ù±â (°°Àº AudioSource ÇÏ³ª¸¦ µ¹·Á¾´´Ù)
+    // ë°•ë™ ë£¨í”„ ë°”ê¾¸ê¸° (ê°™ì€ AudioSource í•˜ë‚˜ë¥¼ ëŒë ¤ì“´ë‹¤)
     void PlayHeart(int lv)
     {
         if (heartbeatLoops == null || heartbeatLoops.Length == 0) return;
 
         int i = Mathf.Min(lv, heartbeatLoops.Length - 1);
-        if (i == heartLevel && heart.isPlaying) return;   // °°Àº ¼Óµµ¸é ²÷Áö ¾Ê°í ÀÌ¾î¼­
+        if (i == heartLevel && heart.isPlaying) return;   // ê°™ì€ ì†ë„ë©´ ëŠì§€ ì•Šê³  ì´ì–´ì„œ
 
         heartLevel = i;
         heart.Stop();
         heart.clip = heartbeatLoops[i];
         heart.volume = heartbeatVolume;
-        heart.Play();   // »õ ·çÇÁ´Â Ã¹ ¹Úµ¿ºÎÅÍ ¡æ Å¬¸¯ÇÏ´Â ¼ø°£ Äô ÇÏ°í ¼Óµµ°¡ ¹Ù²ñ
+        heart.Play();   // ìƒˆ ë£¨í”„ëŠ” ì²« ë°•ë™ë¶€í„° â†’ í´ë¦­í•˜ëŠ” ìˆœê°„ ì¿µ í•˜ê³  ì†ë„ê°€ ë°”ë€œ
     }
 
     public void OnSayStart(int total)
     {
-        AudioManager.Ensure().StopBgm();   // ±äÀå°¨ÀÌ ½ÃÀÛµÇ¸é BGMÀº ¼­¼­È÷ ²¨Áü
+        AudioManager.Ensure().StopBgm();   // ê¸´ì¥ê°ì´ ì‹œì‘ë˜ë©´ BGMì€ ì„œì„œíˆ êº¼ì§
         level = 0;
         heartLevel = -1;
         drone.DOKill();
         drone.volume = 0f;
         drone.Play();
         drone.DOFade(levels[0], fadeTime).SetLink(gameObject);
-        PlayHeart(0);   // °¡Àå ´À¸° ¹Úµ¿ºÎÅÍ
+        PlayHeart(0);   // ê°€ì¥ ëŠë¦° ë°•ë™ë¶€í„°
     }
 
     public void OnAdvance(int number, int total)
     {
-        // µå·Ğ º¼·ı ´Ü°è: ceil(¹øÈ£ / ÀüÃ¼ ¡¿ ´Ü°è ¼ö) - 1  (Á¤¼ö °è»ê)
+        // ë“œë¡  ë³¼ë¥¨ ë‹¨ê³„: ceil(ë²ˆí˜¸ / ì „ì²´ Ã— ë‹¨ê³„ ìˆ˜) - 1  (ì •ìˆ˜ ê³„ì‚°)
         int lv = (number * levels.Length + total - 1) / total - 1;
-        level = Mathf.Max(level, Mathf.Clamp(lv, 0, levels.Length - 1));   // ³»·Á°¡Áö´Â ¾ÊÀ½
+        level = Mathf.Max(level, Mathf.Clamp(lv, 0, levels.Length - 1));   // ë‚´ë ¤ê°€ì§€ëŠ” ì•ŠìŒ
 
         drone.DOKill();
         drone.DOFade(levels[level], fadeTime).SetLink(gameObject);
-        PlayHeart(level);   // µå·Ğ°ú °°Àº ´Ü°èÀÇ ¹Úµ¿ ·çÇÁ·Î
+        PlayHeart(level);   // ë“œë¡ ê³¼ ê°™ì€ ë‹¨ê³„ì˜ ë°•ë™ ë£¨í”„ë¡œ
     }
 
     public IEnumerator OnSayEnd()
@@ -96,7 +96,7 @@ public class TensionAudio : MonoBehaviour, ISayEvents
         {
             riser.volume = riseVolume;
             riser.Play();
-            yield return new WaitForSeconds(rise.length);   // 2.5ÃÊ (±×µ¿¾È ¹Úµ¿Àº °¡Àå ºü¸¥ Ã¤·Î ÀÌ¾îÁü)
+            yield return new WaitForSeconds(rise.length);   // 2.5ì´ˆ (ê·¸ë™ì•ˆ ë°•ë™ì€ ê°€ì¥ ë¹ ë¥¸ ì±„ë¡œ ì´ì–´ì§)
         }
         drone.DOKill();
         drone.Stop();

@@ -1,39 +1,39 @@
-using DG.Tweening;
+ï»¿using DG.Tweening;
 using Sirenix.OdinInspector;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// ¿£µù »ó¼¼ ÆĞ³Î (ÅğÁ÷ Áõ¸í¼­): ÅğÁ÷Áõ¸í¼­¿¡¼­ ¸ğÀº Ä«µå¸¦ ´©¸£¸é ¿­¸²
-//   ¶ì »ö¡¤µµÀå: ÅÇ / º¸¾È µî±Ş¡¤ÅÂ±×: security / À¯Çü: cause ¡æ EndingManager / »çÀ¯¡¤ºñ°í: CSV
-//   È­¸é ¾Æ¹« °÷ÀÌ³ª ´©¸£¸é ´İÈû
-// ÀÌ ½ºÅ©¸³Æ®´Â Ç×»ó ÄÑÁø ¿ÀºêÁ§Æ®¿¡ ºÙÀÌ°í, ½ÇÁ¦ ÆĞ³Î(root)¸¸ ÄÑ°í ²ö´Ù
+// ì—”ë”© ìƒì„¸ íŒ¨ë„ (í‡´ì§ ì¦ëª…ì„œ): í‡´ì§ì¦ëª…ì„œì—ì„œ ëª¨ì€ ì¹´ë“œë¥¼ ëˆ„ë¥´ë©´ ì—´ë¦¼
+//   ë  ìƒ‰Â·ë„ì¥: íƒ­ / ë³´ì•ˆ ë“±ê¸‰Â·íƒœê·¸: security / ìœ í˜•: cause â†’ EndingManager / ì‚¬ìœ Â·ë¹„ê³ : CSV
+//   í™”ë©´ ì•„ë¬´ ê³³ì´ë‚˜ ëˆ„ë¥´ë©´ ë‹«í˜
+// ì´ ìŠ¤í¬ë¦½íŠ¸ëŠ” í•­ìƒ ì¼œì§„ ì˜¤ë¸Œì íŠ¸ì— ë¶™ì´ê³ , ì‹¤ì œ íŒ¨ë„(root)ë§Œ ì¼œê³  ëˆë‹¤
 public class EndingDetailPanel : MonoBehaviour
 {
-    [Title("±¸¼º")]
-    [SerializeField, Required] GameObject root;      // ¾îµÎ¿î ÆÇ + Áõ¸í¼­ (Ã³À½¿£ ²¨ µÒ)
-    [SerializeField, Required] Image dim;            // ¾îµÎ¿î ÆÇ (Button: ´©¸£¸é ´İÈû)
-    [SerializeField, Required] RectTransform paper;  // Áõ¸í¼­ (Åå Æ¢¾î³ª¿È)
+    [Title("êµ¬ì„±")]
+    [SerializeField, Required] GameObject root;      // ì–´ë‘ìš´ íŒ + ì¦ëª…ì„œ (ì²˜ìŒì—” êº¼ ë‘ )
+    [SerializeField, Required] Image dim;            // ì–´ë‘ìš´ íŒ (Button: ëˆ„ë¥´ë©´ ë‹«í˜)
+    [SerializeField, Required] RectTransform paper;  // ì¦ëª…ì„œ (í†¡ íŠ€ì–´ë‚˜ì˜´)
 
-    [Title("³»¿ë")]
-    [SerializeField, Required] Image band;           // ¸Ó¸® ¶ì (ÅÇ »ö)
-    [SerializeField, Required] Image portrait;           // ¿£µù ±×¸²
-    [SerializeField, Required] TMP_Text securityTxt; // º¸¾È µî±Ş
-    [SerializeField, Required] TMP_Text typeTxt;     // À¯Çü
-    [SerializeField, Required] TMP_Text reasonTxt;   // »çÀ¯
-    [SerializeField, Required] TMP_Text noteTxt;     // ºñ°í
-    [SerializeField, Required] TMP_Text bonusTxt;    // ¿À¸¥ÂÊ À§ ÅÂ±× (+1%)
+    [Title("ë‚´ìš©")]
+    [SerializeField, Required] Image band;           // ë¨¸ë¦¬ ë  (íƒ­ ìƒ‰)
+    [SerializeField, Required] Image portrait;           // ì—”ë”© ê·¸ë¦¼
+    [SerializeField, Required] TMP_Text securityTxt; // ë³´ì•ˆ ë“±ê¸‰
+    [SerializeField, Required] TMP_Text typeTxt;     // ìœ í˜•
+    [SerializeField, Required] TMP_Text reasonTxt;   // ì‚¬ìœ 
+    [SerializeField, Required] TMP_Text noteTxt;     // ë¹„ê³ 
+    [SerializeField, Required] TMP_Text bonusTxt;    // ì˜¤ë¥¸ìª½ ìœ„ íƒœê·¸ (+1%)
 
-    [Title("µµÀå")]
-    [SerializeField, Required] RectTransform stamp;  // µµÀå ¹­À½ (±ÛÀÚ + Å×µÎ¸®)
-    [SerializeField, Required] TMP_Text stampTxt;    // µµÀå ±ÛÀÚ (¼øÁ÷ / Åğ»ç / Æ¯¼ö)
-    [SerializeField] Graphic stampRing;              // µµÀå Å×µÎ¸® (ÀÖÀ¸¸é ÅÇ »ö)
-    [SerializeField] float stampAngle = -12f;        // µµÀå ±â¿ï±â
+    [Title("ë„ì¥")]
+    [SerializeField, Required] RectTransform stamp;  // ë„ì¥ ë¬¶ìŒ (ê¸€ì + í…Œë‘ë¦¬)
+    [SerializeField, Required] TMP_Text stampTxt;    // ë„ì¥ ê¸€ì (ìˆœì§ / í‡´ì‚¬ / íŠ¹ìˆ˜)
+    [SerializeField] Graphic stampRing;              // ë„ì¥ í…Œë‘ë¦¬ (ìˆìœ¼ë©´ íƒ­ ìƒ‰)
+    [SerializeField] float stampAngle = -12f;        // ë„ì¥ ê¸°ìš¸ê¸°
 
-    [Title("¿¬Ãâ")]
+    [Title("ì—°ì¶œ")]
     [SerializeField, Range(0f, 1f)] float dimAlpha = 0.6f;
     [SerializeField] float popDuration = 0.25f;
-    [SerializeField] float stampDelay = 0.15f;       // Áõ¸í¼­°¡ ¶á µÚ µµÀå Âï±â±îÁö
+    [SerializeField] float stampDelay = 0.15f;       // ì¦ëª…ì„œê°€ ëœ¬ ë’¤ ë„ì¥ ì°ê¸°ê¹Œì§€
 
     Sequence anim;
     CanvasGroup stampGroup;
@@ -59,7 +59,7 @@ public class EndingDetailPanel : MonoBehaviour
         anim = DOTween.Sequence().SetLink(gameObject)
             .Join(dim.DOFade(dimAlpha, popDuration))
             .Join(paper.DOScale(1f, popDuration).SetEase(Ease.OutBack));
-        if (!locked)   // ¸ø ¸ğÀº ¿£µù¿¡´Â µµÀåÀÌ ¾ø´Ù
+        if (!locked)   // ëª» ëª¨ì€ ì—”ë”©ì—ëŠ” ë„ì¥ì´ ì—†ë‹¤
             anim.AppendInterval(stampDelay)
                 .AppendCallback(() => stamp.gameObject.SetActive(true))
                 .Append(StampTween());
@@ -85,12 +85,12 @@ public class EndingDetailPanel : MonoBehaviour
         portrait.preserveAspect = true;
         portrait.gameObject.SetActive(!locked && e.portraitSprite != null);
 
-        if (locked)   // ¸ø ¸ğÀº ¿£µù: Á¤º¸´Â ???·Î, ºñ°í ÀÚ¸®¿¡ ÈùÆ®
+        if (locked)   // ëª» ëª¨ì€ ì—”ë”©: ì •ë³´ëŠ” ???ë¡œ, ë¹„ê³  ìë¦¬ì— íŒíŠ¸
         {
             securityTxt.text = "???";
             typeTxt.text = "???";
             reasonTxt.text = "???";
-            noteTxt.text = string.IsNullOrEmpty(e.hint) ? "¾ÆÁ÷ ¾Ë·ÁÁø ´Ü¼­°¡ ¾ø½À´Ï´Ù." : "[ÈùÆ®]\n" + e.hint.Replace("/", "\n");
+            noteTxt.text = string.IsNullOrEmpty(e.hint) ? "ì•„ì§ ì•Œë ¤ì§„ ë‹¨ì„œê°€ ì—†ìŠµë‹ˆë‹¤." : "[íŒíŠ¸]\n" + e.hint.Replace("/", "\n");
             bonusTxt.text = $"+{(int)e.security}%";
             return;
         }
@@ -98,7 +98,7 @@ public class EndingDetailPanel : MonoBehaviour
         securityTxt.text = e.security.ToString();
         typeTxt.text = EndingManager.TypeOf(e.cause);
         reasonTxt.text = e.reason;
-        noteTxt.text = string.IsNullOrEmpty(e.note) ? "" : e.note.Replace("/", "\n");   // CSVÀÇ / ¡æ ÁÙ¹Ù²Ş
+        noteTxt.text = string.IsNullOrEmpty(e.note) ? "" : e.note.Replace("/", "\n");   // CSVì˜ / â†’ ì¤„ë°”ê¿ˆ
         bonusTxt.text = $"+{(int)e.security}%";
 
         stampTxt.text = e.tab.ToString();
@@ -106,7 +106,7 @@ public class EndingDetailPanel : MonoBehaviour
         if (stampRing != null) stampRing.color = tabColor;
     }
 
-    // µµÀå: Å©°Ô ¶° ÀÖ´Ù°¡ Äç ÂïÈ÷°í, Á¾ÀÌ°¡ »ìÂ¦ Èçµé¸²
+    // ë„ì¥: í¬ê²Œ ë–  ìˆë‹¤ê°€ ì¾… ì°íˆê³ , ì¢…ì´ê°€ ì‚´ì§ í”ë“¤ë¦¼
     Sequence StampTween()
     {
         stamp.localRotation = Quaternion.Euler(0f, 0f, stampAngle);

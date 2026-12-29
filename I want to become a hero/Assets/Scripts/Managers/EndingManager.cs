@@ -1,62 +1,62 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using Sirenix.OdinInspector;
 using UnityEngine;
 
-// ¿£µù ¼öÁı(ÅğÁ÷Áõ¸í¼­) °ü¸®: ¸ğÀº ¿£µù, ½ÂÁø È®·ü º¸³Ê½º ÇÕ°è, Á¶°Ç È½¼ö, ÀúÀå
-//   ¼øÁ÷: ReportDeath(¿øÀÎ, ´ë»ó) ¡æ cause°¡ °°°í targetÀÌ ¸Â´Â(ºñ¾î ÀÖÀ¸¸é ¾Æ¹«³ª) ¿£µùÀ» ¸ğµÎ ¼öÁı
-//   Åğ»ç¡¤Æ¯¼ö: AddCount(id) ¡æ ÀÌ¹ø ÆÇ È½¼ö°¡ count ÀÌ»óÀÌ¸é ¼öÁı / Á¶°Ç ¾øÀÌ ¹Ù·Î ÁÖ·Á¸é Unlock(id)
-//   º¸³Ê½º: ¸ğÀº ¿£µùÀÇ bonus ÇÕ ¡æ CardManager.PromotionChance°¡ ÀĞÀ½
-//   ÀúÀå: persistentDataPath/endings.json (¸ğÀº ¿£µù id). ³ªÁß¿¡ ES3·Î ±³Ã¼
-// ¾ÀÀÌ ¹Ù²î¾îµµ À¯ÁöµÈ´Ù
+// ì—”ë”© ìˆ˜ì§‘(í‡´ì§ì¦ëª…ì„œ) ê´€ë¦¬: ëª¨ì€ ì—”ë”©, ìŠ¹ì§„ í™•ë¥  ë³´ë„ˆìŠ¤ í•©ê³„, ì¡°ê±´ íšŸìˆ˜, ì €ì¥
+//   ìˆœì§: ReportDeath(ì›ì¸, ëŒ€ìƒ) â†’ causeê°€ ê°™ê³  targetì´ ë§ëŠ”(ë¹„ì–´ ìˆìœ¼ë©´ ì•„ë¬´ë‚˜) ì—”ë”©ì„ ëª¨ë‘ ìˆ˜ì§‘
+//   í‡´ì‚¬Â·íŠ¹ìˆ˜: AddCount(id) â†’ ì´ë²ˆ íŒ íšŸìˆ˜ê°€ count ì´ìƒì´ë©´ ìˆ˜ì§‘ / ì¡°ê±´ ì—†ì´ ë°”ë¡œ ì£¼ë ¤ë©´ Unlock(id)
+//   ë³´ë„ˆìŠ¤: ëª¨ì€ ì—”ë”©ì˜ bonus í•© â†’ CardManager.PromotionChanceê°€ ì½ìŒ
+//   ì €ì¥: persistentDataPath/endings.json (ëª¨ì€ ì—”ë”© id). ë‚˜ì¤‘ì— ES3ë¡œ êµì²´
+// ì”¬ì´ ë°”ë€Œì–´ë„ ìœ ì§€ëœë‹¤
 public class EndingManager : PersistentSingleton<EndingManager>
 {
-    [Title("µ¥ÀÌÅÍ")]
+    [Title("ë°ì´í„°")]
     [SerializeField, Required] CardDatabase db;
 
-    [Title("À¯Çü (»ç¸Á ¿øÀÎº° ±Û. ÀÎ»ç±â·ÏÄ«µå¿Í ¿£µù »ó¼¼ ÆĞ³Î¿¡ Ç¥½Ã)")]
-    [SerializeField] string typeMonster = "¾÷¹«»ó ÀçÇØ";
-    [SerializeField] string typeBoss = "»ó»ç¿ÍÀÇ °¥µî";
-    [SerializeField] string typeTrap = "¾ÈÀü»ç°í";
-    [SerializeField] string typePoison = "°ú·Î";
-    [SerializeField] string typeQuestion = "¸éÁ¢ Å»¶ô";
-    [SerializeField] string typeNpc = "Ä«ÆäÀÎ °ú´Ù";
-    [SerializeField] string typeExam = "½ÃÇè Å»¶ô";
-    [SerializeField] string typeNone = "±âÅ¸";   // Á×Áö ¾ÊÀº ¿£µù (Åğ»ç, Æ¯¼ö)
+    [Title("ìœ í˜• (ì‚¬ë§ ì›ì¸ë³„ ê¸€. ì¸ì‚¬ê¸°ë¡ì¹´ë“œì™€ ì—”ë”© ìƒì„¸ íŒ¨ë„ì— í‘œì‹œ)")]
+    [SerializeField] string typeMonster = "ì—…ë¬´ìƒ ì¬í•´";
+    [SerializeField] string typeBoss = "ìƒì‚¬ì™€ì˜ ê°ˆë“±";
+    [SerializeField] string typeTrap = "ì•ˆì „ì‚¬ê³ ";
+    [SerializeField] string typePoison = "ê³¼ë¡œ";
+    [SerializeField] string typeQuestion = "ë©´ì ‘ íƒˆë½";
+    [SerializeField] string typeNpc = "ì¹´í˜ì¸ ê³¼ë‹¤";
+    [SerializeField] string typeExam = "ì‹œí—˜ íƒˆë½";
+    [SerializeField] string typeNone = "ê¸°íƒ€";   // ì£½ì§€ ì•Šì€ ì—”ë”© (í‡´ì‚¬, íŠ¹ìˆ˜)
 
-    const string OwnedKey = "endings.owned";   // ÀúÀå key (GameManager ÀúÀå Ã¢±¸¿¡ º¸°ü)
-    const string UnseenKey = "endings.unseen"; // ¸ğ¾ÒÁö¸¸ ¾ÆÁ÷ ¾È ´­·¯ º» ¿£µù
+    const string OwnedKey = "endings.owned";   // ì €ì¥ key (GameManager ì €ì¥ ì°½êµ¬ì— ë³´ê´€)
+    const string UnseenKey = "endings.unseen"; // ëª¨ì•˜ì§€ë§Œ ì•„ì§ ì•ˆ ëˆŒëŸ¬ ë³¸ ì—”ë”©
     readonly HashSet<string> unseen = new HashSet<string>();
 
     readonly Dictionary<string, EndingData> byId = new Dictionary<string, EndingData>();
     readonly HashSet<string> owned = new HashSet<string>();
-    readonly Dictionary<string, int> runCounts = new Dictionary<string, int>();   // ÀÌ¹ø ÆÇ Á¶°Ç È½¼ö (ÀúÀå ¾È ÇÔ)
-    readonly List<EndingData> justUnlocked = new List<EndingData>();             // ¹æ±İ ¸ğÀº ¿£µù (È£ÃâÇÒ ¶§¸¶´Ù »õ·Î)
-    readonly List<EndingData> runUnlocked = new List<EndingData>();   // ÀÌ¹ø ÆÇ¿¡ »õ·Î ¸ğÀº ¿£µù (°ÔÀÓ ¿À¹ö ¿µ¼öÁõ¿ë)
+    readonly Dictionary<string, int> runCounts = new Dictionary<string, int>();   // ì´ë²ˆ íŒ ì¡°ê±´ íšŸìˆ˜ (ì €ì¥ ì•ˆ í•¨)
+    readonly List<EndingData> justUnlocked = new List<EndingData>();             // ë°©ê¸ˆ ëª¨ì€ ì—”ë”© (í˜¸ì¶œí•  ë•Œë§ˆë‹¤ ìƒˆë¡œ)
+    readonly List<EndingData> runUnlocked = new List<EndingData>();   // ì´ë²ˆ íŒì— ìƒˆë¡œ ëª¨ì€ ì—”ë”© (ê²Œì„ ì˜¤ë²„ ì˜ìˆ˜ì¦ìš©)
 
-    public event Action Changed;   // »õ ¿£µùÀ» ¸ğÀ¸¸é (½ÂÁø È®·ü, ¹îÁö, ÆĞ³Î °»½Å¿ë)
+    public event Action Changed;   // ìƒˆ ì—”ë”©ì„ ëª¨ìœ¼ë©´ (ìŠ¹ì§„ í™•ë¥ , ë±ƒì§€, íŒ¨ë„ ê°±ì‹ ìš©)
 
-    public IReadOnlyList<EndingData> All => db.endings.rows;   // CSV ¼ø¼­ ±×´ë·Î (ÆĞ³Î Ç¥½Ã ¼ø¼­)
+    public IReadOnlyList<EndingData> All => db.endings.rows;   // CSV ìˆœì„œ ê·¸ëŒ€ë¡œ (íŒ¨ë„ í‘œì‹œ ìˆœì„œ)
     public int OwnedCount => owned.Count;
     public int TotalCount => byId.Count;
     public float TotalBonus { get; private set; }
     public bool IsOwned(string id) => owned.Contains(id);
-    public IReadOnlyList<EndingData> RunUnlocked => runUnlocked;   // ÀÌ¹ø ÆÇ¿¡ ¸ğÀº ¼ø¼­´ë·Î
+    public IReadOnlyList<EndingData> RunUnlocked => runUnlocked;   // ì´ë²ˆ íŒì— ëª¨ì€ ìˆœì„œëŒ€ë¡œ
     public bool IsNew(string id) => unseen.Contains(id);
-    public bool HasNew => unseen.Count > 0;   // ¾È ´­·¯ º» Ä«µå°¡ ÀÖ´ÂÁö
+    public bool HasNew => unseen.Count > 0;   // ì•ˆ ëˆŒëŸ¬ ë³¸ ì¹´ë“œê°€ ìˆëŠ”ì§€
 
-    // Ä«µå¸¦ ´­·¯ ºÃÀ¸¸é NEW ÇØÁ¦
+    // ì¹´ë“œë¥¼ ëˆŒëŸ¬ ë´¤ìœ¼ë©´ NEW í•´ì œ
     public void MarkSeen(string id)
     {
         if (!unseen.Remove(id)) return;
         Save();
-        Changed?.Invoke();   // »ç¿øÁõ ¾Ë¸² ´Ù½Ã È®ÀÎ
+        Changed?.Invoke();   // ì‚¬ì›ì¦ ì•Œë¦¼ ë‹¤ì‹œ í™•ì¸
     }
 
-    // °ÔÀÓ¿¡¼­ ÀĞ´Â °÷ (EndingManager°¡ ¾ø¾îµµ ¾ÈÀüÇÏ°Ô 0)
+    // ê²Œì„ì—ì„œ ì½ëŠ” ê³³ (EndingManagerê°€ ì—†ì–´ë„ ì•ˆì „í•˜ê²Œ 0)
     public static float Bonus => HasInstance ? Instance.TotalBonus : 0f;
 
-    // ¿øÀÎ ¡æ À¯Çü ±Û (EndingManager°¡ ¾øÀ¸¸é ºóÄ­)
+    // ì›ì¸ â†’ ìœ í˜• ê¸€ (EndingManagerê°€ ì—†ìœ¼ë©´ ë¹ˆì¹¸)
     public static string TypeOf(DeathCause cause) => HasInstance ? Instance.Type(cause) : "";
 
     public string Type(DeathCause cause)
@@ -77,38 +77,38 @@ public class EndingManager : PersistentSingleton<EndingManager>
     protected override void Awake()
     {
         base.Awake();
-        if (Instance != this) return;   // Áßº¹ÀÌ¶ó Áö¿öÁö´Â ÂÊ
+        if (Instance != this) return;   // ì¤‘ë³µì´ë¼ ì§€ì›Œì§€ëŠ” ìª½
 
         BuildIndex();
         Load();
     }
 
-    // ¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡ ¼öÁı ¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡
+    // â”€â”€â”€â”€â”€â”€â”€â”€â”€ ìˆ˜ì§‘ â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-    public IReadOnlyList<EndingData> ReportDeath(DeathCause cause, string target) => Report(EndingTab.¼øÁ÷, cause, target);
+    public IReadOnlyList<EndingData> ReportDeath(DeathCause cause, string target) => Report(EndingTab.ìˆœì§, cause, target);
 
-    // tab + cause°¡ ¸Â°í targetÀÌ ¸Â´Â(ºñ¾î ÀÖÀ¸¸é ¾Æ¹«³ª) ¿£µù ÇØ±İ
-    //   ¼øÁ÷: ReportDeath / ½ÂÁø ½ÃÇè ±âÈ¸ ¼ÒÁø ÇØ°í: Report(EndingTab.Åğ»ç, DeathCause.Exam)
+    // tab + causeê°€ ë§ê³  targetì´ ë§ëŠ”(ë¹„ì–´ ìˆìœ¼ë©´ ì•„ë¬´ë‚˜) ì—”ë”© í•´ê¸ˆ
+    //   ìˆœì§: ReportDeath / ìŠ¹ì§„ ì‹œí—˜ ê¸°íšŒ ì†Œì§„ í•´ê³ : Report(EndingTab.í‡´ì‚¬, DeathCause.Exam)
     public IReadOnlyList<EndingData> Report(EndingTab tab, DeathCause cause, string target = null)
     {
         justUnlocked.Clear();
         foreach (EndingData e in byId.Values)
         {
             if (e.tab != tab || e.cause != cause) continue;
-            if (!string.IsNullOrEmpty(e.target) && e.target != target) continue;   // targetÀÌ ºñ¾î ÀÖÀ¸¸é ±× ¿øÀÎ ÀüÃ¼
+            if (!string.IsNullOrEmpty(e.target) && e.target != target) continue;   // targetì´ ë¹„ì–´ ìˆìœ¼ë©´ ê·¸ ì›ì¸ ì „ì²´
             TryAdd(e);
         }
         Commit();
         return justUnlocked;
     }
 
-    // Åğ»ç¡¤Æ¯¼ö: Á¶°ÇÀÌ ÇÑ ¹ø ÀÏ¾î³¯ ¶§¸¶´Ù È£Ãâ (¿¹: AddCount("coffee")) ¡æ ÀÌ¹ø ÆÇ È½¼ö°¡ count ÀÌ»óÀÌ¸é ¼öÁı
+    // í‡´ì‚¬Â·íŠ¹ìˆ˜: ì¡°ê±´ì´ í•œ ë²ˆ ì¼ì–´ë‚  ë•Œë§ˆë‹¤ í˜¸ì¶œ (ì˜ˆ: AddCount("coffee")) â†’ ì´ë²ˆ íŒ íšŸìˆ˜ê°€ count ì´ìƒì´ë©´ ìˆ˜ì§‘
     public IReadOnlyList<EndingData> AddCount(string id, int amount = 1)
     {
         justUnlocked.Clear();
         if (!byId.TryGetValue(id, out EndingData e))
         {
-            Debug.LogError($"[EndingManager] '{id}' ¿£µùÀÌ Endings.csv¿¡ ¾ø½À´Ï´Ù.");
+            Debug.LogError($"[EndingManager] '{id}' ì—”ë”©ì´ Endings.csvì— ì—†ìŠµë‹ˆë‹¤.");
             return justUnlocked;
         }
 
@@ -121,14 +121,14 @@ public class EndingManager : PersistentSingleton<EndingManager>
         return justUnlocked;
     }
 
-    // Åğ»ç¡¤Æ¯¼ö: °ªÀÌ count ÀÌ»óÀÌ¸é ¼öÁı (¿¹: ´©Àû ±Ù¹« ÀÏ¼ö, ÀÌ¹ø ÆÇ¿¡ ¹ø ÄÚÀÎ). count´Â Endings.csvÀÇ count ¿­
-    //   ÀÌ¹Ì ¸ğ¾Ò°Å³ª ¾ÆÁ÷ ¸ğÀÚ¶ó¸é ¾Æ¹« ÀÏµµ ¾ø´Ù (¸Å ÅÏ ºÒ·¯µµ ¾ÈÀü)
+    // í‡´ì‚¬Â·íŠ¹ìˆ˜: ê°’ì´ count ì´ìƒì´ë©´ ìˆ˜ì§‘ (ì˜ˆ: ëˆ„ì  ê·¼ë¬´ ì¼ìˆ˜, ì´ë²ˆ íŒì— ë²ˆ ì½”ì¸). countëŠ” Endings.csvì˜ count ì—´
+    //   ì´ë¯¸ ëª¨ì•˜ê±°ë‚˜ ì•„ì§ ëª¨ìë¼ë©´ ì•„ë¬´ ì¼ë„ ì—†ë‹¤ (ë§¤ í„´ ë¶ˆëŸ¬ë„ ì•ˆì „)
     public void CheckReach(string id, int value)
     {
         if (owned.Contains(id)) return;
         if (!byId.TryGetValue(id, out EndingData e))
         {
-            Debug.LogError($"[EndingManager] '{id}' ¿£µùÀÌ Endings.csv¿¡ ¾ø½À´Ï´Ù.");
+            Debug.LogError($"[EndingManager] '{id}' ì—”ë”©ì´ Endings.csvì— ì—†ìŠµë‹ˆë‹¤.");
             return;
         }
         if (value < Mathf.Max(1, e.count)) return;
@@ -138,13 +138,13 @@ public class EndingManager : PersistentSingleton<EndingManager>
         Commit();
     }
 
-    // Á¶°Ç ¾øÀÌ ¹Ù·Î ¼öÁı (»õ·Î ¸ğ¾ÒÀ¸¸é true)
+    // ì¡°ê±´ ì—†ì´ ë°”ë¡œ ìˆ˜ì§‘ (ìƒˆë¡œ ëª¨ì•˜ìœ¼ë©´ true)
     public bool Unlock(string id)
     {
         justUnlocked.Clear();
         if (!byId.TryGetValue(id, out EndingData e))
         {
-            Debug.LogError($"[EndingManager] '{id}' ¿£µùÀÌ Endings.csv¿¡ ¾ø½À´Ï´Ù.");
+            Debug.LogError($"[EndingManager] '{id}' ì—”ë”©ì´ Endings.csvì— ì—†ìŠµë‹ˆë‹¤.");
             return false;
         }
         TryAdd(e);
@@ -152,18 +152,18 @@ public class EndingManager : PersistentSingleton<EndingManager>
         return justUnlocked.Count > 0;
     }
 
-    // ÀçÀÔ»çÇÒ ¶§: ÀÌ¹ø ÆÇ È½¼ö¿Í ÀÌ¹ø ÆÇ¿¡ ¸ğÀº ¸ñ·Ï ÃÊ±âÈ­ (¸ğÀº ¿£µù ÀÚÃ¼´Â ±×´ë·Î)
+    // ì¬ì…ì‚¬í•  ë•Œ: ì´ë²ˆ íŒ íšŸìˆ˜ì™€ ì´ë²ˆ íŒì— ëª¨ì€ ëª©ë¡ ì´ˆê¸°í™” (ëª¨ì€ ì—”ë”© ìì²´ëŠ” ê·¸ëŒ€ë¡œ)
     public void ResetRunCounts()
     {
         runCounts.Clear();
         runUnlocked.Clear();
     }
 
-    // ¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡ ³»ºÎ ¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡
+    // â”€â”€â”€â”€â”€â”€â”€â”€â”€ ë‚´ë¶€ â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
     void TryAdd(EndingData e)
     {
-        if (!owned.Add(e.id)) return;   // ÀÌ¹Ì ¸ğÀº ¿£µù
+        if (!owned.Add(e.id)) return;   // ì´ë¯¸ ëª¨ì€ ì—”ë”©
         justUnlocked.Add(e);
         runUnlocked.Add(e);
         unseen.Add(e.id);
@@ -172,7 +172,7 @@ public class EndingManager : PersistentSingleton<EndingManager>
     void Commit()
     {
         if (justUnlocked.Count == 0) return;
-        AudioManager.Play(Sfx.EndingUnlock);   // »õ ¿£µùÀ» ¾ò´Â ¼ø°£
+        AudioManager.Play(Sfx.EndingUnlock);   // ìƒˆ ì—”ë”©ì„ ì–»ëŠ” ìˆœê°„
         Recalc();
         Save();
         Changed?.Invoke();
@@ -183,8 +183,8 @@ public class EndingManager : PersistentSingleton<EndingManager>
         byId.Clear();
         foreach (EndingData e in db.endings.rows)
         {
-            if (string.IsNullOrEmpty(e.id)) { Debug.LogError($"[EndingManager] id°¡ ºó ¿£µùÀÌ ÀÖ½À´Ï´Ù: {e.name}"); continue; }
-            if (byId.ContainsKey(e.id)) { Debug.LogError($"[EndingManager] °°Àº id°¡ µÎ ¹ø ÀÖ½À´Ï´Ù: {e.id}"); continue; }
+            if (string.IsNullOrEmpty(e.id)) { Debug.LogError($"[EndingManager] idê°€ ë¹ˆ ì—”ë”©ì´ ìˆìŠµë‹ˆë‹¤: {e.name}"); continue; }
+            if (byId.ContainsKey(e.id)) { Debug.LogError($"[EndingManager] ê°™ì€ idê°€ ë‘ ë²ˆ ìˆìŠµë‹ˆë‹¤: {e.id}"); continue; }
             byId.Add(e.id, e);
         }
     }
@@ -201,7 +201,7 @@ public class EndingManager : PersistentSingleton<EndingManager>
     {
         owned.Clear();
         foreach (string id in GameManager.LoadValue(OwnedKey, new List<string>()))
-            if (byId.ContainsKey(id)) owned.Add(id);   // CSV¿¡¼­ Áö¿öÁø ¿£µùÀº ¹«½Ã
+            if (byId.ContainsKey(id)) owned.Add(id);   // CSVì—ì„œ ì§€ì›Œì§„ ì—”ë”©ì€ ë¬´ì‹œ
 
         unseen.Clear();
         foreach (string id in GameManager.LoadValue(UnseenKey, new List<string>()))
@@ -215,16 +215,16 @@ public class EndingManager : PersistentSingleton<EndingManager>
         GameManager.SaveValue(UnseenKey, new List<string>(unseen));
     }
 
-    // ¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡ Å×½ºÆ® (ÀÎ½ºÆåÅÍ) ¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡
+    // â”€â”€â”€â”€â”€â”€â”€â”€â”€ í…ŒìŠ¤íŠ¸ (ì¸ìŠ¤í™í„°) â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-    [ShowInInspector, ReadOnly, Title("ÇöÀç »óÅÂ (ÇÃ·¹ÀÌ Áß)")] string CountView => $"{OwnedCount} / {TotalCount}";
+    [ShowInInspector, ReadOnly, Title("í˜„ì¬ ìƒíƒœ (í”Œë ˆì´ ì¤‘)")] string CountView => $"{OwnedCount} / {TotalCount}";
     [ShowInInspector, ReadOnly] string BonusView => $"+{TotalBonus * 100f:0}%";
     [ShowInInspector, ReadOnly] List<string> OwnedView => new List<string>(owned);
     [ShowInInspector, ReadOnly] Dictionary<string, int> RunCountView => new Dictionary<string, int>(runCounts);
 
     public void TestUnlock(string id)
     {
-        Debug.Log(Unlock(id) ? $"[EndingManager] {id} ¼öÁı (º¸³Ê½º +{TotalBonus * 100f:0}%)" : $"[EndingManager] {id}: ÀÌ¹Ì ¸ğ¾Ò°Å³ª ¾øÀ½");
+        Debug.Log(Unlock(id) ? $"[EndingManager] {id} ìˆ˜ì§‘ (ë³´ë„ˆìŠ¤ +{TotalBonus * 100f:0}%)" : $"[EndingManager] {id}: ì´ë¯¸ ëª¨ì•˜ê±°ë‚˜ ì—†ìŒ");
     }
 
     public void ResetSave()
@@ -236,6 +236,6 @@ public class EndingManager : PersistentSingleton<EndingManager>
         Recalc();
         Save();
         Changed?.Invoke();
-        Debug.Log("[EndingManager] ¸ğÀº ¿£µùÀ» ÃÊ±âÈ­Çß½À´Ï´Ù.");
+        Debug.Log("[EndingManager] ëª¨ì€ ì—”ë”©ì„ ì´ˆê¸°í™”í–ˆìŠµë‹ˆë‹¤.");
     }
 }

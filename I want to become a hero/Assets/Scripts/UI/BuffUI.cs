@@ -1,35 +1,35 @@
-using System;
+ï»¿using System;
 using DG.Tweening;
 using Sirenix.OdinInspector;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// ÇÃ·¹ÀÌ¾î »óÅÂ(¹öÇÁ/µğ¹öÇÁ) Ç¥½Ã: ¾ÆÀÌÄÜ ¾È¿¡ ³²Àº È½¼ö
-// - È¿°ú°¡ »ı±â¸é Åå Æ¢¾î³ª¿À°í, È½¼ö°¡ ÁÙ¸é Åë Æ¢°í, ³¡³ª¸é ½ï »ç¶óÁø´Ù
-// - À§Ä¡¿Í Å©±â´Â LayoutManager°¡ °æÇèÄ¡ ¹Ù ¾Æ·¡¿¡ ¸ÂÃá´Ù
-// »ç¿ë: CardManager¿¡¼­ ÇÃ·¹ÀÌ¾î¸¦ ¸¸µç µÚ buffUI.Bind(player)
+// í”Œë ˆì´ì–´ ìƒíƒœ(ë²„í”„/ë””ë²„í”„) í‘œì‹œ: ì•„ì´ì½˜ ì•ˆì— ë‚¨ì€ íšŸìˆ˜
+// - íš¨ê³¼ê°€ ìƒê¸°ë©´ í†¡ íŠ€ì–´ë‚˜ì˜¤ê³ , íšŸìˆ˜ê°€ ì¤„ë©´ í†µ íŠ€ê³ , ëë‚˜ë©´ ì™ ì‚¬ë¼ì§„ë‹¤
+// - ìœ„ì¹˜ì™€ í¬ê¸°ëŠ” LayoutManagerê°€ ê²½í—˜ì¹˜ ë°” ì•„ë˜ì— ë§ì¶˜ë‹¤
+// ì‚¬ìš©: CardManagerì—ì„œ í”Œë ˆì´ì–´ë¥¼ ë§Œë“  ë’¤ buffUI.Bind(player)
 public class BuffUI : MonoBehaviour
 {
     [Serializable]
     public class Slot
     {
-        public RectTransform root;     // ¾ÆÀÌÄÜ + Á¡ ¹­À½ (ÄÑ°í ²ô´Â ´ÜÀ§)
-        public RectTransform icon;     // ¾ÆÀÌÄÜ (ÅëÅë Æ¢´Â ºÎºĞ)
-        public TMP_Text amountTxt;     // ¾ÆÀÌÄÜ ¾È ¼öÄ¡
-        public Image[] dots;           // ¾Æ·¡ Á¡µé (¿ŞÂÊºÎÅÍ ¼ø¼­´ë·Î, ÃÖ´ë È½¼ö¸¸Å­)
-        [System.NonSerialized] public Color onColor;   // ³²Àº È½¼ö Á¡ »ö (Awake¿¡¼­ GameColors·Î Á¤ÇÔ)
+        public RectTransform root;     // ì•„ì´ì½˜ + ì  ë¬¶ìŒ (ì¼œê³  ë„ëŠ” ë‹¨ìœ„)
+        public RectTransform icon;     // ì•„ì´ì½˜ (í†µí†µ íŠ€ëŠ” ë¶€ë¶„)
+        public TMP_Text amountTxt;     // ì•„ì´ì½˜ ì•ˆ ìˆ˜ì¹˜
+        public Image[] dots;           // ì•„ë˜ ì ë“¤ (ì™¼ìª½ë¶€í„° ìˆœì„œëŒ€ë¡œ, ìµœëŒ€ íšŸìˆ˜ë§Œí¼)
+        [System.NonSerialized] public Color onColor;   // ë‚¨ì€ íšŸìˆ˜ ì  ìƒ‰ (Awakeì—ì„œ GameColorsë¡œ ì •í•¨)
 
-        [NonSerialized] public int shown;     // Áö±İ Ç¥½Ã ÁßÀÎ ³²Àº È½¼ö (0 = ¼û±è)
-        [NonSerialized] public int total;     // Ã³À½ ¾ò¾úÀ» ¶§ È½¼ö (Á¡ °³¼ö)
+        [NonSerialized] public int shown;     // ì§€ê¸ˆ í‘œì‹œ ì¤‘ì¸ ë‚¨ì€ íšŸìˆ˜ (0 = ìˆ¨ê¹€)
+        [NonSerialized] public int total;     // ì²˜ìŒ ì–»ì—ˆì„ ë•Œ íšŸìˆ˜ (ì  ê°œìˆ˜)
     }
 
-    [Title("»óÅÂ")]
-    [SerializeField] Slot regen = new Slot();    // Àç»ı (ÃÊ·Ï)
-    [SerializeField] Slot poison = new Slot();   // µ¶ (º¸¶ó)
+    [Title("ìƒíƒœ")]
+    [SerializeField] Slot regen = new Slot();    // ì¬ìƒ (ì´ˆë¡)
+    [SerializeField] Slot poison = new Slot();   // ë… (ë³´ë¼)
 
-    [Title("Á¡")]
-    [SerializeField] Color offColor = new Color(0.608f, 0.671f, 0.698f);   // Áö³­ È½¼ö, Res64 #9BABB2
+    [Title("ì ")]
+    [SerializeField] Color offColor = new Color(0.608f, 0.671f, 0.698f);   // ì§€ë‚œ íšŸìˆ˜, Res64 #9BABB2
 
     Card_Player player;
 
@@ -38,7 +38,7 @@ public class BuffUI : MonoBehaviour
         regen.onColor = GameColors.I.green;
         poison.onColor = GameColors.I.purple;
 
-        // ÆÇ À§ Ä«µå Å¬¸¯À» ¸·Áö ¾Ê°Ô
+        // íŒ ìœ„ ì¹´ë“œ í´ë¦­ì„ ë§‰ì§€ ì•Šê²Œ
         foreach (Graphic g in GetComponentsInChildren<Graphic>(true))
             g.raycastTarget = false;
 
@@ -51,7 +51,7 @@ public class BuffUI : MonoBehaviour
         if (player != null) player.StatusChanged -= Refresh;
     }
 
-    // ÇÃ·¹ÀÌ¾î Ä«µå¿Í ¿¬°á (ÇÃ·¹ÀÌ¾î°¡ »õ·Î ¸¸µé¾îÁú ¶§¸¶´Ù È£Ãâ)
+    // í”Œë ˆì´ì–´ ì¹´ë“œì™€ ì—°ê²° (í”Œë ˆì´ì–´ê°€ ìƒˆë¡œ ë§Œë“¤ì–´ì§ˆ ë•Œë§ˆë‹¤ í˜¸ì¶œ)
     public void Bind(Card_Player p)
     {
         if (player != null) player.StatusChanged -= Refresh;
@@ -74,20 +74,20 @@ public class BuffUI : MonoBehaviour
         int prev = s.shown;
         if (turns == prev && amountText == s.amountTxt.text) return;
 
-        // »õ·Î »ı°å°Å³ª °°Àº Æ÷¼ÇÀ» ¶Ç ¸Ô¾î¼­ È½¼ö°¡ ´Ã¾úÀ¸¸é, Á¡ °³¼ö¸¦ »õ È½¼ö·Î
+        // ìƒˆë¡œ ìƒê²¼ê±°ë‚˜ ê°™ì€ í¬ì…˜ì„ ë˜ ë¨¹ì–´ì„œ íšŸìˆ˜ê°€ ëŠ˜ì—ˆìœ¼ë©´, ì  ê°œìˆ˜ë¥¼ ìƒˆ íšŸìˆ˜ë¡œ
         if (turns > prev) s.total = turns;
 
         RectTransform root = s.root;
         root.DOKill(true);
         s.icon.DOKill(true);
 
-        if (turns > 0 && prev == 0)              // »õ·Î »ı±è: ¹­À½Â° Åå Æ¢¾î³ª¿È
+        if (turns > 0 && prev == 0)              // ìƒˆë¡œ ìƒê¹€: ë¬¶ìŒì§¸ í†¡ íŠ€ì–´ë‚˜ì˜´
         {
             root.gameObject.SetActive(true);
             root.localScale = Vector3.zero;
             root.DOScale(1f, 0.25f).SetEase(Ease.OutBack).SetLink(root.gameObject);
         }
-        else if (turns > 0)                      // È½¼ö º¯È­: ¾ÆÀÌÄÜ Åë, ¹æ±İ ²¨Áø Á¡µµ Åë
+        else if (turns > 0)                      // íšŸìˆ˜ ë³€í™”: ì•„ì´ì½˜ í†µ, ë°©ê¸ˆ êº¼ì§„ ì ë„ í†µ
         {
             s.icon.localScale = Vector3.one;
             s.icon.DOPunchScale(Vector3.one * 0.3f, 0.3f, 6, 0.5f).SetLink(s.icon.gameObject);
@@ -100,7 +100,7 @@ public class BuffUI : MonoBehaviour
                 dot.DOPunchScale(Vector3.one * 0.5f, 0.3f, 6, 0.5f).SetLink(dot.gameObject);
             }
         }
-        else                                     // ³¡³²: ¹­À½Â° ½ï »ç¶óÁü
+        else                                     // ëë‚¨: ë¬¶ìŒì§¸ ì™ ì‚¬ë¼ì§
         {
             root.DOScale(0f, 0.2f).SetEase(Ease.InBack).SetLink(root.gameObject)
                 .OnComplete(() => root.gameObject.SetActive(false));
@@ -114,7 +114,7 @@ public class BuffUI : MonoBehaviour
         s.shown = turns;
     }
 
-    // Á¡: Ã³À½ È½¼ö¸¸Å­ º¸ÀÌ°í, ³²Àº È½¼ö´Â ¹öÇÁ »ö, Áö³­ È½¼ö´Â È¸»ö
+    // ì : ì²˜ìŒ íšŸìˆ˜ë§Œí¼ ë³´ì´ê³ , ë‚¨ì€ íšŸìˆ˜ëŠ” ë²„í”„ ìƒ‰, ì§€ë‚œ íšŸìˆ˜ëŠ” íšŒìƒ‰
     void RefreshDots(Slot s, int turns)
     {
         for (int i = 0; i < s.dots.Length; i++)

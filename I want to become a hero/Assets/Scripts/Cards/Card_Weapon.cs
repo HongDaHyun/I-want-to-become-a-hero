@@ -1,24 +1,24 @@
-using System.Collections;
+ï»¿using System.Collections;
 using DG.Tweening;
 using Sirenix.OdinInspector;
 using UnityEngine;
 
-// Ã¼·Â Ä­ ´ë½Å ³»±¸µµ¸¦ Ç¥½ÃÇÑ´Ù: ÇÁ¸®ÆÕÀÇ hpTxt¸¦ ³»±¸µµ ¾ÆÀÌÄÜ(¼è ÁÖ±«)ÀÇ ÅØ½ºÆ®¿¡ ¿¬°áÇÏ¸é µÈ´Ù
+// ì²´ë ¥ ì¹¸ ëŒ€ì‹  ë‚´êµ¬ë„ë¥¼ í‘œì‹œí•œë‹¤: í”„ë¦¬íŒ¹ì˜ hpTxtë¥¼ ë‚´êµ¬ë„ ì•„ì´ì½˜(ì‡  ì£¼ê´´)ì˜ í…ìŠ¤íŠ¸ì— ì—°ê²°í•˜ë©´ ëœë‹¤
 public class Card_Weapon : Card
 {
     public override CardType Type => CardType.Equipment;
 
-    [Title("³»±¸µµ ¾ÆÀÌÄÜ")]
-    [SerializeField, Required] Sprite durabilityNormal;    // ±âº» ¼è ÁÖ±«
-    [SerializeField, Required] Sprite durabilityCracked;   // ³»±¸µµ 1ÀÏ ¶§ ±İ °£ ¼è ÁÖ±«
+    [Title("ë‚´êµ¬ë„ ì•„ì´ì½˜")]
+    [SerializeField, Required] Sprite durabilityNormal;    // ê¸°ë³¸ ì‡  ì£¼ê´´
+    [SerializeField, Required] Sprite durabilityCracked;   // ë‚´êµ¬ë„ 1ì¼ ë•Œ ê¸ˆ ê°„ ì‡  ì£¼ê´´
 
     public EquipmentData Data { get; private set; }
-    public int Durability => Hp;   // ³»±¸µµ´Â CardÀÇ Hp Ä­À» ±×´ë·Î »ç¿ë
+    public int Durability => Hp;   // ë‚´êµ¬ë„ëŠ” Cardì˜ Hp ì¹¸ì„ ê·¸ëŒ€ë¡œ ì‚¬ìš©
 
     public void Setup(int index, EquipmentData data)
     {
         Data = data;
-        Init(index, data.name, data.sprite, hp: data.Durability, dmg: data.Dmg);   // Ã¼·Â Ä­ = ³»±¸µµ
+        Init(index, data.name, data.sprite, hp: data.Durability, dmg: data.Dmg);   // ì²´ë ¥ ì¹¸ = ë‚´êµ¬ë„
         RefreshDurabilityIcon();
     }
 
@@ -29,10 +29,10 @@ public class Card_Weapon : Card
         mainValueImg.sprite = Durability <= 1 ? durabilityCracked : durabilityNormal;
     }
 
-    // ÇÃ·¹ÀÌ¾î°¡ ÀÌ Àåºñ Ä«µå¿Í ºÎµúÈ÷¸é ¹Ù·Î Âø¿ëÇÑ´Ù (ÀÌ¹Ì ¹«±â°¡ ÀÖÀ¸¸é ±³Ã¼)
+    // í”Œë ˆì´ì–´ê°€ ì´ ì¥ë¹„ ì¹´ë“œì™€ ë¶€ë”ªíˆë©´ ë°”ë¡œ ì°©ìš©í•œë‹¤ (ì´ë¯¸ ë¬´ê¸°ê°€ ìˆìœ¼ë©´ êµì²´)
     public override IEnumerator OnInteract(Card_Player player, CardManager board)
     {
-        player.EquipWeapon(Data, Durability, Dmg);   // Ä«µå¿¡ ³²Àº ³»±¸µµ¿Í °ø°İ·ÂÀ¸·Î ÀåÂø
+        player.EquipWeapon(Data, Durability, Dmg);   // ì¹´ë“œì— ë‚¨ì€ ë‚´êµ¬ë„ì™€ ê³µê²©ë ¥ìœ¼ë¡œ ì¥ì°©
         yield return player.PlayEquip().WaitForCompletion();
     }
 }

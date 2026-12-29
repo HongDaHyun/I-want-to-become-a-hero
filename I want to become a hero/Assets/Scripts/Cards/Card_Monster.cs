@@ -1,4 +1,4 @@
-using System.Collections;
+ï»¿using System.Collections;
 using DG.Tweening;
 using UnityEngine;
 
@@ -7,37 +7,37 @@ public class Card_Monster : Card
     public override CardType Type => CardType.Monster;
     public override bool FacesPlayer => true;
 
-    // ÀÌ¹ø »óÈ£ÀÛ¿ëÀ¸·Î ¸ó½ºÅÍ°¡ Ã³Ä¡µÆ´ÂÁö ¡æ Ã³Ä¡µÆÀ» ¶§¸¸ ÇÃ·¹ÀÌ¾î°¡ ÀÌ Ä­À¸·Î ÀÌµ¿ÇÑ´Ù
+    // ì´ë²ˆ ìƒí˜¸ì‘ìš©ìœ¼ë¡œ ëª¬ìŠ¤í„°ê°€ ì²˜ì¹˜ëëŠ”ì§€ â†’ ì²˜ì¹˜ëì„ ë•Œë§Œ í”Œë ˆì´ì–´ê°€ ì´ ì¹¸ìœ¼ë¡œ ì´ë™í•œë‹¤
     bool defeated;
 
-    [Header("Æ¯¼º")]
-    [SerializeField] int stealPerTurn = 1;   // °íºí¸°: ÅÏ¸¶´Ù ÈÉÄ¡´Â ¾ç
-    [SerializeField] int escapeAfter = 3;    // °íºí¸°: ÀÌ¸¸Å­ ÈÉÄ¡¸é µµ¸Á
-    [SerializeField] int reviveTurns = 3;    // ÇØ°ñ: »À´õ¹Ì°¡ ºÎÈ°ÇÏ±â±îÁö ÅÏ
+    [Header("íŠ¹ì„±")]
+    [SerializeField] int stealPerTurn = 1;   // ê³ ë¸”ë¦°: í„´ë§ˆë‹¤ í›”ì¹˜ëŠ” ì–‘
+    [SerializeField] int escapeAfter = 3;    // ê³ ë¸”ë¦°: ì´ë§Œí¼ í›”ì¹˜ë©´ ë„ë§
+    [SerializeField] int reviveTurns = 3;    // í•´ê³¨: ë¼ˆë”ë¯¸ê°€ ë¶€í™œí•˜ê¸°ê¹Œì§€ í„´
 
     MonsterData mData;
     MonsterTrait trait;
-    public int Stolen { get; private set; }   // °íºí¸°ÀÌ ÈÉÄ£ ÄÚÀÎ (Ã³Ä¡ÇÏ¸é µ¹·ÁÁÜ)
+    public int Stolen { get; private set; }   // ê³ ë¸”ë¦°ì´ í›”ì¹œ ì½”ì¸ (ì²˜ì¹˜í•˜ë©´ ëŒë ¤ì¤Œ)
     int stealCount, reviveLeft;
-    bool bones, revived;                      // »À´õ¹Ì »óÅÂ / ÀÌ¹Ì ÇÑ ¹ø ºÎÈ°ÇßÀ½
+    bool bones, revived;                      // ë¼ˆë”ë¯¸ ìƒíƒœ / ì´ë¯¸ í•œ ë²ˆ ë¶€í™œí–ˆìŒ
 
-    bool WillRise => trait == MonsterTrait.Undead && !revived;   // Áö±İ ¾²·¯Áö¸é »À´õ¹Ì°¡ µÇ´Â°¡
-    const string BoneName = "»À´õ¹Ì";
+    bool WillRise => trait == MonsterTrait.Undead && !revived;   // ì§€ê¸ˆ ì“°ëŸ¬ì§€ë©´ ë¼ˆë”ë¯¸ê°€ ë˜ëŠ”ê°€
+    const string BoneName = "ë¼ˆë”ë¯¸";
 
-    public override bool AdvanceAfterInteract => false;   // Ã³Ä¡ÇØµµ ÇÃ·¹ÀÌ¾î´Â ÀÌµ¿ÇÏÁö ¾ÊÀ½ (ÀÚ¸®¿¡ ÄÚÀÎ Ä«µå°¡ »ı±è)
+    public override bool AdvanceAfterInteract => false;   // ì²˜ì¹˜í•´ë„ í”Œë ˆì´ì–´ëŠ” ì´ë™í•˜ì§€ ì•ŠìŒ (ìë¦¬ì— ì½”ì¸ ì¹´ë“œê°€ ìƒê¹€)
 
-    // Ã³Ä¡ ½Ã °æÇèÄ¡ (= Áª °³¼ö) = ÃÖ´ë Ã¼·Â ¡À 2 (Á¤¼ö ³ª´°¼ÀÀÌ¶ó ÀÚµ¿ ³»¸², ÃÖ¼Ò 1°³)
+    // ì²˜ì¹˜ ì‹œ ê²½í—˜ì¹˜ (= ì ¬ ê°œìˆ˜) = ìµœëŒ€ ì²´ë ¥ Ã· 2 (ì •ìˆ˜ ë‚˜ëˆ—ì…ˆì´ë¼ ìë™ ë‚´ë¦¼, ìµœì†Œ 1ê°œ)
     public int Exp => Mathf.Max(1, MaxHp / 2);
 
-    // Ã¼·Â = CSV Ã¼·Â ¡¾ ½ºÅ×ÀÌÁö ·¹º§ (Card.RollByStage)
-    // fixedHp: 0º¸´Ù Å©¸é ¹«ÀÛÀ§ ´ë½Å ÀÌ Ã¼·Â (Æ©Åä¸®¾ó)
+    // ì²´ë ¥ = CSV ì²´ë ¥ Â± ìŠ¤í…Œì´ì§€ ë ˆë²¨ (Card.RollByStage)
+    // fixedHp: 0ë³´ë‹¤ í¬ë©´ ë¬´ì‘ìœ„ ëŒ€ì‹  ì´ ì²´ë ¥ (íŠœí† ë¦¬ì–¼)
     public void Setup(int index, MonsterData data, int fixedHp = 0, bool noTrait = false)
     {
         this.mData = data;
         trait = noTrait ? MonsterTrait.None : data.trait;
         Init(index, data.name, data.sprite, data.hurtSprite,
-             hp: fixedHp > 0 ? fixedHp : RollByStage(data.hp), id: data.id);   // ¸ó½ºÅÍ´Â °ø°İ·Â ¾øÀ½
-        ShowCount(trait == MonsterTrait.Thief, escapeAfter);   // °íºí¸°¸¸ Ä«¿îÆ® ¾ÆÀÌÄÜ (µµ¸Á°¡±â±îÁö ³²Àº È½¼ö)
+             hp: fixedHp > 0 ? fixedHp : RollByStage(data.hp), id: data.id);   // ëª¬ìŠ¤í„°ëŠ” ê³µê²©ë ¥ ì—†ìŒ
+        ShowCount(trait == MonsterTrait.Thief, escapeAfter);   // ê³ ë¸”ë¦°ë§Œ ì¹´ìš´íŠ¸ ì•„ì´ì½˜ (ë„ë§ê°€ê¸°ê¹Œì§€ ë‚¨ì€ íšŸìˆ˜)
     }
 
     public MonsterData Data => mData;
@@ -49,12 +49,12 @@ public class Card_Monster : Card
         bones = false; revived = false;
     }
 
-    // ÇÃ·¹ÀÌ¾î°¡ ÀÌ ¸ó½ºÅÍ¿Í ºÎµúÇûÀ» ¶§
+    // í”Œë ˆì´ì–´ê°€ ì´ ëª¬ìŠ¤í„°ì™€ ë¶€ë”ªí˜”ì„ ë•Œ
     public override IEnumerator OnInteract(Card_Player player, CardManager board)
     {
         defeated = false;
 
-        if (bones)   // »À´õ¹Ì¸¦ ¹âÀ½ ¡æ ¿ÏÀü Ã³Ä¡
+        if (bones)   // ë¼ˆë”ë¯¸ë¥¼ ë°ŸìŒ â†’ ì™„ì „ ì²˜ì¹˜
         {
             yield return Stomp(player, board);
             yield break;
@@ -64,65 +64,65 @@ public class Card_Monster : Card
             yield return FightWithWeapon(player, board);
         else
         {
-            EquipEffect shieldFx = player.ShieldFx;   // ÀÌ¹ø °ø°İ¿¡ ¹æÆĞ°¡ ºÎ¼­Áú ¼ö ÀÖ¾î ¹Ì¸® °¡Á®¿È
+            EquipEffect shieldFx = player.ShieldFx;   // ì´ë²ˆ ê³µê²©ì— ë°©íŒ¨ê°€ ë¶€ì„œì§ˆ ìˆ˜ ìˆì–´ ë¯¸ë¦¬ ê°€ì ¸ì˜´
             yield return FightBareHanded(player, board);
             if (defeated && !WillRise) yield return shieldFx.OnKill(player, board, this);
         }
 
-        if (defeated && WillRise)   // ÇØ°ñ: Ã³Ä¡ ´ë½Å »À´õ¹Ì
+        if (defeated && WillRise)   // í•´ê³¨: ì²˜ì¹˜ ëŒ€ì‹  ë¼ˆë”ë¯¸
         {
             defeated = false;
             yield return BecomeBones(board);
         }
-        else if (!defeated && !IsDead && !player.IsDead)   // »ì¾Æ³²À½ ¡æ Áã µµÁÖ / ½½¶óÀÓ ºĞ¿­
+        else if (!defeated && !IsDead && !player.IsDead)   // ì‚´ì•„ë‚¨ìŒ â†’ ì¥ ë„ì£¼ / ìŠ¬ë¼ì„ ë¶„ì—´
         {
             yield return OnSurvived(board);
         }
 
-        if (defeated) yield return board.ReplaceCard(this);   // Ãß°¡: Ã³Ä¡ ¡æ ÀÌ ÀÚ¸®¿¡ ÄÚÀÎ Ä«µå
+        if (defeated) yield return board.ReplaceCard(this);   // ì¶”ê°€: ì²˜ì¹˜ â†’ ì´ ìë¦¬ì— ì½”ì¸ ì¹´ë“œ
     }
 
-    // ¹«±â°¡ ÀÖÀ» ¶§: ÇÃ·¹ÀÌ¾î°¡ °ø°İÇØ¼­ ¸ó½ºÅÍ Ã¼·ÂÀ» ±ğ°í, ¹«±â ³»±¸µµ°¡ 1 ÁÙ¾îµç´Ù
-    //   ¸ó½ºÅÍ Ã¼·Â ¡Â °ø°İ·Â ¡æ Ã³Ä¡ (ÇÃ·¹ÀÌ¾î°¡ ÀÌ Ä­À¸·Î ÀÌµ¿)
-    //   ¸ó½ºÅÍ Ã¼·Â > °ø°İ·Â ¡æ Ã¼·Â¸¸ ±ğÀÌ°í ±× ÀÚ¸®¿¡ ³²´Â´Ù (ÇÃ·¹ÀÌ¾î´Â ÀÌµ¿ÇÏÁö ¾ÊÀ½)
-    //   ³»±¸µµ°¡ 0ÀÌ µÇ¸é ¹«±â°¡ »ç¶óÁø´Ù
+    // ë¬´ê¸°ê°€ ìˆì„ ë•Œ: í”Œë ˆì´ì–´ê°€ ê³µê²©í•´ì„œ ëª¬ìŠ¤í„° ì²´ë ¥ì„ ê¹ê³ , ë¬´ê¸° ë‚´êµ¬ë„ê°€ 1 ì¤„ì–´ë“ ë‹¤
+    //   ëª¬ìŠ¤í„° ì²´ë ¥ â‰¤ ê³µê²©ë ¥ â†’ ì²˜ì¹˜ (í”Œë ˆì´ì–´ê°€ ì´ ì¹¸ìœ¼ë¡œ ì´ë™)
+    //   ëª¬ìŠ¤í„° ì²´ë ¥ > ê³µê²©ë ¥ â†’ ì²´ë ¥ë§Œ ê¹ì´ê³  ê·¸ ìë¦¬ì— ë‚¨ëŠ”ë‹¤ (í”Œë ˆì´ì–´ëŠ” ì´ë™í•˜ì§€ ì•ŠìŒ)
+    //   ë‚´êµ¬ë„ê°€ 0ì´ ë˜ë©´ ë¬´ê¸°ê°€ ì‚¬ë¼ì§„ë‹¤
     IEnumerator FightWithWeapon(Card_Player player, CardManager board)
     {
         int dmg = player.Dmg;
-        EquipEffect fx = player.WeaponFx;   // ¹«±â°¡ ºÎ¼­Áö±â Àü¿¡ ¹Ì¸® °¡Á®¿È
+        EquipEffect fx = player.WeaponFx;   // ë¬´ê¸°ê°€ ë¶€ì„œì§€ê¸° ì „ì— ë¯¸ë¦¬ ê°€ì ¸ì˜´
         int hpBefore = player.Hp;
 
         Sequence atk = DOTween.Sequence().SetLink(gameObject);
         atk.Append(player.PlayAttack());
-        atk.InsertCallback(0.15f, () =>   // ÇÃ·¹ÀÌ¾îÀÇ µ¹ÁøÀÌ ´ê´Â ¼ø°£
+        atk.InsertCallback(0.15f, () =>   // í”Œë ˆì´ì–´ì˜ ëŒì§„ì´ ë‹¿ëŠ” ìˆœê°„
         {
-            int overkill = dmg - Hp;       // ¸ó½ºÅÍ ³²Àº Ã¼·Âº¸´Ù ³ÑÄ£ ÇÇÇØ
+            int overkill = dmg - Hp;       // ëª¬ìŠ¤í„° ë‚¨ì€ ì²´ë ¥ë³´ë‹¤ ë„˜ì¹œ í”¼í•´
             TakeDmg(dmg);
             board.PlayHitFx(this, dmg);
-            fx.OnAttack(player, board, overkill);   // °ø°İ È¿°ú (ÈíÇ÷ µî)
-            player.UseWeapon();            // ³»±¸µµ -1 (0ÀÌ µÇ¸é ¹«±â ÇØÁ¦)
+            fx.OnAttack(player, board, overkill);   // ê³µê²© íš¨ê³¼ (í¡í˜ˆ ë“±)
+            player.UseWeapon();            // ë‚´êµ¬ë„ -1 (0ì´ ë˜ë©´ ë¬´ê¸° í•´ì œ)
         });
         atk.Insert(0.15f, PlayHit());
         yield return atk.WaitForCompletion();
 
-        if (player.Hp > hpBefore) yield return player.PlayHeal().WaitForCompletion();   // È¸º¹ÇßÀ¸¸é ÇÏÆ® ÅëÅë
+        if (player.Hp > hpBefore) yield return player.PlayHeal().WaitForCompletion();   // íšŒë³µí–ˆìœ¼ë©´ í•˜íŠ¸ í†µí†µ
 
         defeated = IsDead;
         if (defeated && !WillRise)
         {
             board.PlayExpGems(this, Exp);
-            yield return fx.OnKill(player, board, this);   // Ã³Ä¡ È¿°ú
+            yield return fx.OnKill(player, board, this);   // ì²˜ì¹˜ íš¨ê³¼
         }
     }
 
-    // ¹«±â°¡ ¾øÀ» ¶§: ¸ó½ºÅÍÀÇ ÇöÀç Ã¼·Â¸¸Å­ ÇÃ·¹ÀÌ¾î°¡ ÇÇÇØ¸¦ ÀÔ´Â´Ù
-    //   ¸ó½ºÅÍ Ã¼·Â < ÇÃ·¹ÀÌ¾î Ã¼·Â ¡æ ÇÇÇØ¸¦ ÀÔ°í ¸ó½ºÅÍ¸¦ Àâ´Â´Ù
-    //   ¸ó½ºÅÍ Ã¼·Â ¡Ã ÇÃ·¹ÀÌ¾î Ã¼·Â ¡æ Ã¼·ÂÀÌ 0ÀÌ µÇ¾î °ÔÀÓ ¿À¹ö (ÆÇÁ¤Àº CardManager°¡ ÇÔ)
+    // ë¬´ê¸°ê°€ ì—†ì„ ë•Œ: ëª¬ìŠ¤í„°ì˜ í˜„ì¬ ì²´ë ¥ë§Œí¼ í”Œë ˆì´ì–´ê°€ í”¼í•´ë¥¼ ì…ëŠ”ë‹¤
+    //   ëª¬ìŠ¤í„° ì²´ë ¥ < í”Œë ˆì´ì–´ ì²´ë ¥ â†’ í”¼í•´ë¥¼ ì…ê³  ëª¬ìŠ¤í„°ë¥¼ ì¡ëŠ”ë‹¤
+    //   ëª¬ìŠ¤í„° ì²´ë ¥ â‰¥ í”Œë ˆì´ì–´ ì²´ë ¥ â†’ ì²´ë ¥ì´ 0ì´ ë˜ì–´ ê²Œì„ ì˜¤ë²„ (íŒì •ì€ CardManagerê°€ í•¨)
     IEnumerator FightBareHanded(Card_Player player, CardManager board)
     {
         int dmg = Hp;
 
-        // ¹æÆĞ ¹æ¾îµµº¸´Ù ¼¾ ¸ó½ºÅÍ: ¹æÆĞ°¡ ¸·¾Æ³½ ¸¸Å­ ¸ó½ºÅÍµµ ±ğÀÌ°í, ¹æÆĞ´Â ºÎ¼­Áö°í, ´ÙÀ½ ÅÏÀ¸·Î (¿Ïº® ¹æ¾î ¹æÆĞ´Â Á¦¿Ü)
+        // ë°©íŒ¨ ë°©ì–´ë„ë³´ë‹¤ ì„¼ ëª¬ìŠ¤í„°: ë°©íŒ¨ê°€ ë§‰ì•„ë‚¸ ë§Œí¼ ëª¬ìŠ¤í„°ë„ ê¹ì´ê³ , ë°©íŒ¨ëŠ” ë¶€ì„œì§€ê³ , ë‹¤ìŒ í„´ìœ¼ë¡œ (ì™„ë²½ ë°©ì–´ ë°©íŒ¨ëŠ” ì œì™¸)
         if (player.HasShield && (!player.ShieldFx.BlocksAll || this is Card_Boss) && dmg > player.ShieldDef)
         {
             yield return BlockWithShield(player, board);
@@ -131,54 +131,54 @@ public class Card_Monster : Card
 
         Sequence atk = DOTween.Sequence().SetLink(gameObject);
         atk.Append(PlayAttack());
-        atk.InsertCallback(0.15f, () =>   // ¸ó½ºÅÍÀÇ µ¹ÁøÀÌ ´ê´Â ¼ø°£
+        atk.InsertCallback(0.15f, () =>   // ëª¬ìŠ¤í„°ì˜ ëŒì§„ì´ ë‹¿ëŠ” ìˆœê°„
         {
             player.SetLastHit(this is Card_Boss ? DeathCause.Boss : DeathCause.Monster, this);
-            player.TakeHit(dmg, out int blocked, out int hpLoss);   // ¹æÆĞ°¡ ¸ÕÀú ¸·´Â´Ù
+            player.TakeHit(dmg, out int blocked, out int hpLoss);   // ë°©íŒ¨ê°€ ë¨¼ì € ë§‰ëŠ”ë‹¤
             if (hpLoss > 0) board.PlayHitFx(player, hpLoss);
-            player.PlayHit(hpLoss == 0);                             // ´Ù ¸·¾ÒÀ¸¸é ÇÏ´Ã»ö
+            player.PlayHit(hpLoss == 0);                             // ë‹¤ ë§‰ì•˜ìœ¼ë©´ í•˜ëŠ˜ìƒ‰
         });
         yield return atk.WaitForCompletion();
 
         defeated = !player.IsDead;
         if (defeated)
         {
-            TakeDmg(Hp);                     // ¸Ç¼ÕÀ¸·Î Àâ¾Æµµ ¾²·¯Áø °Í ¡æ Ã¼·Â 0 (Ã³Ä¡ Áı°è, »ç¶óÁö±â Àü ¼ıÀÚµµ 0)
+            TakeDmg(Hp);                     // ë§¨ì†ìœ¼ë¡œ ì¡ì•„ë„ ì“°ëŸ¬ì§„ ê²ƒ â†’ ì²´ë ¥ 0 (ì²˜ì¹˜ ì§‘ê³„, ì‚¬ë¼ì§€ê¸° ì „ ìˆ«ìë„ 0)
             if (!WillRise) board.PlayExpGems(this, Exp);
         }
     }
 
-    // ¹æÆĞ·Î ³ª´² ¸·±â: ¸ó½ºÅÍ°¡ °ø°İ ¡æ ¹æÆĞ°¡ ¹æ¾îµµ¸¸Å­ ¸·°í ºÎ¼­Áü ¡æ ¸·¾Æ³½ ¸¸Å­ ¸ó½ºÅÍ Ã¼·Â °¨¼Ò
-    //   ÇÃ·¹ÀÌ¾î Ã¼·ÂÀº ±×´ë·Î, ¸ó½ºÅÍ´Â ³²°í ÇÃ·¹ÀÌ¾î´Â ÀÌµ¿ÇÏÁö ¾ÊÀ½ (´ÙÀ½ ÅÏ)
+    // ë°©íŒ¨ë¡œ ë‚˜ëˆ  ë§‰ê¸°: ëª¬ìŠ¤í„°ê°€ ê³µê²© â†’ ë°©íŒ¨ê°€ ë°©ì–´ë„ë§Œí¼ ë§‰ê³  ë¶€ì„œì§ â†’ ë§‰ì•„ë‚¸ ë§Œí¼ ëª¬ìŠ¤í„° ì²´ë ¥ ê°ì†Œ
+    //   í”Œë ˆì´ì–´ ì²´ë ¥ì€ ê·¸ëŒ€ë¡œ, ëª¬ìŠ¤í„°ëŠ” ë‚¨ê³  í”Œë ˆì´ì–´ëŠ” ì´ë™í•˜ì§€ ì•ŠìŒ (ë‹¤ìŒ í„´)
     IEnumerator BlockWithShield(Card_Player player, CardManager board)
     {
         int def = player.ShieldDef;
 
         Sequence atk = DOTween.Sequence().SetLink(gameObject);
         atk.Append(PlayAttack());
-        atk.InsertCallback(0.15f, () =>   // ¸ó½ºÅÍÀÇ µ¹ÁøÀÌ ¹æÆĞ¿¡ ´ê´Â ¼ø°£
+        atk.InsertCallback(0.15f, () =>   // ëª¬ìŠ¤í„°ì˜ ëŒì§„ì´ ë°©íŒ¨ì— ë‹¿ëŠ” ìˆœê°„
         {
-            player.TakeHit(def, out _, out _);   // ¹æ¾îµµ¸¸Å­¸¸ ¡æ ¹æÆĞ°¡ ÀüºÎ ¸·°í 0ÀÌ µÇ¾î ºÎ¼­Áü
-            TakeDmg(def);                        // ¸·¾Æ³½ ¸¸Å­ ¸ó½ºÅÍ Ã¼·Â °¨¼Ò
+            player.TakeHit(def, out _, out _);   // ë°©ì–´ë„ë§Œí¼ë§Œ â†’ ë°©íŒ¨ê°€ ì „ë¶€ ë§‰ê³  0ì´ ë˜ì–´ ë¶€ì„œì§
+            TakeDmg(def);                        // ë§‰ì•„ë‚¸ ë§Œí¼ ëª¬ìŠ¤í„° ì²´ë ¥ ê°ì†Œ
             board.PlayHitFx(this, def);
-            player.PlayHit(true);                // ÇÃ·¹ÀÌ¾î´Â ÇÏ´Ã»öÀ¸·Î Èçµé¸² (ÇÇÇØ ¾øÀ½)
+            player.PlayHit(true);                // í”Œë ˆì´ì–´ëŠ” í•˜ëŠ˜ìƒ‰ìœ¼ë¡œ í”ë“¤ë¦¼ (í”¼í•´ ì—†ìŒ)
         });
-        atk.Insert(0.15f, PlayHit(false, true));   // ¸ó½ºÅÍ´Â ¼Ò¸® ¾øÀÌ ¿¬Ãâ¸¸ (¹æÆĞ ¼Ò¸®¸¸ ³ªµµ·Ï)
+        atk.Insert(0.15f, PlayHit(false, true));   // ëª¬ìŠ¤í„°ëŠ” ì†Œë¦¬ ì—†ì´ ì—°ì¶œë§Œ (ë°©íŒ¨ ì†Œë¦¬ë§Œ ë‚˜ë„ë¡)
         yield return atk.WaitForCompletion();
 
-        defeated = false;   // ¸ó½ºÅÍ´Â ³²À½ ¡æ ÀÌ Ä­À¸·Î ÀÌµ¿ÇÏÁö ¾ÊÀ½
+        defeated = false;   // ëª¬ìŠ¤í„°ëŠ” ë‚¨ìŒ â†’ ì´ ì¹¸ìœ¼ë¡œ ì´ë™í•˜ì§€ ì•ŠìŒ
     }
 
-    // ¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡ Æ¯¼º ¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡
+    // â”€â”€â”€â”€â”€â”€â”€â”€â”€ íŠ¹ì„± â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-    // ÅÏÀÌ ³¡³¯ ¶§: °íºí¸° µµµÏÁú / »À´õ¹Ì ºÎÈ° Ä«¿îÆ®
+    // í„´ì´ ëë‚  ë•Œ: ê³ ë¸”ë¦° ë„ë‘‘ì§ˆ / ë¼ˆë”ë¯¸ ë¶€í™œ ì¹´ìš´íŠ¸
     public override IEnumerator OnTurnEnd(CardManager board)
     {
         if (bones) { yield return ReviveTick(board); yield break; }
         if (trait == MonsterTrait.Thief && !IsDead) yield return StealTick(board);
     }
 
-    // °íºí¸°: ¿· ÄÚÀÎ Ä«µå(¾ç 2 ÀÌ»ó) Áß ÇÏ³ª¿¡¼­ ÈÉÄ§. escapeAfter¹ø ÈÉÄ¡¸é µµ¸Á
+    // ê³ ë¸”ë¦°: ì˜† ì½”ì¸ ì¹´ë“œ(ì–‘ 2 ì´ìƒ) ì¤‘ í•˜ë‚˜ì—ì„œ í›”ì¹¨. escapeAfterë²ˆ í›”ì¹˜ë©´ ë„ë§
     IEnumerator StealTick(CardManager board)
     {
         Card_Coin target = null;
@@ -188,30 +188,30 @@ public class Card_Monster : Card
                 target = c;
         if (target == null) yield break;
 
-        target.Steal(stealPerTurn);                        // ÄÚÀÎ Ä«µå ¼ıÀÚ´Â ¹Ù·Î ÁÙ¾îµê
-        yield return board.FlyStolenCoin(target, this);    // ÄÚÀÎ Á¶°¢ÀÌ Æ¢¾î³ª¿Í °íºí¸°¿¡°Ô ³¯¾Æ°¨
+        target.Steal(stealPerTurn);                        // ì½”ì¸ ì¹´ë“œ ìˆ«ìëŠ” ë°”ë¡œ ì¤„ì–´ë“¦
+        yield return board.FlyStolenCoin(target, this);    // ì½”ì¸ ì¡°ê°ì´ íŠ€ì–´ë‚˜ì™€ ê³ ë¸”ë¦°ì—ê²Œ ë‚ ì•„ê°
         Stolen += stealPerTurn;
         stealCount++;
-        SetDmg(escapeAfter - stealCount);                  // Ä«¿îÆ® ¾ÆÀÌÄÜ: µµ¸Á°¡±â±îÁö ³²Àº È½¼ö
+        SetDmg(escapeAfter - stealCount);                  // ì¹´ìš´íŠ¸ ì•„ì´ì½˜: ë„ë§ê°€ê¸°ê¹Œì§€ ë‚¨ì€ íšŸìˆ˜
         PunchCount();
         yield return transform.DOPunchScale(Vector3.one * 0.12f, 0.2f, 6, 0.5f).SetLink(gameObject).WaitForCompletion();
 
-        if (stealCount >= escapeAfter)   // ÈÉÄ£ ÄÚÀÎÀ» µé°í µµ¸Á (´Ù¸¥ Ä«µå·Î ¹Ù²ñ)
+        if (stealCount >= escapeAfter)   // í›”ì¹œ ì½”ì¸ì„ ë“¤ê³  ë„ë§ (ë‹¤ë¥¸ ì¹´ë“œë¡œ ë°”ë€œ)
         {
-            board.PlayTextFx(this, "µµ¸Á!", GameColors.I.gray);
+            board.PlayTextFx(this, "ë„ë§!", GameColors.I.gray);
             yield return board.ReplaceCard(this, board.SpawnFresh);
         }
     }
 
-    // ÇØ°ñ: ¾²·¯Áö¸é »À´õ¹Ì (Hp´Â 0 ±×´ë·Î, ÀÌ¸§ ¿· ¼ıÀÚ = ºÎÈ°±îÁö ³²Àº ÅÏ)
+    // í•´ê³¨: ì“°ëŸ¬ì§€ë©´ ë¼ˆë”ë¯¸ (HpëŠ” 0 ê·¸ëŒ€ë¡œ, ì´ë¦„ ì˜† ìˆ«ì = ë¶€í™œê¹Œì§€ ë‚¨ì€ í„´)
     IEnumerator BecomeBones(CardManager board)
     {
         bones = true;
         reviveLeft = reviveTurns + 1;
         SetName(BoneName);
-        ShowCount(true, reviveLeft);   // ºÎÈ°±îÁö ³²Àº ÅÏ
+        ShowCount(true, reviveLeft);   // ë¶€í™œê¹Œì§€ ë‚¨ì€ í„´
         if (mData.altSprite != null) ChangePortrait(mData.altSprite);
-        board.PlayTextFx(this, "»À´õ¹Ì!", GameColors.I.gray);
+        board.PlayTextFx(this, "ë¼ˆë”ë¯¸!", GameColors.I.gray);
         yield return transform.DOPunchScale(Vector3.one * 0.15f, 0.25f, 6, 0.5f).SetLink(gameObject).WaitForCompletion();
     }
 
@@ -221,27 +221,27 @@ public class Card_Monster : Card
         if (reviveLeft > 0) { SetDmg(reviveLeft); PunchCount(); yield break; }
 
         bones = false;
-        revived = true;   // ÇÑ ¹ø¸¸ ºÎÈ°
+        revived = true;   // í•œ ë²ˆë§Œ ë¶€í™œ
         ChangePortrait(mData.sprite);
         SetName(CardName);
         SetHp(Mathf.CeilToInt(MaxHp / 2f));
-        board.PlayTextFx(this, "ºÎÈ°!", GameColors.I.lime);
+        board.PlayTextFx(this, "ë¶€í™œ!", GameColors.I.lime);
         yield return transform.DOPunchScale(Vector3.one * 0.2f, 0.3f, 6, 0.5f).SetLink(gameObject).WaitForCompletion();
     }
 
-    // »À´õ¹Ì¸¦ ¹âÀ½: ¿ÏÀü Ã³Ä¡ (°æÇèÄ¡ + ÀÌ ÀÚ¸®¿¡ ÄÚÀÎ Ä«µå)
+    // ë¼ˆë”ë¯¸ë¥¼ ë°ŸìŒ: ì™„ì „ ì²˜ì¹˜ (ê²½í—˜ì¹˜ + ì´ ìë¦¬ì— ì½”ì¸ ì¹´ë“œ)
     IEnumerator Stomp(Card_Player player, CardManager board)
     {
         yield return player.PlayAttack().WaitForCompletion();
         bones = false;
-        if (EndingManager.HasInstance) EndingManager.Instance.AddCount("gravestone");   // °íÀÎÀÇ ¸íº¹À» ºö (ÇÑ ÆÇ¿¡ »À´õ¹Ì ¹âÀº È½¼ö)
+        if (EndingManager.HasInstance) EndingManager.Instance.AddCount("gravestone");   // ê³ ì¸ì˜ ëª…ë³µì„ ë¹” (í•œ íŒì— ë¼ˆë”ë¯¸ ë°Ÿì€ íšŸìˆ˜)
         revived = true;
         board.PlayExpGems(this, Exp);
         defeated = true;
-        yield return board.ReplaceCard(this);   // Hp°¡ 0ÀÌ¶ó Ã³Ä¡·Î Áı°èµÊ
+        yield return board.ReplaceCard(this);   // Hpê°€ 0ì´ë¼ ì²˜ì¹˜ë¡œ ì§‘ê³„ë¨
     }
 
-    // ¸Â°í »ì¾Æ³²¾ÒÀ» ¶§
+    // ë§ê³  ì‚´ì•„ë‚¨ì•˜ì„ ë•Œ
     IEnumerator OnSurvived(CardManager board)
     {
         switch (trait)
@@ -255,19 +255,19 @@ public class Card_Monster : Card
         }
     }
 
-    // Ç®½½¶óÀÓ: ³²Àº Ã¼·ÂÀ» ¹İÀ¸·Î ³ª´², ³ª¿Í ¿· Ä«µå¸¦ µÑ ´Ù ºĞ¿­ ½½¶óÀÓÀ¸·Î ¹Ù²Û´Ù
+    // í’€ìŠ¬ë¼ì„: ë‚¨ì€ ì²´ë ¥ì„ ë°˜ìœ¼ë¡œ ë‚˜ëˆ , ë‚˜ì™€ ì˜† ì¹´ë“œë¥¼ ë‘˜ ë‹¤ ë¶„ì—´ ìŠ¬ë¼ì„ìœ¼ë¡œ ë°”ê¾¼ë‹¤
     IEnumerator Split(CardManager board)
     {
         if (Hp < 2) yield break;
         Card victim = board.PickSplitTarget(this);
         if (victim == null) yield break;
 
-        int other = Hp / 2;   // »õ·Î »ı±â´Â ÂÊ (³»¸²), ¸ÂÀº ÂÊÀº ¿Ã¸²
-        board.PlayTextFx(this, "ºĞ¿­!", GameColors.I.lime);
+        int other = Hp / 2;   // ìƒˆë¡œ ìƒê¸°ëŠ” ìª½ (ë‚´ë¦¼), ë§ì€ ìª½ì€ ì˜¬ë¦¼
+        board.PlayTextFx(this, "ë¶„ì—´!", GameColors.I.lime);
         yield return board.SplitSlime(this, victim, Hp - other, other);
     }
 
-    // Ä«¿îÆ® ¾ÆÀÌÄÜ (Ä«µå ¿À¸¥ÂÊ À§): ÄÑ°í ²ô±â / ¼ıÀÚ ¹Ù²Ù±â
+    // ì¹´ìš´íŠ¸ ì•„ì´ì½˜ (ì¹´ë“œ ì˜¤ë¥¸ìª½ ìœ„): ì¼œê³  ë„ê¸° / ìˆ«ì ë°”ê¾¸ê¸°
     void ShowCount(bool on, int value = 0)
     {
         if (subValueIcon == null) return;

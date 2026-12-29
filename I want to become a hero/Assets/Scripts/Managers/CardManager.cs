@@ -1,4 +1,4 @@
-using DG.Tweening;
+ï»¿using DG.Tweening;
 using Redcode.Pools;
 using Sirenix.OdinInspector;
 using System.Collections;
@@ -9,14 +9,14 @@ using UnityEngine.UI;
 public class CardManager : Singleton<CardManager>
 {
     [Title("UI")]
-    [SerializeField] HandUI weaponHandUI;   // ¿Ş¼Õ (¹«±â)
-    [SerializeField] HandUI shieldHandUI;   // ¿À¸¥¼Õ (¹æÆĞ)
+    [SerializeField] HandUI weaponHandUI;   // ì™¼ì† (ë¬´ê¸°)
+    [SerializeField] HandUI shieldHandUI;   // ì˜¤ë¥¸ì† (ë°©íŒ¨)
     [SerializeField] XPBar xpBar;
     [SerializeField] BuffUI buffUI;
     [SerializeField] CoinBagUI coinBag;
-    [SerializeField] int interestInterval = 30;   // ÀçÅ×Å© ÆÜ: ±Ù¹« ÀÌÀÚ¸¦ ¸çÄ¥¸¶´Ù ¹Ş´ÂÁö
+    [SerializeField] int interestInterval = 30;   // ì¬í…Œí¬ í½: ê·¼ë¬´ ì´ìë¥¼ ë©°ì¹ ë§ˆë‹¤ ë°›ëŠ”ì§€
 
-    [Title("·¹ÀÌ¾Æ¿ô")]
+    [Title("ë ˆì´ì•„ì›ƒ")]
     [SerializeField, Required] RectTransform boardArea;
     [SerializeField] int width = 3;
     [SerializeField] int height = 3;
@@ -24,209 +24,209 @@ public class CardManager : Singleton<CardManager>
     [SerializeField] Vector2 space = new Vector2(20f, 20f);
     float cardAspect => cardRefSize.x / cardRefSize.y;
 
-    [Title("Ä«µå ¿¬Ãâ")]
+    [Title("ì¹´ë“œ ì—°ì¶œ")]
     [SerializeField] float moveDuration = 0.2f;
     [SerializeField] float vanishDuration = 0.18f;
     [SerializeField] float spawnDelay = 0.3f;
 
-    [Title("È­»ì")]
-    [SerializeField] float arrowDuration = 0.15f;   // È­»ìÀÌ ¿· Ä­±îÁö ³¯¾Æ°¡´Â ½Ã°£
-    [SerializeField] float arrowSize = 0.45f;       // È­»ì Å©±â (Ä«µå Æø ´ëºñ)
-    [SerializeField] float muzzleRatio = 0.25f;     // Ä«µå Áß½É¿¡¼­ ¹ß»ç±¸±îÁö °Å¸® (Ä«µå Å©±â ´ëºñ)
+    [Title("í™”ì‚´")]
+    [SerializeField] float arrowDuration = 0.15f;   // í™”ì‚´ì´ ì˜† ì¹¸ê¹Œì§€ ë‚ ì•„ê°€ëŠ” ì‹œê°„
+    [SerializeField] float arrowSize = 0.45f;       // í™”ì‚´ í¬ê¸° (ì¹´ë“œ í­ ëŒ€ë¹„)
+    [SerializeField] float muzzleRatio = 0.25f;     // ì¹´ë“œ ì¤‘ì‹¬ì—ì„œ ë°œì‚¬êµ¬ê¹Œì§€ ê±°ë¦¬ (ì¹´ë“œ í¬ê¸° ëŒ€ë¹„)
 
-    [Title("½Ã°£ Á¦ÇÑ")]
-    [SerializeField, Min(5f)] float idleLimit = 20f;   // ÀÌ ½Ã°£(ÃÊ) µ¿¾È ¾Æ¹«°Íµµ ¾È ÇÏ¸é '¸Û ¶§¸®´Ù ÇØ°í' ¿£µù
+    [Title("ì‹œê°„ ì œí•œ")]
+    [SerializeField, Min(5f)] float idleLimit = 20f;   // ì´ ì‹œê°„(ì´ˆ) ë™ì•ˆ ì•„ë¬´ê²ƒë„ ì•ˆ í•˜ë©´ 'ë© ë•Œë¦¬ë‹¤ í•´ê³ ' ì—”ë”©
     float idleTimer;
     bool idleEnded;
-    public bool IdleHold { get; set; }   // trueÀÎ µ¿¾ÈÀº ¹æÄ¡ ½Ã°£À» ¼¼Áö ¾ÊÀ½ (ÅğÁ÷Áõ¸í¼­¸¦ º¸´Â Áß µî)
+    public bool IdleHold { get; set; }   // trueì¸ ë™ì•ˆì€ ë°©ì¹˜ ì‹œê°„ì„ ì„¸ì§€ ì•ŠìŒ (í‡´ì§ì¦ëª…ì„œë¥¼ ë³´ëŠ” ì¤‘ ë“±)
 
-    [Title("NPC / º¸½º")]
+    [Title("NPC / ë³´ìŠ¤")]
     [SerializeField] SpeechBubble speechBubble;
-    [SerializeField] TensionAudio tension;   // ÀÎ»ç´ã´ç ½ÃÇè °á°ú ´ëÈ­ÀÇ ±äÀå°¨ ¼Ò¸® (ºñ¿ö µÎ¸é ¼Ò¸® ¾øÀÌ ÁøÇà)
+    [SerializeField] TensionAudio tension;   // ì¸ì‚¬ë‹´ë‹¹ ì‹œí—˜ ê²°ê³¼ ëŒ€í™”ì˜ ê¸´ì¥ê° ì†Œë¦¬ (ë¹„ì›Œ ë‘ë©´ ì†Œë¦¬ ì—†ì´ ì§„í–‰)
     public TensionAudio Tension => tension;
     [SerializeField] ChoiceBubble choiceBubble;
     [SerializeField] PromotionCutscene promotionCutscene;
     [SerializeField] GameOverCutscene gameOverCutscene;
-    [SerializeField] DemoEndPanel demoEndPanel;   // µ¥¸ğ Á¾·á ÆĞ³Î (ÆÄ¼â±â Ã³Ä¡ ½Ã)
-    [SerializeField, ReadOnly] int exp;   // Áö±İ °æÇèÄ¡ (Inspector¿¡¼­ È®ÀÎ¿ë)
-    public int Exp => exp;                // ¹Û¿¡¼­´Â ÀĞ±â¸¸ (XPBar Ç¥½Ã¿ë)
-    bool examRunning;   // Áø±Ş ½ÃÇè ÁøÇà Áß (ÀÎ»ç ´ã´çÀÌ ¶Ç ³ª¿ÀÁö ¾Ê°Ô)
-    int examCount, examPassCount;   // ÀÌ¹ø ÆÇ ½ÃÇè º» È½¼ö / ÇÕ°İ È½¼ö (ÆÇ ±â·Ï¿ë)
+    [SerializeField] DemoEndPanel demoEndPanel;   // ë°ëª¨ ì¢…ë£Œ íŒ¨ë„ (íŒŒì‡„ê¸° ì²˜ì¹˜ ì‹œ)
+    [SerializeField, ReadOnly] int exp;   // ì§€ê¸ˆ ê²½í—˜ì¹˜ (Inspectorì—ì„œ í™•ì¸ìš©)
+    public int Exp => exp;                // ë°–ì—ì„œëŠ” ì½ê¸°ë§Œ (XPBar í‘œì‹œìš©)
+    bool examRunning;   // ì§„ê¸‰ ì‹œí—˜ ì§„í–‰ ì¤‘ (ì¸ì‚¬ ë‹´ë‹¹ì´ ë˜ ë‚˜ì˜¤ì§€ ì•Šê²Œ)
+    int examCount, examPassCount;   // ì´ë²ˆ íŒ ì‹œí—˜ ë³¸ íšŸìˆ˜ / í•©ê²© íšŸìˆ˜ (íŒ ê¸°ë¡ìš©)
 
-    [Title("Áø±Ş ½ÃÇè ¼ûÀº º¸Á¤ (È­¸é¿¡´Â PromotionChance¸¸ º¸ÀÓ)")]
-    [SerializeField] float prdSpread = 0.25f;   // Ã³À½ °¡´Â Á÷±Ş: Ã¹ ½Ãµµ ~ ¸¶Áö¸· ½Ãµµ È®·ü Â÷ÀÌ = ±âº» È®·ü(b) ¡¿ ÀÌ °ª (Æò±ÕÀº º¸ÀÌ´Â È®·ü)
-    [SerializeField] float pityRatio = 0.5f;    // °¡ º» Àû ÀÖ´Â Á÷±Ş: ¸¶Áö¸· ±âÈ¸¿¡ º¸ÀÌ´Â È®·ü(p) ¡¿ ÀÌ °ª¸¸Å­ ´õ ¿À¸§ (±âÈ¸ ¼ö·Î ³ª´² ¿À¸§)
-    [SerializeField] float chanceCap = 0.9f;    // ½ÇÁ¦ È®·ü »óÇÑ¼±
+    [Title("ì§„ê¸‰ ì‹œí—˜ ìˆ¨ì€ ë³´ì • (í™”ë©´ì—ëŠ” PromotionChanceë§Œ ë³´ì„)")]
+    [SerializeField] float prdSpread = 0.25f;   // ì²˜ìŒ ê°€ëŠ” ì§ê¸‰: ì²« ì‹œë„ ~ ë§ˆì§€ë§‰ ì‹œë„ í™•ë¥  ì°¨ì´ = ê¸°ë³¸ í™•ë¥ (b) Ã— ì´ ê°’ (í‰ê· ì€ ë³´ì´ëŠ” í™•ë¥ )
+    [SerializeField] float pityRatio = 0.5f;    // ê°€ ë³¸ ì  ìˆëŠ” ì§ê¸‰: ë§ˆì§€ë§‰ ê¸°íšŒì— ë³´ì´ëŠ” í™•ë¥ (p) Ã— ì´ ê°’ë§Œí¼ ë” ì˜¤ë¦„ (ê¸°íšŒ ìˆ˜ë¡œ ë‚˜ëˆ  ì˜¤ë¦„)
+    [SerializeField] float chanceCap = 0.9f;    // ì‹¤ì œ í™•ë¥  ìƒí•œì„ 
 
-    // ½ÂÁø È®·ü = ±âº» + Ãß°¡(NPC µî) + ¿£µù ¼öÁı + ÆÜ
+    // ìŠ¹ì§„ í™•ë¥  = ê¸°ë³¸ + ì¶”ê°€(NPC ë“±) + ì—”ë”© ìˆ˜ì§‘ + í½
     public float PromotionChance =>
-        Mathf.Clamp01(cardDB.PlayerOf(GameManager.Instance.rank).PromoteChance   // Á÷±Şº° ±âº» (Player.txt)
+        Mathf.Clamp01(cardDB.PlayerOf(GameManager.Instance.rank).PromoteChance   // ì§ê¸‰ë³„ ê¸°ë³¸ (Player.txt)
                       + GameManager.Instance.promotionBonus + EndingManager.Bonus + PerkManager.Branch(PerkBranch.Charm));
 
-    // ´ÙÀ½ Á÷±Ş¿¡ Ã³À½ µµÀüÇÏ´ÂÁö (ÃÖ°í Á÷±ŞÀÌ Áö±İ Á÷±Şº¸´Ù ³ôÁö ¾ÊÀ½)
+    // ë‹¤ìŒ ì§ê¸‰ì— ì²˜ìŒ ë„ì „í•˜ëŠ”ì§€ (ìµœê³  ì§ê¸‰ì´ ì§€ê¸ˆ ì§ê¸‰ë³´ë‹¤ ë†’ì§€ ì•ŠìŒ)
     bool FirstTimeExam => GameManager.Instance.BestRank <= GameManager.Instance.rank;
 
-    // ½ÇÁ¦ ÆÇÁ¤¿¡ ¾²´Â È®·ü (È­¸é¿¡´Â º¸ÀÌÁö ¾ÊÀ½). k = ÀÌ¹øÀÌ ¸î ¹øÂ° ½ÃµµÀÎÁö (0ºÎÅÍ), n = ½ÃÇè ±âÈ¸ ¼ö
-    //   Ã³À½ °¡´Â Á÷±Ş: ¾ÕÀº Á¶±İ ³·°í µÚ´Â Á¶±İ ³ô°Ô, ±âÈ¸ ÀüÃ¼ÀÇ Æò±Õ = º¸ÀÌ´Â È®·ü (PRD)
-    //   °¡ º» Àû ÀÖ´Â Á÷±Ş: º¸ÀÌ´Â È®·ü¿¡¼­ ½ÃÀÛÇØ ¸¶Áö¸· ±âÈ¸¿¡ p ¡¿ (1 + pityRatio)±îÁö ¿À¸§ (½ÇÆĞ º¸Á¤)
+    // ì‹¤ì œ íŒì •ì— ì“°ëŠ” í™•ë¥  (í™”ë©´ì—ëŠ” ë³´ì´ì§€ ì•ŠìŒ). k = ì´ë²ˆì´ ëª‡ ë²ˆì§¸ ì‹œë„ì¸ì§€ (0ë¶€í„°), n = ì‹œí—˜ ê¸°íšŒ ìˆ˜
+    //   ì²˜ìŒ ê°€ëŠ” ì§ê¸‰: ì•ì€ ì¡°ê¸ˆ ë‚®ê³  ë’¤ëŠ” ì¡°ê¸ˆ ë†’ê²Œ, ê¸°íšŒ ì „ì²´ì˜ í‰ê·  = ë³´ì´ëŠ” í™•ë¥  (PRD)
+    //   ê°€ ë³¸ ì  ìˆëŠ” ì§ê¸‰: ë³´ì´ëŠ” í™•ë¥ ì—ì„œ ì‹œì‘í•´ ë§ˆì§€ë§‰ ê¸°íšŒì— p Ã— (1 + pityRatio)ê¹Œì§€ ì˜¤ë¦„ (ì‹¤íŒ¨ ë³´ì •)
     float HiddenExamChance
     {
         get
         {
-            float p = PromotionChance;                                     // È­¸é¿¡ º¸ÀÌ´Â È®·ü
+            float p = PromotionChance;                                     // í™”ë©´ì— ë³´ì´ëŠ” í™•ë¥ 
             PlayerData data = cardDB.PlayerOf(GameManager.Instance.rank);
-            float b = data.PromoteChance;                                  // Player.csv ±âº» È®·ü
-            int n = Mathf.Max(1, data.examTries);                          // ½ÃÇè ±âÈ¸ ¼ö
-            int k = Mathf.Clamp(GameManager.Instance.examFails, 0, n - 1); // ÀÌ¹ø ½Ãµµ ¼ø¼­ (0 = Ã¹ ½Ãµµ)
-            float t = n > 1 ? (float)k / (n - 1) : 0f;                     // Ã¹ ½Ãµµ 0 ¡æ ¸¶Áö¸· ½Ãµµ 1
+            float b = data.PromoteChance;                                  // Player.csv ê¸°ë³¸ í™•ë¥ 
+            int n = Mathf.Max(1, data.examTries);                          // ì‹œí—˜ ê¸°íšŒ ìˆ˜
+            int k = Mathf.Clamp(GameManager.Instance.examFails, 0, n - 1); // ì´ë²ˆ ì‹œë„ ìˆœì„œ (0 = ì²« ì‹œë„)
+            float t = n > 1 ? (float)k / (n - 1) : 0f;                     // ì²« ì‹œë„ 0 â†’ ë§ˆì§€ë§‰ ì‹œë„ 1
 
             float chance = FirstTimeExam
-                ? p + b * prdSpread * (t - 0.5f)   // Æò±ÕÀÌ p°¡ µÇµµ·Ï °¡¿îµ¥¸¦ p·Î
-                : p + p * pityRatio * t;           // p¿¡¼­ ½ÃÀÛÇØ ¸¶Áö¸· ±âÈ¸¿¡ p ¡¿ 1.5 (¿À¸£´Â ¾çÀº ±âÈ¸ ¼ö·Î ³ª´®)
+                ? p + b * prdSpread * (t - 0.5f)   // í‰ê· ì´ pê°€ ë˜ë„ë¡ ê°€ìš´ë°ë¥¼ pë¡œ
+                : p + p * pityRatio * t;           // pì—ì„œ ì‹œì‘í•´ ë§ˆì§€ë§‰ ê¸°íšŒì— p Ã— 1.5 (ì˜¤ë¥´ëŠ” ì–‘ì€ ê¸°íšŒ ìˆ˜ë¡œ ë‚˜ëˆ”)
 
-            return Mathf.Clamp(chance, 0f, Mathf.Max(chanceCap, p));   // º¸Á¤Àº 90%±îÁö¸¸, ¿ø·¡ º¸ÀÌ´Â È®·üÀº ±ğÁö ¾ÊÀ½
+            return Mathf.Clamp(chance, 0f, Mathf.Max(chanceCap, p));   // ë³´ì •ì€ 90%ê¹Œì§€ë§Œ, ì›ë˜ ë³´ì´ëŠ” í™•ë¥ ì€ ê¹ì§€ ì•ŠìŒ
         }
     }
-    public float ExamChanceDebug => HiddenExamChance;   // µğ¹ö±× ·Î±× Àü¿ë
-    // ¿£µù ¼öÁı º¸³Ê½º: ¸ğÀº Áï½Ã ¹İ¿µ (»ç¿øÁõ ¹îÁö¿¡ Ç¥½Ã)
+    public float ExamChanceDebug => HiddenExamChance;   // ë””ë²„ê·¸ ë¡œê·¸ ì „ìš©
+    // ì—”ë”© ìˆ˜ì§‘ ë³´ë„ˆìŠ¤: ëª¨ì€ ì¦‰ì‹œ ë°˜ì˜ (ì‚¬ì›ì¦ ë±ƒì§€ì— í‘œì‹œ)
     public float EndingBonus => EndingManager.Bonus;
 
-    [Title("¿¤¸®º£ÀÌÅÍ (Áø±Ş)")]
-    [SerializeField] bool useElevator = true;                      // ²ô¸é ¿¹ÀüÃ³·³ ¿¬±â Æã
-    [SerializeField] ElevatorShaft shaft;                          // Áö³ª°¡´Â ºó Ãş
-    [SerializeField] RectMask2D boardMask;                         // boardAreaÀÇ RectMask2D (Æò¼Ò¿£ ²¨ µÒ)
-    [SerializeField, Min(0)] int fadeEdge = 90;                    // ¿¤¸®º£ÀÌÅÍ Áß ÆÇ À§¡¤¾Æ·¡ °¡ÀåÀÚ¸®°¡ Èå·ÁÁö´Â Æø(px)
-    [SerializeField, Range(0.3f, 1f)] float floorMoveRatio = 0.8f; // Ãş °£°İ Áß ÆÇÀÌ ¿òÁ÷ÀÌ´Â ºñÀ² (³ª¸ÓÁö´Â ¸ØÃã)
-    [SerializeField] Camera bgCamera;                              // ¹ÙÅÁ»öÀ» Á¤ÇÏ´Â Ä«¸Ş¶ó (Main Camera)
-    [SerializeField] FogOfWar fog;                                 // º¸½º°¡ »Ñ¸®´Â ¾È°³ (CanvasÀÇ Fog)
+    [Title("ì—˜ë¦¬ë² ì´í„° (ì§„ê¸‰)")]
+    [SerializeField] bool useElevator = true;                      // ë„ë©´ ì˜ˆì „ì²˜ëŸ¼ ì—°ê¸° í‘
+    [SerializeField] ElevatorShaft shaft;                          // ì§€ë‚˜ê°€ëŠ” ë¹ˆ ì¸µ
+    [SerializeField] RectMask2D boardMask;                         // boardAreaì˜ RectMask2D (í‰ì†Œì—” êº¼ ë‘ )
+    [SerializeField, Min(0)] int fadeEdge = 90;                    // ì—˜ë¦¬ë² ì´í„° ì¤‘ íŒ ìœ„Â·ì•„ë˜ ê°€ì¥ìë¦¬ê°€ íë ¤ì§€ëŠ” í­(px)
+    [SerializeField, Range(0.3f, 1f)] float floorMoveRatio = 0.8f; // ì¸µ ê°„ê²© ì¤‘ íŒì´ ì›€ì§ì´ëŠ” ë¹„ìœ¨ (ë‚˜ë¨¸ì§€ëŠ” ë©ˆì¶¤)
+    [SerializeField] Camera bgCamera;                              // ë°”íƒ•ìƒ‰ì„ ì •í•˜ëŠ” ì¹´ë©”ë¼ (Main Camera)
+    [SerializeField] FogOfWar fog;                                 // ë³´ìŠ¤ê°€ ë¿Œë¦¬ëŠ” ì•ˆê°œ (Canvasì˜ Fog)
     public FogOfWar Fog => fog;
-    Color bgFrom;                                                  // ³»·Á°¡±â ½ÃÀÛÇÒ ¶§ÀÇ ¹ÙÅÁ»ö
-    Color bgTo;                                                    // µµÂøÇÒ ´øÀüÀÇ ¹ÙÅÁ»ö (Dungeons.csv)
-    readonly List<Card> leaving = new List<Card>();                // ¶°³ª´Â Áö±İ Ãş Ä«µå
-    float floorH;                                                  // ÇÑ Ãş ³ôÀÌ (ÆÇ ³ôÀÌ + °£°İ)
-    ElevatorRide ride;                                             // ÇÃ·¹ÀÌ¾î Ä«µåÀÇ ¿¤¸®º£ÀÌÅÍ
-    // ÇÕ°İ ÈÄ "¿¤¸®º£ÀÌÅÍ Å» Â÷·Ê" (°¨µ¶°üÀÌ ÃàÇÏ ´ë»ç¸¦ ¸¶Ä£ µÚ RidePendingElevator·Î Ãâ¹ß)
+    Color bgFrom;                                                  // ë‚´ë ¤ê°€ê¸° ì‹œì‘í•  ë•Œì˜ ë°”íƒ•ìƒ‰
+    Color bgTo;                                                    // ë„ì°©í•  ë˜ì „ì˜ ë°”íƒ•ìƒ‰ (Dungeons.csv)
+    readonly List<Card> leaving = new List<Card>();                // ë– ë‚˜ëŠ” ì§€ê¸ˆ ì¸µ ì¹´ë“œ
+    float floorH;                                                  // í•œ ì¸µ ë†’ì´ (íŒ ë†’ì´ + ê°„ê²©)
+    ElevatorRide ride;                                             // í”Œë ˆì´ì–´ ì¹´ë“œì˜ ì—˜ë¦¬ë² ì´í„°
+    // í•©ê²© í›„ "ì—˜ë¦¬ë² ì´í„° íƒˆ ì°¨ë¡€" (ê°ë…ê´€ì´ ì¶•í•˜ ëŒ€ì‚¬ë¥¼ ë§ˆì¹œ ë’¤ RidePendingElevatorë¡œ ì¶œë°œ)
     bool ridePending;
-    [SerializeField] float revealDuration = 0.35f;                 // ¹®ÀÌ ¿­¸± ¶§ »õ Ãş Ä«µå°¡ ½Ç·ç¿§ ¡æ ¿ø·¡ »öÀ¸·Î µ¹¾Æ¿À´Â ½Ã°£
-    readonly List<Graphic> silGraphics = new List<Graphic>();      // ½Ç·ç¿§À¸·Î Ä¥ÇÑ ±×¸²µé
-    readonly List<Color> silColors = new List<Color>();            // ±× ±×¸²µéÀÇ ¿ø·¡ »ö
+    [SerializeField] float revealDuration = 0.35f;                 // ë¬¸ì´ ì—´ë¦´ ë•Œ ìƒˆ ì¸µ ì¹´ë“œê°€ ì‹¤ë£¨ì—£ â†’ ì›ë˜ ìƒ‰ìœ¼ë¡œ ëŒì•„ì˜¤ëŠ” ì‹œê°„
+    readonly List<Graphic> silGraphics = new List<Graphic>();      // ì‹¤ë£¨ì—£ìœ¼ë¡œ ì¹ í•œ ê·¸ë¦¼ë“¤
+    readonly List<Color> silColors = new List<Color>();            // ê·¸ ê·¸ë¦¼ë“¤ì˜ ì›ë˜ ìƒ‰
     PlayerData pendingNext;
     int pendingFrom, pendingTo;
     Color pendingBg;
     public bool RidePending => ridePending;
 
-    // Àç½ÃÇè: Á÷±Şº° ±âÈ¸(Player.txtÀÇ examTries)¸¦ ´Ù ¾²¸é ÀÎ»ç´ã´ç ´ë»ç µÚ ÇØ°í(PlayFired)
+    // ì¬ì‹œí—˜: ì§ê¸‰ë³„ ê¸°íšŒ(Player.txtì˜ examTries)ë¥¼ ë‹¤ ì“°ë©´ ì¸ì‚¬ë‹´ë‹¹ ëŒ€ì‚¬ ë’¤ í•´ê³ (PlayFired)
     bool firedPending;
     public bool FiredPending => firedPending;
     public int ExamTriesLeft => Mathf.Max(0, cardDB.PlayerOf(GameManager.Instance.rank).examTries - GameManager.Instance.examFails);
 
-    [Title("ÄÚÀÎ")]
-    [SerializeField] int monsterCoinMul = 5;                               // ¸ó½ºÅÍ ÄÚÀÎ = ÃÖ´ë Ã¼·Â ¡¿ ÀÌ °ª
-    [SerializeField, Range(0f, 1f)] float chestCoinChance = 0.5f;          // »óÀÚ¿¡¼­ ÄÚÀÎÀÌ ³ª¿Ã È®·ü
-    [SerializeField] Vector2Int chestCoinRange = new Vector2Int(20, 60);   // »óÀÚ ÄÚÀÎ ¾ç (µÑ ´Ù Æ÷ÇÔ)
+    [Title("ì½”ì¸")]
+    [SerializeField] int monsterCoinMul = 5;                               // ëª¬ìŠ¤í„° ì½”ì¸ = ìµœëŒ€ ì²´ë ¥ Ã— ì´ ê°’
+    [SerializeField, Range(0f, 1f)] float chestCoinChance = 0.5f;          // ìƒìì—ì„œ ì½”ì¸ì´ ë‚˜ì˜¬ í™•ë¥ 
+    [SerializeField] Vector2Int chestCoinRange = new Vector2Int(20, 60);   // ìƒì ì½”ì¸ ì–‘ (ë‘˜ ë‹¤ í¬í•¨)
     readonly HashSet<Card_Coin> upgradeSet = new HashSet<Card_Coin>();
 
-    [Title("Ä«µå »ı¼º")]
+    [Title("ì¹´ë“œ ìƒì„±")]
     [SerializeField] CardSpawnTable spawnTable;
 
-    [Title("Æ®·¦ Á¾·ù ºñÀ²")]
+    [Title("íŠ¸ë© ì¢…ë¥˜ ë¹„ìœ¨")]
     [SerializeField, Min(0)] int countTrapWeight = 1;
     [SerializeField, Min(0)] int rotateTrapWeight = 1;
     [SerializeField, Min(0)] int timerTrapWeight = 1;
 
-    [Title("¾ÆÀÌÅÛ Á¾·ù ºñÀ²")]
+    [Title("ì•„ì´í…œ ì¢…ë¥˜ ë¹„ìœ¨")]
     [SerializeField, Min(0)] int potionWeight = 1;
     [SerializeField, Min(0)] int repairWeight = 1;
     [SerializeField, Min(0)] int enhanceWeight = 1;
 
-    [Title("Ä«µå DB")]
+    [Title("ì¹´ë“œ DB")]
     [SerializeField, Required] CardDatabase cardDB;
-    // Ã³À½ ¸¸³µÀ» ¶§ ¼³¸íÇÑ Ä«µå ¸ñ·Ï (ES3¿¡ ÀúÀå ¡æ °ÔÀÓÀ» ²°´Ù ÄÑµµ ÇÑ ¹ø¸¸ ¼³¸í)
+    // ì²˜ìŒ ë§Œë‚¬ì„ ë•Œ ì„¤ëª…í•œ ì¹´ë“œ ëª©ë¡ (ES3ì— ì €ì¥ â†’ ê²Œì„ì„ ê»ë‹¤ ì¼œë„ í•œ ë²ˆë§Œ ì„¤ëª…)
     const string SeenInfoKey = "cardinfo.seen";
     static HashSet<string> seenInfo;
     static HashSet<string> SeenInfo => seenInfo ??= new HashSet<string>(GameManager.LoadValue(SeenInfoKey, new List<string>()));
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ClearSeenInfoCache() => seenInfo = null;   // ¿¡µğÅÍ¿¡¼­ Play¸¦ ´Ù½Ã ´­·¶À» ¶§ ÀúÀåµÈ °ªÀ» »õ·Î ÀĞÀ½
+    static void ClearSeenInfoCache() => seenInfo = null;   // ì—ë””í„°ì—ì„œ Playë¥¼ ë‹¤ì‹œ ëˆŒë €ì„ ë•Œ ì €ì¥ëœ ê°’ì„ ìƒˆë¡œ ì½ìŒ
 
-    // Å×½ºÆ®¿ë: Ä«µå ¼³¸íÀ» Ã³À½ºÎÅÍ ´Ù½Ã º¸±â
+    // í…ŒìŠ¤íŠ¸ìš©: ì¹´ë“œ ì„¤ëª…ì„ ì²˜ìŒë¶€í„° ë‹¤ì‹œ ë³´ê¸°
     public static void ResetSeenInfo()
     {
         seenInfo = new HashSet<string>();
         GameManager.SaveValue(SeenInfoKey, new List<string>());
     }
 
-    [Title("Æ©Åä¸®¾ó")]
-    [SerializeField] TutorialManager tutorial;   // Ã¹ ÆÇ Æ©Åä¸®¾ó (¾øÀ¸¸é Æ©Åä¸®¾ó ¾øÀ½)
-    System.Func<int, Card> spawnOverride;   // Æ©Åä¸®¾ó: »õ Ä«µå¸¦ Á¤ÇØÁø °ÍÀ¸·Î
-    readonly Dictionary<Graphic, Color> darkened = new Dictionary<Graphic, Color>();   // Áø±Ş ¿¤¸®º£ÀÌÅÍ Ãâ¹ß ¶§ ¾îµÓ°Ô ÇÑ ±×¸²ÀÇ ¿ø·¡ »ö (Ç®¿¡ µ¹¾Æ°¡±â Àü º¹±¸)
-    System.Func<Card, bool> clickFilter;          // Æ©Åä¸®¾ó: ÀÌ Á¶°ÇÀ» Åë°úÇÑ Ä«µå¸¸ ´©¸¦ ¼ö ÀÖÀ½
-    System.Func<Card, bool> infoFilter;           // Æ©Åä¸®¾ó: ÀÌ Á¶°ÇÀ» Åë°úÇÑ Ä«µå¸¸ ±æ°Ô ´­·¯ ¼³¸íÀ» º¼ ¼ö ÀÖÀ½ (nullÀÌ¸é Æò¼Ò ±ÔÄ¢)
-    public event System.Action<Card> InfoShown;   // ¼³¸í ¸»Ç³¼±ÀÌ ¿­¸± ¶§
-    public event System.Action<Card> InfoClosed;  // ¼³¸í ¸»Ç³¼±ÀÌ ´İÈú ¶§
+    [Title("íŠœí† ë¦¬ì–¼")]
+    [SerializeField] TutorialManager tutorial;   // ì²« íŒ íŠœí† ë¦¬ì–¼ (ì—†ìœ¼ë©´ íŠœí† ë¦¬ì–¼ ì—†ìŒ)
+    System.Func<int, Card> spawnOverride;   // íŠœí† ë¦¬ì–¼: ìƒˆ ì¹´ë“œë¥¼ ì •í•´ì§„ ê²ƒìœ¼ë¡œ
+    readonly Dictionary<Graphic, Color> darkened = new Dictionary<Graphic, Color>();   // ì§„ê¸‰ ì—˜ë¦¬ë² ì´í„° ì¶œë°œ ë•Œ ì–´ë‘¡ê²Œ í•œ ê·¸ë¦¼ì˜ ì›ë˜ ìƒ‰ (í’€ì— ëŒì•„ê°€ê¸° ì „ ë³µêµ¬)
+    System.Func<Card, bool> clickFilter;          // íŠœí† ë¦¬ì–¼: ì´ ì¡°ê±´ì„ í†µê³¼í•œ ì¹´ë“œë§Œ ëˆ„ë¥¼ ìˆ˜ ìˆìŒ
+    System.Func<Card, bool> infoFilter;           // íŠœí† ë¦¬ì–¼: ì´ ì¡°ê±´ì„ í†µê³¼í•œ ì¹´ë“œë§Œ ê¸¸ê²Œ ëˆŒëŸ¬ ì„¤ëª…ì„ ë³¼ ìˆ˜ ìˆìŒ (nullì´ë©´ í‰ì†Œ ê·œì¹™)
+    public event System.Action<Card> InfoShown;   // ì„¤ëª… ë§í’ì„ ì´ ì—´ë¦´ ë•Œ
+    public event System.Action<Card> InfoClosed;  // ì„¤ëª… ë§í’ì„ ì´ ë‹«í ë•Œ
 
-    public event System.Action<Card> InteractStarted;   // Ä«µå¸¦ ´­·¯ »óÈ£ÀÛ¿ëÀÌ ½ÃÀÛµÉ ¶§
-    public event System.Action InteractEnded;           // ±× ÇÑ ÅÏÀÌ ´Ù ³¡³µÀ» ¶§
+    public event System.Action<Card> InteractStarted;   // ì¹´ë“œë¥¼ ëˆŒëŸ¬ ìƒí˜¸ì‘ìš©ì´ ì‹œì‘ë  ë•Œ
+    public event System.Action InteractEnded;           // ê·¸ í•œ í„´ì´ ë‹¤ ëë‚¬ì„ ë•Œ
 
-    [Title("Ä«µå À§Ä¡ È®ÀÎ¿ë º¯¼ö")]
-    // ÇÊµå Ä«µå µ¦
+    [Title("ì¹´ë“œ ìœ„ì¹˜ í™•ì¸ìš© ë³€ìˆ˜")]
+    // í•„ë“œ ì¹´ë“œ ë±
     [SerializeField] Card[] cards;
     Vector2[] slotPos;
     Vector2 cardSize;
-    // ÇÃ·¹ÀÌ¾î Ä«µå
+    // í”Œë ˆì´ì–´ ì¹´ë“œ
     Card_Player player;
     int playerIdx;
-    // ÇØ»óµµ ¹× ÀÔ·Â Á¦ÇÑ °ü·Ã ÀÛ¾÷¿ë ¹öÆÛ
+    // í•´ìƒë„ ë° ì…ë ¥ ì œí•œ ê´€ë ¨ ì‘ì—…ìš© ë²„í¼
     BoardAreaNotifier areaNotifier;
     bool inputLocked;
     bool pendingLayout;
-    // Ä«µå ÆÇÀÌ ½ÇÁ¦·Î Â÷ÁöÇÏ´Â ¿µ¿ª (boardArea ±âÁØ ÁÂÇ¥). °æÇèÄ¡ ¹Ù µî ÆÇÀ» µû¶ó°¡´Â UI°¡ »ç¿ë
+    // ì¹´ë“œ íŒì´ ì‹¤ì œë¡œ ì°¨ì§€í•˜ëŠ” ì˜ì—­ (boardArea ê¸°ì¤€ ì¢Œí‘œ). ê²½í—˜ì¹˜ ë°” ë“± íŒì„ ë”°ë¼ê°€ëŠ” UIê°€ ì‚¬ìš©
     public RectTransform BoardArea => boardArea;
     public Rect BoardRect { get; private set; }
     public bool HasLayout { get; private set; }
-    public Vector2 CellPitch => cardSize + space;          // ÇÑ Ä­ °£°İ (Ä«µå + »çÀÌ °£°İ). ¾È°³ Å©±â ¸ÂÃß±â¿ë
-    public Vector2 PlayerSlot => slotPos[playerIdx];       // ÇÃ·¹ÀÌ¾î Ä­ À§Ä¡ (Board ±âÁØ). ¾È°³ ±¸¸Û À§Ä¡¿ë
-    public DungeonData Dungeon => cardDB.DungeonOf(GameManager.Instance.rank);   // Áö±İ ´øÀü (¾È°³ »ö µî)
-    // ¾È°³ ¼Ó¿¡¼­µµ º¸ÀÌ´Â Ä­ÀÎÁö (ÇÃ·¹ÀÌ¾î Ä­ + »óÇÏÁÂ¿ì)
+    public Vector2 CellPitch => cardSize + space;          // í•œ ì¹¸ ê°„ê²© (ì¹´ë“œ + ì‚¬ì´ ê°„ê²©). ì•ˆê°œ í¬ê¸° ë§ì¶”ê¸°ìš©
+    public Vector2 PlayerSlot => slotPos[playerIdx];       // í”Œë ˆì´ì–´ ì¹¸ ìœ„ì¹˜ (Board ê¸°ì¤€). ì•ˆê°œ êµ¬ë© ìœ„ì¹˜ìš©
+    public DungeonData Dungeon => cardDB.DungeonOf(GameManager.Instance.rank);   // ì§€ê¸ˆ ë˜ì „ (ì•ˆê°œ ìƒ‰ ë“±)
+    // ì•ˆê°œ ì†ì—ì„œë„ ë³´ì´ëŠ” ì¹¸ì¸ì§€ (í”Œë ˆì´ì–´ ì¹¸ + ìƒí•˜ì¢Œìš°)
     public bool InSight(int idx)
     {
         int px = playerIdx % width, py = playerIdx / width;
         int x = idx % width, y = idx / width;
         return Mathf.Abs(x - px) + Mathf.Abs(y - py) <= 1;
     }
-    // µÎ Ä­ »çÀÌ °Å¸® (°¡·Î Ä­ ¼ö + ¼¼·Î Ä­ ¼ö). 1ÀÌ¸é »óÇÏÁÂ¿ì·Î ºÙ¾î ÀÖÀ½
+    // ë‘ ì¹¸ ì‚¬ì´ ê±°ë¦¬ (ê°€ë¡œ ì¹¸ ìˆ˜ + ì„¸ë¡œ ì¹¸ ìˆ˜). 1ì´ë©´ ìƒí•˜ì¢Œìš°ë¡œ ë¶™ì–´ ìˆìŒ
     public int Distance(int a, int b) => Mathf.Abs(a % width - b % width) + Mathf.Abs(a / width - b / width);
     public event System.Action<Rect> BoardLaidOut;
 
     bool built;
     readonly List<int> line = new List<int>();
-    readonly int[] typeCounts = new int[System.Enum.GetValues(typeof(CardType)).Length];   // Á¾·ùº° Àå¼ö °è»ê¿ë (Àç»ç¿ë)
+    readonly int[] typeCounts = new int[System.Enum.GetValues(typeof(CardType)).Length];   // ì¢…ë¥˜ë³„ ì¥ìˆ˜ ê³„ì‚°ìš© (ì¬ì‚¬ìš©)
 
     private void Start()
     {
-        if (EndingManager.HasInstance) EndingManager.Instance.Changed += OnEndingsChanged;   // »õ ¿£µù ¡æ ÅÇ¡¤¹îÁö ¹Ù·Î °»½Å
+        if (EndingManager.HasInstance) EndingManager.Instance.Changed += OnEndingsChanged;   // ìƒˆ ì—”ë”© â†’ íƒ­Â·ë±ƒì§€ ë°”ë¡œ ê°±ì‹ 
 
         bool runTutorial = tutorial != null && tutorial.ShouldRun;
         BuildBoard(runTutorial);
-        if (runTutorial) inputLocked = true;   // ¿¤¸®º£ÀÌÅÍ°¡ Ãâ¹ßÇÏ±â Àü¿¡ ´­¸®Áö ¾Ê°Ô
+        if (runTutorial) inputLocked = true;   // ì—˜ë¦¬ë² ì´í„°ê°€ ì¶œë°œí•˜ê¸° ì „ì— ëˆŒë¦¬ì§€ ì•Šê²Œ
 
         if (!runTutorial)
         {
-            ApplyJobOffer();      // ±¸Á÷ ½Å¹®¿¡¼­ °í¸¥ °ø°íÀÇ º¹Áö (Àåºñ, Æ÷¼Ç, Áö¿ø±İ)
-            ApplyPerkPotions();   // ÆÜ: ½ÃÀÛ Æ÷¼Ç
+            ApplyJobOffer();      // êµ¬ì§ ì‹ ë¬¸ì—ì„œ ê³ ë¥¸ ê³µê³ ì˜ ë³µì§€ (ì¥ë¹„, í¬ì…˜, ì§€ì›ê¸ˆ)
+            ApplyPerkPotions();   // í½: ì‹œì‘ í¬ì…˜
         }
-        if (bgCamera != null) bgCamera.backgroundColor = cardDB.DungeonOf(GameManager.Instance.rank).BgColor;   // Áö±İ Á÷±ŞÀÇ ´øÀü »ö
+        if (bgCamera != null) bgCamera.backgroundColor = cardDB.DungeonOf(GameManager.Instance.rank).BgColor;   // ì§€ê¸ˆ ì§ê¸‰ì˜ ë˜ì „ ìƒ‰
 
-        PlayDungeonBgm();   // ÆÇÀÌ ¿­¸®¸é ´øÀü °î
+        PlayDungeonBgm();   // íŒì´ ì—´ë¦¬ë©´ ë˜ì „ ê³¡
         if (runTutorial) StartCoroutine(tutorial.Run(this));
     }
 
     void OnEndingsChanged() => PromotionChanged?.Invoke();
 
 
-    // ¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡ BGM ¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡
+    // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ BGM â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-    // Áö±İ ´øÀüÀÇ °î (Dungeons.csvÀÇ bgm). ºñ¾î ÀÖÀ¸¸é °îÀ» ¹Ù²ÙÁö ¾Ê´Â´Ù (¾Õ¿¡ ³ª¿À´ø °îÀÌ ÀÌ¾îÁü)
+    // ì§€ê¸ˆ ë˜ì „ì˜ ê³¡ (Dungeons.csvì˜ bgm). ë¹„ì–´ ìˆìœ¼ë©´ ê³¡ì„ ë°”ê¾¸ì§€ ì•ŠëŠ”ë‹¤ (ì•ì— ë‚˜ì˜¤ë˜ ê³¡ì´ ì´ì–´ì§)
     void PlayDungeonBgm()
     {
         AudioClip clip = Dungeon.bgm;
@@ -235,14 +235,14 @@ public class CardManager : Singleton<CardManager>
 
     void PlayBossBgm(BossData boss)
     {
-        // Bosses.csv¿¡ bgmÀ» ÀûÀ¸¸é ±× °îÀÌ ¿ì¼±, ºñ¾î ÀÖÀ¸¸é ´øÀü °î ÀÌ¸§ + "-Boss"
+        // Bosses.csvì— bgmì„ ì ìœ¼ë©´ ê·¸ ê³¡ì´ ìš°ì„ , ë¹„ì–´ ìˆìœ¼ë©´ ë˜ì „ ê³¡ ì´ë¦„ + "-Boss"
         AudioClip clip = boss.bgm != null ? boss.bgm : Dungeon.bossBgm;
         if (clip != null) AudioManager.Ensure().PlayBgm(clip);
     }
 
     protected override void OnDestroy()
     {
-        base.OnDestroy();   // ½Ì±ÛÅæÀÇ Instance Á¤¸®
+        base.OnDestroy();   // ì‹±ê¸€í†¤ì˜ Instance ì •ë¦¬
 
         if (EndingManager.HasInstance) EndingManager.Instance.Changed -= OnEndingsChanged;
 
@@ -263,15 +263,15 @@ public class CardManager : Singleton<CardManager>
             areaNotifier = boardArea.gameObject.AddComponent<BoardAreaNotifier>();
         areaNotifier.SizeChanged += OnBoardAreaChanged;
 
-        // ÇÃ·¹ÀÌ¾î´Â °¡¿îµ¥ Ä­¿¡¼­ ½ÃÀÛ
+        // í”Œë ˆì´ì–´ëŠ” ê°€ìš´ë° ì¹¸ì—ì„œ ì‹œì‘
         playerIdx = (height / 2) * width + width / 2;
 
-        // ÇÃ·¹ÀÌ¾î¸¦ ¸ÕÀú ¸¸µç´Ù (´Ù¸¥ Ä«µå°¡ ÇÃ·¹ÀÌ¾î Á¤º¸¸¦ ¾µ ¼ö ÀÖ°Ô: ¿¹) Æ÷¼Ç ¼öÄ¡)
+        // í”Œë ˆì´ì–´ë¥¼ ë¨¼ì € ë§Œë“ ë‹¤ (ë‹¤ë¥¸ ì¹´ë“œê°€ í”Œë ˆì´ì–´ ì •ë³´ë¥¼ ì“¸ ìˆ˜ ìˆê²Œ: ì˜ˆ) í¬ì…˜ ìˆ˜ì¹˜)
         cards[playerIdx] = SpawnPlayer(playerIdx);
         player = (Card_Player)cards[playerIdx];
 
         for (int i = 0; i < count; i++)
-            if (i != playerIdx) cards[i] = lobby ? null : SpawnRandom(i);   // ·Îºñ: ºó Ä­ (½Ç·ç¿§Àº ElevatorShaft°¡)
+            if (i != playerIdx) cards[i] = lobby ? null : SpawnRandom(i);   // ë¡œë¹„: ë¹ˆ ì¹¸ (ì‹¤ë£¨ì—£ì€ ElevatorShaftê°€)
 
         player = (Card_Player)cards[playerIdx];
         if (weaponHandUI != null) weaponHandUI.Bind(player);
@@ -282,15 +282,15 @@ public class CardManager : Singleton<CardManager>
         Layout();
     }
 
-    // ¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡ Ä«µå »ı¼º ¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡
+    // â”€â”€â”€â”€â”€â”€â”€â”€â”€ ì¹´ë“œ ìƒì„± â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-    // ÇÊµå ±¸¼º ºñÀ²À» º¸Á¤ÇØ¼­ ´ÙÀ½ Ä«µå Á¾·ù¸¦ Á¤ÇÏ°í idx¹ø Ä­¿¡ »ı¼ºÇÑ´Ù
-    // exclude: ÀÌ¹ø¿£ »ÌÁö ¾ÊÀ» Á¾·ù (»óÀÚ ÀÚ¸®¿¡ »óÀÚ°¡ ¶Ç ³ª¿ÀÁö ¾Ê°Ô)
+    // í•„ë“œ êµ¬ì„± ë¹„ìœ¨ì„ ë³´ì •í•´ì„œ ë‹¤ìŒ ì¹´ë“œ ì¢…ë¥˜ë¥¼ ì •í•˜ê³  idxë²ˆ ì¹¸ì— ìƒì„±í•œë‹¤
+    // exclude: ì´ë²ˆì—” ë½‘ì§€ ì•Šì„ ì¢…ë¥˜ (ìƒì ìë¦¬ì— ìƒìê°€ ë˜ ë‚˜ì˜¤ì§€ ì•Šê²Œ)
     Card SpawnRandom(int idx, CardType? exclude = null)
     {
-        if (spawnOverride != null) return spawnOverride(idx);   // Æ©Åä¸®¾ó
+        if (spawnOverride != null) return spawnOverride(idx);   // íŠœí† ë¦¬ì–¼
 
-        // °æÇèÄ¡ ¹Ù°¡ °¡µæ Â÷¸é ´ÙÀ½ ºó Ä­Àº ¹«Á¶°Ç ÀÎ»ç ´ã´ç (Áø±Ş ½ÃÇè)
+        // ê²½í—˜ì¹˜ ë°”ê°€ ê°€ë“ ì°¨ë©´ ë‹¤ìŒ ë¹ˆ ì¹¸ì€ ë¬´ì¡°ê±´ ì¸ì‚¬ ë‹´ë‹¹ (ì§„ê¸‰ ì‹œí—˜)
         if (built && !examRunning && ExamReady)
         {
             examRunning = true;
@@ -298,7 +298,7 @@ public class CardManager : Singleton<CardManager>
         }
 
         CardType type = spawnTable != null ? PickType(idx) : CardType.Monster;
-        for (int i = 0; i < 10 && !CanSpawn(type, exclude); i++)   // Á¦¿Ü Á¾·ùÀÌ°Å³ª ÇØ±İµÈ NPC°¡ ¾øÀ¸¸é ´Ù½Ã »Ì±â
+        for (int i = 0; i < 10 && !CanSpawn(type, exclude); i++)   // ì œì™¸ ì¢…ë¥˜ì´ê±°ë‚˜ í•´ê¸ˆëœ NPCê°€ ì—†ìœ¼ë©´ ë‹¤ì‹œ ë½‘ê¸°
             type = PickType(idx);
         if (!CanSpawn(type, exclude)) type = CardType.Monster;
 
@@ -323,26 +323,26 @@ public class CardManager : Singleton<CardManager>
                 return SpawnNpc(idx);
 
             default:
-                Debug.LogError($"{type} Ä«µå´Â ¾ÆÁ÷ »ı¼º ¹æ¹ıÀÌ ¾ø½À´Ï´Ù. ½ºÆù Å×ÀÌºí¿¡¼­ ¸ñÇ¥ Àå¼ö¸¦ 0À¸·Î µÎ¼¼¿ä.");
+                Debug.LogError($"{type} ì¹´ë“œëŠ” ì•„ì§ ìƒì„± ë°©ë²•ì´ ì—†ìŠµë‹ˆë‹¤. ìŠ¤í° í…Œì´ë¸”ì—ì„œ ëª©í‘œ ì¥ìˆ˜ë¥¼ 0ìœ¼ë¡œ ë‘ì„¸ìš”.");
                 return SpawnMonster(idx);
         }
     }
 
-    // ÇöÀç ÇÊµåÀÇ Á¾·ùº° Àå¼ö¸¦ ¼¼¾î ½ºÆù Å×ÀÌºí¿¡¼­ Á¾·ù¸¦ »Ì´Â´Ù
+    // í˜„ì¬ í•„ë“œì˜ ì¢…ë¥˜ë³„ ì¥ìˆ˜ë¥¼ ì„¸ì–´ ìŠ¤í° í…Œì´ë¸”ì—ì„œ ì¢…ë¥˜ë¥¼ ë½‘ëŠ”ë‹¤
     CardType PickType(int emptyIdx)
     {
         System.Array.Clear(typeCounts, 0, typeCounts.Length);
         for (int i = 0; i < cards.Length; i++)
         {
-            // »õ Ä«µå°¡ µé¾î°¥ Ä­Àº Á¦¿Ü (¾ÆÁ÷ ºñ¾î ÀÖ°Å³ª, ÀÌµ¿ÇÑ Ä«µåÀÇ ÂüÁ¶°¡ ³²¾Æ ÀÖ¾î Áßº¹À¸·Î ¼¼¾îÁú ¼ö ÀÖÀ½)
+            // ìƒˆ ì¹´ë“œê°€ ë“¤ì–´ê°ˆ ì¹¸ì€ ì œì™¸ (ì•„ì§ ë¹„ì–´ ìˆê±°ë‚˜, ì´ë™í•œ ì¹´ë“œì˜ ì°¸ì¡°ê°€ ë‚¨ì•„ ìˆì–´ ì¤‘ë³µìœ¼ë¡œ ì„¸ì–´ì§ˆ ìˆ˜ ìˆìŒ)
             if (i == emptyIdx || cards[i] == null) continue;
             typeCounts[(int)cards[i].Type]++;
         }
         return spawnTable.Pick(typeCounts);
     }
 
-    // ±¸Á÷ °ø°í º¹Áö: Àåºñ´Â ¹Ù·Î ÀåÂø, Æ÷¼ÇÀº ÇÃ·¹ÀÌ¾î ÁÖº¯ Ä­¿¡, Áö¿ø±İÀº ½ÃÀÛ ÄÚÀÎ
-    //   (Á÷±ŞÀº ±¸Á÷ ½Å¹®ÀÌ GameManager.rank¿¡ ³Ö¾î µÎ¾î SpawnPlayer°¡ ±×´ë·Î ¾¸, ¿¬ºÀÀº GameManager.AddCoinÀÌ °öÇÔ)
+    // êµ¬ì§ ê³µê³  ë³µì§€: ì¥ë¹„ëŠ” ë°”ë¡œ ì¥ì°©, í¬ì…˜ì€ í”Œë ˆì´ì–´ ì£¼ë³€ ì¹¸ì—, ì§€ì›ê¸ˆì€ ì‹œì‘ ì½”ì¸
+    //   (ì§ê¸‰ì€ êµ¬ì§ ì‹ ë¬¸ì´ GameManager.rankì— ë„£ì–´ ë‘ì–´ SpawnPlayerê°€ ê·¸ëŒ€ë¡œ ì”€, ì—°ë´‰ì€ GameManager.AddCoinì´ ê³±í•¨)
     void ApplyJobOffer()
     {
         GameManager gm = GameManager.Instance;
@@ -351,24 +351,24 @@ public class CardManager : Singleton<CardManager>
 
         switch (o.welfare)
         {
-            case WelfareType.Àåºñ:
+            case WelfareType.ì¥ë¹„:
                 if (!cardDB.equipments.TryPickRandom(e => e.name == o.welfareItem, out EquipmentData eq)) break;
                 if (eq.type == EquipmentType.Weapon) player.EquipWeapon(eq, eq.Durability, eq.Dmg);
                 else player.EquipShield(eq, eq.Def);
                 break;
 
-            case WelfareType.Æ÷¼Ç:
+            case WelfareType.í¬ì…˜:
                 if (cardDB.potions.TryPickRandom(p => p.name == o.welfareItem, out PotionData pd))
                     PlacePotions(pd, o.welfareCount);
                 break;
 
-            case WelfareType.Áö¿ø±İ:
+            case WelfareType.ì§€ì›ê¸ˆ:
                 gm.GiveCoin(o.welfareCount);
                 break;
         }
     }
 
-    // ÆÜ: ½ÃÀÛ Æ÷¼Ç (key = Æ÷¼Ç ÀÌ¸§, value = °³¼ö)
+    // í½: ì‹œì‘ í¬ì…˜ (key = í¬ì…˜ ì´ë¦„, value = ê°œìˆ˜)
     void ApplyPerkPotions()
     {
         if (!PerkManager.HasInstance) return;
@@ -376,14 +376,14 @@ public class CardManager : Singleton<CardManager>
         {
             if (!cardDB.potions.TryPickRandom(p => p.name == perk.key, out PotionData pd))
             {
-                Debug.LogWarning($"[CardManager] ½ÃÀÛ Æ÷¼Ç '{perk.key}'ÀÌ(°¡) Potions.csv¿¡ ¾ø½À´Ï´Ù. ({perk.id})");
+                Debug.LogWarning($"[CardManager] ì‹œì‘ í¬ì…˜ '{perk.key}'ì´(ê°€) Potions.csvì— ì—†ìŠµë‹ˆë‹¤. ({perk.id})");
                 continue;
             }
             PlacePotions(pd, Mathf.RoundToInt(perk.value));
         }
     }
 
-    // ÇÃ·¹ÀÌ¾î¿Í °¡±î¿î Ä­ºÎÅÍ count°³¸¦ Æ÷¼Ç Ä«µå·Î ¹Ù²Û´Ù (ÀÌ¹Ì Æ÷¼ÇÀÎ Ä­Àº °Ç³Ê¶Ü)
+    // í”Œë ˆì´ì–´ì™€ ê°€ê¹Œìš´ ì¹¸ë¶€í„° countê°œë¥¼ í¬ì…˜ ì¹´ë“œë¡œ ë°”ê¾¼ë‹¤ (ì´ë¯¸ í¬ì…˜ì¸ ì¹¸ì€ ê±´ë„ˆëœ€)
     void PlacePotions(PotionData pd, int count)
     {
         int placed = 0;
@@ -402,7 +402,7 @@ public class CardManager : Singleton<CardManager>
             }
     }
 
-    // ÇÃ·¹ÀÌ¾î: Áö±İ Á÷±Ş(GameManager.rank)¿¡ ÇØ´çÇÏ´Â Player.txt ÁÙ·Î »ı¼º
+    // í”Œë ˆì´ì–´: ì§€ê¸ˆ ì§ê¸‰(GameManager.rank)ì— í•´ë‹¹í•˜ëŠ” Player.txt ì¤„ë¡œ ìƒì„±
     Card_Player SpawnPlayer(int idx)
     {
         PlayerData data;
@@ -412,13 +412,13 @@ public class CardManager : Singleton<CardManager>
         }
         else
         {
-            Debug.LogError("[CardManager] ÇÃ·¹ÀÌ¾î µ¥ÀÌÅÍ°¡ ºñ¾î ÀÖ½À´Ï´Ù.");
-            data = new PlayerData { job = Rank.ÀÎÅÏ, hp = 10 };
+            Debug.LogError("[CardManager] í”Œë ˆì´ì–´ ë°ì´í„°ê°€ ë¹„ì–´ ìˆìŠµë‹ˆë‹¤.");
+            data = new PlayerData { job = Rank.ì¸í„´, hp = 10 };
         }
 
         Card_Player card = Spawn<Card_Player>("Player", idx);
         card.Setup(idx, data);
-        if (xpBar != null) xpBar.SetRank(data, false);   // »ç¿øÁõ (¿¬Ãâ ¾øÀÌ)
+        if (xpBar != null) xpBar.SetRank(data, false);   // ì‚¬ì›ì¦ (ì—°ì¶œ ì—†ì´)
         return card;
     }
 
@@ -426,14 +426,14 @@ public class CardManager : Singleton<CardManager>
     {
         Rank rank = GameManager.Instance.rank;
 
-        // Áö±İ Á÷±ŞÀÌ minRank ~ maxRank »çÀÌÀÎ ¸ó½ºÅÍ¸¸ ÈÄº¸
+        // ì§€ê¸ˆ ì§ê¸‰ì´ minRank ~ maxRank ì‚¬ì´ì¸ ëª¬ìŠ¤í„°ë§Œ í›„ë³´
         if (!cardDB.monsters.TryPickRandom(m => rank >= m.minRank && rank <= m.maxRank && m.trait != MonsterTrait.Mini, out MonsterData data))
         {
-            Debug.LogWarning($"[CardManager] Á÷±Ş {rank}¿¡ ¸Â´Â ¸ó½ºÅÍ°¡ ¾ø½À´Ï´Ù. Á¦ÇÑ ¾øÀÌ »Ì½À´Ï´Ù.");
+            Debug.LogWarning($"[CardManager] ì§ê¸‰ {rank}ì— ë§ëŠ” ëª¬ìŠ¤í„°ê°€ ì—†ìŠµë‹ˆë‹¤. ì œí•œ ì—†ì´ ë½‘ìŠµë‹ˆë‹¤.");
 
             if (!cardDB.monsters.TryPickRandom(out data))
             {
-                Debug.LogError("[CardManager] ¸ó½ºÅÍ µ¥ÀÌÅÍ°¡ ºñ¾î ÀÖ½À´Ï´Ù.");
+                Debug.LogError("[CardManager] ëª¬ìŠ¤í„° ë°ì´í„°ê°€ ë¹„ì–´ ìˆìŠµë‹ˆë‹¤.");
                 data = new MonsterData { name = "???", hp = 1 };
             }
         }
@@ -445,8 +445,8 @@ public class CardManager : Singleton<CardManager>
 
     readonly List<EquipmentData> equipPool = new List<EquipmentData>();
 
-    // ÆÜ: È®·ü¿¡ °É¸®¸é °°Àº Á¾·ùÀÇ »óÀ§ Àåºñ(³ª¿Ã ¼ö ÀÖ´Â °Í Áß µÚÂÊ Àı¹İ)·Î ¹Ù²Ş
-    //   Equipments.csv´Â ¾àÇÑ °Í ¡æ °­ÇÑ °Í ¼ø¼­
+    // í½: í™•ë¥ ì— ê±¸ë¦¬ë©´ ê°™ì€ ì¢…ë¥˜ì˜ ìƒìœ„ ì¥ë¹„(ë‚˜ì˜¬ ìˆ˜ ìˆëŠ” ê²ƒ ì¤‘ ë’¤ìª½ ì ˆë°˜)ë¡œ ë°”ê¿ˆ
+    //   Equipments.csvëŠ” ì•½í•œ ê²ƒ â†’ ê°•í•œ ê²ƒ ìˆœì„œ
     EquipmentData TryUpgradeEquipment(EquipmentData data)
     {
         PerkStat stat = data.type == EquipmentType.Weapon ? PerkStat.RareWeapon : PerkStat.RareShield;
@@ -464,7 +464,7 @@ public class CardManager : Singleton<CardManager>
     {
         if (!cardDB.equipments.TryPickRandom(e => PerkManager.EquipmentAvailable(e.ID), out EquipmentData data))
         {
-            Debug.LogWarning("[CardManager] ÇØ±İµÈ Àåºñ°¡ ¾ø¾î¼­ ¸ó½ºÅÍ¸¦ »ı¼ºÇÕ´Ï´Ù.");
+            Debug.LogWarning("[CardManager] í•´ê¸ˆëœ ì¥ë¹„ê°€ ì—†ì–´ì„œ ëª¬ìŠ¤í„°ë¥¼ ìƒì„±í•©ë‹ˆë‹¤.");
             return null;
         }
 
@@ -482,7 +482,7 @@ public class CardManager : Singleton<CardManager>
                 return shield;
 
             default:
-                Debug.LogError($"[CardManager] {data.type} Àåºñ Ä«µå´Â ¾ÆÁ÷ »ı¼º ¹æ¹ıÀÌ ¾ø½À´Ï´Ù.");
+                Debug.LogError($"[CardManager] {data.type} ì¥ë¹„ ì¹´ë“œëŠ” ì•„ì§ ìƒì„± ë°©ë²•ì´ ì—†ìŠµë‹ˆë‹¤.");
                 return null;
         }
     }
@@ -494,7 +494,7 @@ public class CardManager : Singleton<CardManager>
         return card;
     }
 
-    // a : b : c ºñÀ²·Î 0, 1, 2 Áß ÇÏ³ª (¸ğµÎ 0ÀÌ¸é 0)
+    // a : b : c ë¹„ìœ¨ë¡œ 0, 1, 2 ì¤‘ í•˜ë‚˜ (ëª¨ë‘ 0ì´ë©´ 0)
     static int PickWeighted(int a, int b, int c)
     {
         int total = a + b + c;
@@ -503,9 +503,9 @@ public class CardManager : Singleton<CardManager>
         return r < a ? 0 : r < a + b ? 1 : 2;
     }
 
-    // ¾ÆÀÌÅÛ: Á¾·ùº° Ä«µå Áß ÇÏ³ª¸¦ »ı¼º (Áö±İÀº Æ÷¼Ç¸¸)
-    // ¸ğ·ç, °íÃ¶, ÆøÅºÀ» ¸¸µé¸é ¿©±â¼­ ¹«ÀÛÀ§·Î °í¸£°Ô ´Ã¸®¸é µÈ´Ù
-    // ¾ÆÀÌÅÛ: Á¾·ù´Â ÀÎ½ºÆåÅÍ ºñÀ²·Î, ±× Á¾·ù ¾È¿¡¼­´Â CSVÀÇ ÁÙ Áß ¹«ÀÛÀ§
+    // ì•„ì´í…œ: ì¢…ë¥˜ë³„ ì¹´ë“œ ì¤‘ í•˜ë‚˜ë¥¼ ìƒì„± (ì§€ê¸ˆì€ í¬ì…˜ë§Œ)
+    // ëª¨ë£¨, ê³ ì² , í­íƒ„ì„ ë§Œë“¤ë©´ ì—¬ê¸°ì„œ ë¬´ì‘ìœ„ë¡œ ê³ ë¥´ê²Œ ëŠ˜ë¦¬ë©´ ëœë‹¤
+    // ì•„ì´í…œ: ì¢…ë¥˜ëŠ” ì¸ìŠ¤í™í„° ë¹„ìœ¨ë¡œ, ê·¸ ì¢…ë¥˜ ì•ˆì—ì„œëŠ” CSVì˜ ì¤„ ì¤‘ ë¬´ì‘ìœ„
     Card SpawnItem(int idx)
     {
         switch (PickWeighted(potionWeight, repairWeight, enhanceWeight))
@@ -513,7 +513,7 @@ public class CardManager : Singleton<CardManager>
             case 0:
                 if (!cardDB.potions.TryPickRandom(out PotionData potionData)) break;
                 Card_Potion potion = Spawn<Card_Potion>("Potion", idx);
-                potion.Setup(idx, player.MaxHp, potionData);   // ¼öÄ¡´Â ÃÖ´ë Ã¼·Â ±âÁØ
+                potion.Setup(idx, player.MaxHp, potionData);   // ìˆ˜ì¹˜ëŠ” ìµœëŒ€ ì²´ë ¥ ê¸°ì¤€
                 return potion;
 
             case 1:
@@ -529,12 +529,12 @@ public class CardManager : Singleton<CardManager>
                 return enhance;
         }
 
-        Debug.LogWarning("[CardManager] ¾ÆÀÌÅÛ CSV°¡ ºñ¾î ÀÖ¾î ¸ó½ºÅÍ¸¦ »ı¼ºÇÕ´Ï´Ù.");
+        Debug.LogWarning("[CardManager] ì•„ì´í…œ CSVê°€ ë¹„ì–´ ìˆì–´ ëª¬ìŠ¤í„°ë¥¼ ìƒì„±í•©ë‹ˆë‹¤.");
         return SpawnMonster(idx);
     }
 
-    // Æ®·¦: Á¾·ù´Â ÀÎ½ºÆåÅÍ ºñÀ²·Î, ±× Á¾·ù ¾È¿¡¼­´Â CSVÀÇ ÁÙ Áß ¹«ÀÛÀ§ (Áú¹® Ä«µå Á¦¿Ü)
-    // built = false(º¸µå¸¦ Ã³À½ ±ò ¶§)¸é Ã¹ Ä«¿îÆ®¸¦ °Ç³Ê¶ÙÁö ¾ÊÀ½
+    // íŠ¸ë©: ì¢…ë¥˜ëŠ” ì¸ìŠ¤í™í„° ë¹„ìœ¨ë¡œ, ê·¸ ì¢…ë¥˜ ì•ˆì—ì„œëŠ” CSVì˜ ì¤„ ì¤‘ ë¬´ì‘ìœ„ (ì§ˆë¬¸ ì¹´ë“œ ì œì™¸)
+    // built = false(ë³´ë“œë¥¼ ì²˜ìŒ ê¹” ë•Œ)ë©´ ì²« ì¹´ìš´íŠ¸ë¥¼ ê±´ë„ˆë›°ì§€ ì•ŠìŒ
     Card SpawnTrap(int idx)
     {
         switch (PickWeighted(countTrapWeight, rotateTrapWeight, timerTrapWeight))
@@ -558,20 +558,20 @@ public class CardManager : Singleton<CardManager>
                 return timer;
         }
 
-        Debug.LogWarning("[CardManager] Æ®·¦ CSV°¡ ºñ¾î ÀÖ¾î ¸ó½ºÅÍ¸¦ »ı¼ºÇÕ´Ï´Ù.");
+        Debug.LogWarning("[CardManager] íŠ¸ë© CSVê°€ ë¹„ì–´ ìˆì–´ ëª¬ìŠ¤í„°ë¥¼ ìƒì„±í•©ë‹ˆë‹¤.");
         return SpawnMonster(idx);
     }
 
     Card_Coin SpawnCoin(int idx, int amount)
     {
-        amount = Mathf.RoundToInt(amount * (1f + PerkManager.Branch(PerkBranch.Finance)));   // ÀçÅ×Å©
+        amount = Mathf.RoundToInt(amount * (1f + PerkManager.Branch(PerkBranch.Finance)));   // ì¬í…Œí¬
 
         Card_Coin coin = Spawn<Card_Coin>("Coin", idx);
         coin.Setup(idx, amount);
         return coin;
     }
 
-    // ÀÎ¸Æ ÆÜÀ¸·Î ÇØ±İµÈ NPC Áß ÇÏ³ª (Npcs.csv, spawn = TRUE)
+    // ì¸ë§¥ í½ìœ¼ë¡œ í•´ê¸ˆëœ NPC ì¤‘ í•˜ë‚˜ (Npcs.csv, spawn = TRUE)
     Card SpawnNpc(int idx)
     {
         if (!cardDB.npcs.TryPickRandom(CanAppear, out NpcData data))
@@ -594,30 +594,30 @@ public class CardManager : Singleton<CardManager>
     Card_Examiner SpawnExaminer(int idx, Card_Examiner.Phase phase)
     {
         if (!cardDB.npcs.TryPickRandom(n => n.id == "Examiner", out NpcData data))
-            Debug.LogError("[CardManager] Npcs.csv¿¡ Examiner ÁÙÀÌ ¾ø½À´Ï´Ù.");
+            Debug.LogError("[CardManager] Npcs.csvì— Examiner ì¤„ì´ ì—†ìŠµë‹ˆë‹¤.");
 
         Card_Examiner npc = Spawn<Card_Examiner>("Examiner", idx);
         npc.Setup(idx, data, phase);
         return npc;
     }
 
-    // Áö±İ ´øÀüÀÇ º¸½º µ¥ÀÌÅÍ (Dungeons.txtÀÇ boss ¡æ Bosses.csvÀÇ id). ¸ø Ã£À¸¸é °ñ·½
+    // ì§€ê¸ˆ ë˜ì „ì˜ ë³´ìŠ¤ ë°ì´í„° (Dungeons.txtì˜ boss â†’ Bosses.csvì˜ id). ëª» ì°¾ìœ¼ë©´ ê³¨ë ˜
     public BossData DungeonBoss
     {
         get
         {
             if (cardDB.TryGetBoss(Dungeon.boss, out BossData data) || cardDB.TryGetBoss("Boss_Golem", out data))
                 return data;
-            Debug.LogError($"[CardManager] Bosses.csv¿¡ '{Dungeon.boss}'µµ Boss_Golemµµ ¾ø½À´Ï´Ù.");
+            Debug.LogError($"[CardManager] Bosses.csvì— '{Dungeon.boss}'ë„ Boss_Golemë„ ì—†ìŠµë‹ˆë‹¤.");
             return default;
         }
     }
 
-    // Áö±İ ´øÀüÀÇ º¸½º ¼ÒÈ¯ (Ç® ÀÌ¸§ = º¸½º id)
+    // ì§€ê¸ˆ ë˜ì „ì˜ ë³´ìŠ¤ ì†Œí™˜ (í’€ ì´ë¦„ = ë³´ìŠ¤ id)
     public Card SpawnBoss(int idx)
     {
         BossData data = DungeonBoss;
-        PlayBossBgm(data);   // º¸½º°¡ ³ª¿À¸é º¸½º °î
+        PlayBossBgm(data);   // ë³´ìŠ¤ê°€ ë‚˜ì˜¤ë©´ ë³´ìŠ¤ ê³¡
         Card_Boss boss = Spawn<Card_Boss>(data.id, idx);
         boss.Setup(idx, data);
         return boss;
@@ -626,24 +626,24 @@ public class CardManager : Singleton<CardManager>
     public Card SpawnQuestion(int idx)
     {
         if (!cardDB.timerTraps.TryPickRandom(t => t.playerOnly, out TimerTrapData data))
-            Debug.LogError("[CardManager] TimerTraps.csv¿¡ playerOnly°¡ trueÀÎ ÁÙ(Áú¹®)ÀÌ ¾ø½À´Ï´Ù.");
+            Debug.LogError("[CardManager] TimerTraps.csvì— playerOnlyê°€ trueì¸ ì¤„(ì§ˆë¬¸)ì´ ì—†ìŠµë‹ˆë‹¤.");
 
         Card_Trap_Timer q = Spawn<Card_Trap_Timer>("Question", idx);
-        q.Setup(idx, true, data);   // »ı±ä ÅÏ¿¡´Â Ä«¿îÆ®°¡ ÁÙÁö ¾ÊÀ½
+        q.Setup(idx, true, data);   // ìƒê¸´ í„´ì—ëŠ” ì¹´ìš´íŠ¸ê°€ ì¤„ì§€ ì•ŠìŒ
         return q;
     }
 
-    // Ä«µå°¡ »ç¶óÁø ÀÚ¸®¿¡ ¹«¾ùÀ» ³õÀ»Áö: ¸ó½ºÅÍ ¡æ ÄÚÀÎ / »óÀÚ ¡æ È®·ü·Î ÄÚÀÎ / ±× ¿Ü ¡æ ¹«ÀÛÀ§ (°°Àº Á¾·ù Á¦¿Ü)
+    // ì¹´ë“œê°€ ì‚¬ë¼ì§„ ìë¦¬ì— ë¬´ì—‡ì„ ë†“ì„ì§€: ëª¬ìŠ¤í„° â†’ ì½”ì¸ / ìƒì â†’ í™•ë¥ ë¡œ ì½”ì¸ / ê·¸ ì™¸ â†’ ë¬´ì‘ìœ„ (ê°™ì€ ì¢…ë¥˜ ì œì™¸)
     Card SpawnAfter(Card old, int idx)
     {
         switch (old)
         {
             case Card_Boss _:
-                PlayDungeonBgm();   // º¸½º¸¦ ¾²·¯¶ß¸®¸é ´øÀü °îÀ¸·Î º¹±Í
-                return SpawnExaminer(idx, Card_Examiner.Phase.Result);   // º¸½º¸¦ ¾²·¯¶ß¸®¸é ÀÎ»ç ´ã´çÀÌ °á°ú¸¦ ¾Ë·Á ÁÜ
+                PlayDungeonBgm();   // ë³´ìŠ¤ë¥¼ ì“°ëŸ¬ëœ¨ë¦¬ë©´ ë˜ì „ ê³¡ìœ¼ë¡œ ë³µê·€
+                return SpawnExaminer(idx, Card_Examiner.Phase.Result);   // ë³´ìŠ¤ë¥¼ ì“°ëŸ¬ëœ¨ë¦¬ë©´ ì¸ì‚¬ ë‹´ë‹¹ì´ ê²°ê³¼ë¥¼ ì•Œë ¤ ì¤Œ
             case Card_Monster m:
                 Card_Coin loot = SpawnCoin(idx, m.MaxHp * monsterCoinMul);
-                if (m.Stolen > 0) loot.AddAmount(m.Stolen);   // °íºí¸°ÀÌ ÈÉÄ£ ÄÚÀÎÀ» µµ·Î ¹ñÀ½
+                if (m.Stolen > 0) loot.AddAmount(m.Stolen);   // ê³ ë¸”ë¦°ì´ í›”ì¹œ ì½”ì¸ì„ ë„ë¡œ ë±‰ìŒ
                 return loot;
             case Card_Chest _ when Random.value < chestCoinChance:
                 return SpawnCoin(idx, Random.Range(chestCoinRange.x, chestCoinRange.y + 1));
@@ -652,7 +652,7 @@ public class CardManager : Singleton<CardManager>
         }
     }
 
-    // Ç®¿¡¼­ Ä«µå¸¦ ²¨³» idx¹ø Ä­¿¡ ³õ´Â´Ù
+    // í’€ì—ì„œ ì¹´ë“œë¥¼ êº¼ë‚´ idxë²ˆ ì¹¸ì— ë†“ëŠ”ë‹¤
     T Spawn<T>(string poolName, int idx) where T : Card
     {
         T card = PoolManager.Instance.GetFromPool<T>(poolName);
@@ -664,7 +664,7 @@ public class CardManager : Singleton<CardManager>
 
         card.SnapTo(slotPos[idx]);
 
-        // Ä³¸¯ÅÍ Ä«µå(¸ó½ºÅÍ¡¤º¸½º¡¤NPC¡¤»óÀÚ µî): Ã³À½ ³ª¿Ã ¶§ ÇÃ·¹ÀÌ¾î ÂÊÀ» ¹Ù¶óº½ (±×¸²Àº ±âº» ¿À¸¥ÂÊ ¡æ ÇÃ·¹ÀÌ¾î°¡ ¿ŞÂÊ ¿­ÀÌ¸é µÚÁı±â)
+        // ìºë¦­í„° ì¹´ë“œ(ëª¬ìŠ¤í„°Â·ë³´ìŠ¤Â·NPCÂ·ìƒì ë“±): ì²˜ìŒ ë‚˜ì˜¬ ë•Œ í”Œë ˆì´ì–´ ìª½ì„ ë°”ë¼ë´„ (ê·¸ë¦¼ì€ ê¸°ë³¸ ì˜¤ë¥¸ìª½ â†’ í”Œë ˆì´ì–´ê°€ ì™¼ìª½ ì—´ì´ë©´ ë’¤ì§‘ê¸°)
         if (card.IsCharacter)
             card.SetFacing(!(playerIdx % width < idx % width));
 
@@ -679,7 +679,7 @@ public class CardManager : Singleton<CardManager>
         fx.Play(slotPos[idx] + offset, cardSize.x * widthRatio);
     }
 
-    // ±ÛÀÚ ÆË¾÷À» idx¹ø Ä«µåÀÇ ¸Ó¸® ¿À¸¥ÂÊ À§¿¡ ¶ç¿î´Ù
+    // ê¸€ì íŒì—…ì„ idxë²ˆ ì¹´ë“œì˜ ë¨¸ë¦¬ ì˜¤ë¥¸ìª½ ìœ„ì— ë„ìš´ë‹¤
     void ShowPopup(string text, Color color, int idx)
     {
         PopUp_Text p = PoolManager.Instance.GetFromPool<PopUp_Text>("PopUp_Text");
@@ -688,22 +688,22 @@ public class CardManager : Singleton<CardManager>
         p.Play(text, color, pos, cardSize.y);
     }
 
-    // ÇÇ°İ ÀÌÆåÆ® + µ¥¹ÌÁö ¼ıÀÚ (Ä«µå ÂÊ¿¡¼­ È£Ãâ)
+    // í”¼ê²© ì´í™íŠ¸ + ë°ë¯¸ì§€ ìˆ«ì (ì¹´ë“œ ìª½ì—ì„œ í˜¸ì¶œ)
     public void PlayHitFx(Card target, int dmg)
     {
-        PlayPop(2, target.Index, 0.7f, new Vector2(0f, cardSize.y * 0.08f));   // ¾ó±¼ ÂÊ
+        PlayPop(2, target.Index, 0.7f, new Vector2(0f, cardSize.y * 0.08f));   // ì–¼êµ´ ìª½
         ShowPopup($"-{dmg}", GameColors.I.red, target.Index);
     }
 
-    // È¿°ú¸¦ ¹«½ÃÇßÀ» ¶§ (Æ÷¼Ç ¸é¿ª ÆÜ)
+    // íš¨ê³¼ë¥¼ ë¬´ì‹œí–ˆì„ ë•Œ (í¬ì…˜ ë©´ì—­ í½)
     public void PlayImmuneFx(Card target)
     {
-        ShowPopup("¸é¿ª", GameColors.I.blue, target.Index);
+        ShowPopup("ë©´ì—­", GameColors.I.blue, target.Index);
     }
 
     public void PlayHealFx(Card target, int amount)
     {
-        if (amount > 0) ShowPopup($"+{amount}", GameColors.I.green, target.Index);   // Ã¼·ÂÀÌ °¡µæÀÌ¸é ¾È ¶ç¿ò
+        if (amount > 0) ShowPopup($"+{amount}", GameColors.I.green, target.Index);   // ì²´ë ¥ì´ ê°€ë“ì´ë©´ ì•ˆ ë„ì›€
     }
 
     public void PlayPoisonFx(Card target, int amount)
@@ -716,15 +716,15 @@ public class CardManager : Singleton<CardManager>
         if (amount > 0)
         {
             ShowPopup($"+{amount}", GameColors.I.skyBlue, target.Index);
-            AudioManager.Play(Sfx.Tukttak);   // ¼ö¸® (¹«±â¡¤¹æÆĞ °øÅë)
+            AudioManager.Play(Sfx.Tukttak);   // ìˆ˜ë¦¬ (ë¬´ê¸°Â·ë°©íŒ¨ ê³µí†µ)
         }
     }
 
-    // °­È­ °á°ú: °­È­ Ä«µå À§Ä¡¿¡ ¼º°ø! / ½ÇÆĞ! ÆË¾÷
+    // ê°•í™” ê²°ê³¼: ê°•í™” ì¹´ë“œ ìœ„ì¹˜ì— ì„±ê³µ! / ì‹¤íŒ¨! íŒì—…
     public void PlayEnhanceFx(Card target, bool success)
     {
-        ShowPopup(success ? "°­È­!" : "ÆÄ±«!", success ? GameColors.I.gold : GameColors.I.red, target.Index);
-        if (success) AudioManager.Play(Sfx.EnhanceSuccess);   // °­È­ ½ÇÆĞ´Â Àåºñ°¡ ÆÄ±«µÇ¸ç equip-break°¡ µû·Î ³² (HandUI)
+        ShowPopup(success ? "ê°•í™”!" : "íŒŒê´´!", success ? GameColors.I.gold : GameColors.I.red, target.Index);
+        if (success) AudioManager.Play(Sfx.EnhanceSuccess);   // ê°•í™” ì‹¤íŒ¨ëŠ” ì¥ë¹„ê°€ íŒŒê´´ë˜ë©° equip-breakê°€ ë”°ë¡œ ë‚¨ (HandUI)
     }
 
     public void PlayCoinFx(Card target, int amount)
@@ -732,24 +732,24 @@ public class CardManager : Singleton<CardManager>
         ShowPopup($"+{amount}", GameColors.I.gold, target.Index);
     }
 
-    // ÀçÅ×Å© ÆÜ: ±Ù¹« ÀÌÀÚ (interestIntervalÀÏ¸¶´Ù ÄÚÀÎ °¡¹æ ÄÚÀÎ ¡¿ ÀÌÀ²)
+    // ì¬í…Œí¬ í½: ê·¼ë¬´ ì´ì (interestIntervalì¼ë§ˆë‹¤ ì½”ì¸ ê°€ë°© ì½”ì¸ Ã— ì´ìœ¨)
     void PayInterest()
     {
         float rate = PerkManager.Stat(PerkStat.CoinInterest);
         GameManager gm = GameManager.Instance;
         if (rate <= 0f || gm.coin <= 0 || gm.turns % Mathf.Max(1, interestInterval) != 0) return;
 
-        GiveBonusCoin(Mathf.Max(1, Mathf.RoundToInt(gm.coin * rate)), "ÀÌÀÚ");
+        GiveBonusCoin(Mathf.Max(1, Mathf.RoundToInt(gm.coin * rate)), "ì´ì");
     }
 
-    // ÀçÅ×Å© ÆÜ: ½ÂÁø ¼º°ú±Ş = »õ Á÷±Ş ÅğÁ÷±İ ¡¿ ºñÀ² (ÅëÀå°ú ¹«°ü ¡æ ÆÜÆ®¸®¿¡¼­ µ·À» ¾Æ³¥ ÇÊ¿ä ¾øÀ½)
+    // ì¬í…Œí¬ í½: ìŠ¹ì§„ ì„±ê³¼ê¸‰ = ìƒˆ ì§ê¸‰ í‡´ì§ê¸ˆ Ã— ë¹„ìœ¨ (í†µì¥ê³¼ ë¬´ê´€ â†’ í½íŠ¸ë¦¬ì—ì„œ ëˆì„ ì•„ë‚„ í•„ìš” ì—†ìŒ)
     void PayBonus()
     {
         float rate = PerkManager.Stat(PerkStat.BonusPay);
         if (rate <= 0f) return;
 
-        int amount = Mathf.RoundToInt(cardDB.PlayerOf(GameManager.Instance.rank).severance * rate);   // rank´Â ÀÌ¹Ì ½ÂÁø ÈÄ
-        if (amount > 0) GiveBonusCoin(amount, "¼º°ú±Ş");
+        int amount = Mathf.RoundToInt(cardDB.PlayerOf(GameManager.Instance.rank).severance * rate);   // rankëŠ” ì´ë¯¸ ìŠ¹ì§„ í›„
+        if (amount > 0) GiveBonusCoin(amount, "ì„±ê³¼ê¸‰");
     }
 
     public void PlayBonusCoin(Card from, int amount)
@@ -758,23 +758,23 @@ public class CardManager : Singleton<CardManager>
         coinBag.PlayBonusCoin(from.transform.position, amount, cardSize.x * 0.45f);
     }
 
-    // ÄÚÀÎ °¡¹æ¿¡ ¹Ù·Î ³Ö°í °¡¹æ À§¿¡ ÆË¾÷ (¿¬ºÀ ¹èÀ² ¾øÀ½)
+    // ì½”ì¸ ê°€ë°©ì— ë°”ë¡œ ë„£ê³  ê°€ë°© ìœ„ì— íŒì—… (ì—°ë´‰ ë°°ìœ¨ ì—†ìŒ)
     public void GiveBonusCoin(int amount, string label)
     {
         GameManager.Instance.GiveCoin(amount);
         if (coinBag != null) coinBag.ShowPopup($"{label} +{amount}", GameColors.I.gold);
     }
 
-    // ÄÚÀÎ Á¶°¢ÀÌ Ä«µå ÀÚ¸®¿¡¼­ Èğ¾îÁ® ³ª¿Í °¡¹æÀ¸·Î µé¾î°£´Ù (°¡¹æÀÌ ¾øÀ¸¸é ¹Ù·Î È¹µæ)
+    // ì½”ì¸ ì¡°ê°ì´ ì¹´ë“œ ìë¦¬ì—ì„œ í©ì–´ì ¸ ë‚˜ì™€ ê°€ë°©ìœ¼ë¡œ ë“¤ì–´ê°„ë‹¤ (ê°€ë°©ì´ ì—†ìœ¼ë©´ ë°”ë¡œ íšë“)
     public void PlayCoinPieces(Card from, int amount)
     {
         if (coinBag == null) { GameManager.Instance.AddCoin(amount); return; }
 
-        bool red = from is Card_Coin coin && coin.IsRed;   // »¡°£ ÄÚÀÎÀÌ¸é »¡°£ Á¶°¢
+        bool red = from is Card_Coin coin && coin.IsRed;   // ë¹¨ê°„ ì½”ì¸ì´ë©´ ë¹¨ê°„ ì¡°ê°
         coinBag.PlayCoins(from.transform.position, amount, cardSize.x * 0.45f, red);
     }
 
-    // °íºí¸°ÀÌ ÈÉÄ§: ÄÚÀÎ Ä«µå¿¡¼­ ÄÚÀÎ Á¶°¢ ÇÏ³ª°¡ Æ¢¾î³ª¿Í °íºí¸°¿¡°Ô ³¯¾Æ°£´Ù (µµÂøÇÒ ¶§±îÁö ´ë±â)
+    // ê³ ë¸”ë¦°ì´ í›”ì¹¨: ì½”ì¸ ì¹´ë“œì—ì„œ ì½”ì¸ ì¡°ê° í•˜ë‚˜ê°€ íŠ€ì–´ë‚˜ì™€ ê³ ë¸”ë¦°ì—ê²Œ ë‚ ì•„ê°„ë‹¤ (ë„ì°©í•  ë•Œê¹Œì§€ ëŒ€ê¸°)
     public IEnumerator FlyStolenCoin(Card_Coin from, Card to)
     {
         if (coinBag == null) yield break;
@@ -784,7 +784,7 @@ public class CardManager : Singleton<CardManager>
         yield return new WaitUntil(() => done);
     }
 
-    // ÇÃ·¹ÀÌ¾î ÄÚÀÎÀ» card ÂÊÀ¸·Î °¡Á®°£´Ù (°¡¹æ ¡æ Ä«µå·Î Á¶°¢ÀÌ ³¯¾Æ°¨, ´Ù µµÂøÇÒ ¶§±îÁö ´ë±â)
+    // í”Œë ˆì´ì–´ ì½”ì¸ì„ card ìª½ìœ¼ë¡œ ê°€ì ¸ê°„ë‹¤ (ê°€ë°© â†’ ì¹´ë“œë¡œ ì¡°ê°ì´ ë‚ ì•„ê°, ë‹¤ ë„ì°©í•  ë•Œê¹Œì§€ ëŒ€ê¸°)
     public IEnumerator TakeCoins(Card to, int amount)
     {
         if (amount <= 0) yield break;
@@ -795,53 +795,53 @@ public class CardManager : Singleton<CardManager>
         yield return new WaitUntil(() => done);
     }
 
-    // Ä«µå À§ ¸»Ç³¼±À¸·Î ´ë»ç (¸»Ç³¼±ÀÌ ¾øÀ¸¸é °Ç³Ê¶Ü)
+    // ì¹´ë“œ ìœ„ ë§í’ì„ ìœ¼ë¡œ ëŒ€ì‚¬ (ë§í’ì„ ì´ ì—†ìœ¼ë©´ ê±´ë„ˆëœ€)
     public IEnumerator Say(Card speaker, IList<string> lines, bool keepOpen = false, ISayEvents events = null)
     {
         if (speechBubble == null || lines == null || lines.Count == 0) yield break;
         yield return speechBubble.Say((RectTransform)speaker.transform, lines, keepOpen, events);
     }
 
-    // ÇÃ·¹ÀÌ¾î »óÇÏÁÂ¿ì¿¡ Ã³À½ º¸´Â Ä«µå°¡ ÀÖÀ¸¸é ±× Ä«µå°¡ hint¸¦ ÇÑ ¹ø ¸»ÇÑ´Ù (ÇÑ ÅÏ¿¡ ÇÏ³ª)
+    // í”Œë ˆì´ì–´ ìƒí•˜ì¢Œìš°ì— ì²˜ìŒ ë³´ëŠ” ì¹´ë“œê°€ ìˆìœ¼ë©´ ê·¸ ì¹´ë“œê°€ hintë¥¼ í•œ ë²ˆ ë§í•œë‹¤ (í•œ í„´ì— í•˜ë‚˜)
     IEnumerator ExplainNewCards()
     {
-        if (clickFilter != null || cardDB == null) yield break;   // Æ©Åä¸®¾ó Áß¿¡´Â ¼³¸íÇÏÁö ¾ÊÀ½
+        if (clickFilter != null || cardDB == null) yield break;   // íŠœí† ë¦¬ì–¼ ì¤‘ì—ëŠ” ì„¤ëª…í•˜ì§€ ì•ŠìŒ
 
         int px = playerIdx % width, py = playerIdx / width;
         for (int n = 0; n < 4; n++)
         {
-            int x = px + (n == 2 ? -1 : n == 3 ? 1 : 0);   // À§, ¾Æ·¡, ¿ŞÂÊ, ¿À¸¥ÂÊ ¼ø¼­
+            int x = px + (n == 2 ? -1 : n == 3 ? 1 : 0);   // ìœ„, ì•„ë˜, ì™¼ìª½, ì˜¤ë¥¸ìª½ ìˆœì„œ
             int y = py + (n == 0 ? -1 : n == 1 ? 1 : 0);
             if (x < 0 || x >= width || y < 0 || y >= height) continue;
 
             Card c = cards[y * width + x];
-            if (c == null || c is Card_Boss) continue;                       // º¸½º´Â µîÀå ¿¬ÃâÀÌ µû·Î ÀÖÀ½
-            if (!cardDB.TryGetInfo(c, out CardInfoData info)) continue;     // ¼³¸íÀÌ ¾ø´Â Ä«µå
+            if (c == null || c is Card_Boss) continue;                       // ë³´ìŠ¤ëŠ” ë“±ì¥ ì—°ì¶œì´ ë”°ë¡œ ìˆìŒ
+            if (!cardDB.TryGetInfo(c, out CardInfoData info)) continue;     // ì„¤ëª…ì´ ì—†ëŠ” ì¹´ë“œ
             if (info.Hints.Length == 0) continue;
-            if (!SeenInfo.Add(info.key)) continue;                           // ÀÌ¹Ì º» ¼³¸í
-            GameManager.SaveValue(SeenInfoKey, new List<string>(SeenInfo));  // ¹Ù·Î ÀúÀå
+            if (!SeenInfo.Add(info.key)) continue;                           // ì´ë¯¸ ë³¸ ì„¤ëª…
+            GameManager.SaveValue(SeenInfoKey, new List<string>(SeenInfo));  // ë°”ë¡œ ì €ì¥
 
             string[] lines = info.Hints;
-            for (int i = 0; i < lines.Length; i++) lines[i] = c.FillInfo(lines[i]);   // {main} {sub} Ã¤¿ò
+            for (int i = 0; i < lines.Length; i++) lines[i] = c.FillInfo(lines[i]);   // {main} {sub} ì±„ì›€
             yield return Say(c, lines);
-            yield break;   // ÇÑ ÅÏ¿¡ ÇÏ³ª¸¸
+            yield break;   // í•œ í„´ì— í•˜ë‚˜ë§Œ
         }
     }
 
-    // Ä«µå¸¦ ±æ°Ô ´­·¶À» ¶§: ±× Ä«µå°¡ ÀÌ¸§°ú ¼³¸íÀ» ¸»Ç³¼±À¸·Î º¸¿© ÁØ´Ù (¼³¸íÀÌ ¾ø°Å³ª ÀÔ·ÂÀÌ Àá°Ü ÀÖÀ¸¸é false)
+    // ì¹´ë“œë¥¼ ê¸¸ê²Œ ëˆŒë €ì„ ë•Œ: ê·¸ ì¹´ë“œê°€ ì´ë¦„ê³¼ ì„¤ëª…ì„ ë§í’ì„ ìœ¼ë¡œ ë³´ì—¬ ì¤€ë‹¤ (ì„¤ëª…ì´ ì—†ê±°ë‚˜ ì…ë ¥ì´ ì ê²¨ ìˆìœ¼ë©´ false)
     public bool ShowInfo(Card c)
     {
         if (cardDB == null || inputLocked) return false;
-        if (infoFilter != null ? !infoFilter(c) : clickFilter != null) return false;   // Æ©Åä¸®¾ó Áß¿¡´Â Á¤ÇØÁø Ä«µå¸¸
+        if (infoFilter != null ? !infoFilter(c) : clickFilter != null) return false;   // íŠœí† ë¦¬ì–¼ ì¤‘ì—ëŠ” ì •í•´ì§„ ì¹´ë“œë§Œ
         if (!cardDB.TryGetInfo(c, out CardInfoData info) || string.IsNullOrEmpty(info.desc)) return false;
 
-        StartCoroutine(InfoRoutine(c, $"<b>{c.CardName}</b>\n{c.FillInfo(info.Desc)}"));   // {main} {sub}¸¦ Ä«µå ¼ıÀÚ·Î Ã¤¿ò
+        StartCoroutine(InfoRoutine(c, $"<b>{c.CardName}</b>\n{c.FillInfo(info.Desc)}"));   // {main} {sub}ë¥¼ ì¹´ë“œ ìˆ«ìë¡œ ì±„ì›€
         return true;
     }
 
     IEnumerator InfoRoutine(Card c, string text)
     {
-        inputLocked = true;   // ¼³¸íÀ» º¸´Â µ¿¾È ´Ù¸¥ ÀÔ·Â ¸·±â (¸»Ç³¼±ÀÌ ´İÈ÷¸é Ç®¸²)
+        inputLocked = true;   // ì„¤ëª…ì„ ë³´ëŠ” ë™ì•ˆ ë‹¤ë¥¸ ì…ë ¥ ë§‰ê¸° (ë§í’ì„ ì´ ë‹«íˆë©´ í’€ë¦¼)
         InfoShown?.Invoke(c);
         yield return Say(c, new[] { text });
         inputLocked = false;
@@ -853,7 +853,7 @@ public class CardManager : Singleton<CardManager>
         if (speechBubble != null) yield return speechBubble.Close();
     }
 
-    // ÇÃ·¹ÀÌ¾î ¸Ó¸® À§¿¡ O / X ¡æ °í¸¥ °á°ú´Â Choice (O¸é true)
+    // í”Œë ˆì´ì–´ ë¨¸ë¦¬ ìœ„ì— O / X â†’ ê³ ë¥¸ ê²°ê³¼ëŠ” Choice (Oë©´ true)
     public bool Choice => choiceBubble != null && choiceBubble.Result;
 
     public IEnumerator AskPlayer()
@@ -862,50 +862,50 @@ public class CardManager : Singleton<CardManager>
         yield return choiceBubble.Ask((RectTransform)player.transform);
     }
 
-    // ¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡ °æÇèÄ¡ / Áø±Ş (°æÇèÄ¡´Â ¿©±â, Á÷±Ş¡¤Ãß°¡ È®·üÀº GameManager) ¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡
+    // â”€â”€â”€â”€â”€â”€â”€â”€â”€ ê²½í—˜ì¹˜ / ì§„ê¸‰ (ê²½í—˜ì¹˜ëŠ” ì—¬ê¸°, ì§ê¸‰Â·ì¶”ê°€ í™•ë¥ ì€ GameManager) â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-    public event System.Action ExpChanged;          // °æÇèÄ¡°¡ ¹Ù²ğ ¶§ (XPBar°¡ ±¸µ¶)
-    public event System.Action PromotionChanged;    // ½ÂÁø È®·üÀÌ ¹Ù²ğ ¶§ (PromotionChanceUI°¡ ±¸µ¶)
+    public event System.Action ExpChanged;          // ê²½í—˜ì¹˜ê°€ ë°”ë€” ë•Œ (XPBarê°€ êµ¬ë…)
+    public event System.Action PromotionChanged;    // ìŠ¹ì§„ í™•ë¥ ì´ ë°”ë€” ë•Œ (PromotionChanceUIê°€ êµ¬ë…)
 
-    // Áö±İ Á÷±ŞÀÇ Áø±Ş ÇÊ¿ä °æÇèÄ¡ (Player.txt promoteExp)
+    // ì§€ê¸ˆ ì§ê¸‰ì˜ ì§„ê¸‰ í•„ìš” ê²½í—˜ì¹˜ (Player.txt promoteExp)
     public int ExpToPromote
     {
         get
         {
             int baseExp = cardDB.PlayerOf(GameManager.Instance.rank).promoteExp;
-            float cut = Mathf.Min(0.9f, PerkManager.Stat(PerkStat.PromoteExpCut));   // ¾ß±Ù ÆÜ, ÃÖ´ë 90%
+            float cut = Mathf.Min(0.9f, PerkManager.Stat(PerkStat.PromoteExpCut));   // ì•¼ê·¼ í½, ìµœëŒ€ 90%
             return baseExp <= 0 ? baseExp : Mathf.Max(1, Mathf.RoundToInt(baseExp * (1f - cut)));
         }
     }
 
-    // ¹Ù°¡ °¡µæ Âü ¡æ Áø±Ş ½ÃÇè (³¡³¯ ¶§±îÁö °æÇèÄ¡ °íÁ¤)
+    // ë°”ê°€ ê°€ë“ ì°¸ â†’ ì§„ê¸‰ ì‹œí—˜ (ëë‚  ë•Œê¹Œì§€ ê²½í—˜ì¹˜ ê³ ì •)
     public bool ExamReady => ExpToPromote > 0 && exp >= ExpToPromote;
 
     public void AddExp(int amount)
     {
-        if (ExamReady) return;   // ½ÃÇèÀÌ ³¡³¯ ¶§±îÁö ¹Ù´Â 1.0¿¡ °íÁ¤
-        exp = Mathf.Min(exp + amount, ExpToPromote);   // ³ÑÄ£ °æÇèÄ¡´Â ¹ö¸²
+        if (ExamReady) return;   // ì‹œí—˜ì´ ëë‚  ë•Œê¹Œì§€ ë°”ëŠ” 1.0ì— ê³ ì •
+        exp = Mathf.Min(exp + amount, ExpToPromote);   // ë„˜ì¹œ ê²½í—˜ì¹˜ëŠ” ë²„ë¦¼
         ExpChanged?.Invoke();
     }
 
-    // Áø±Ş ½ÃÇèÀÌ ³¡³ª¸é (ÇÕ°İ¡¤ºÒÇÕ°İ ¸ğµÎ) 0ºÎÅÍ ´Ù½Ã
+    // ì§„ê¸‰ ì‹œí—˜ì´ ëë‚˜ë©´ (í•©ê²©Â·ë¶ˆí•©ê²© ëª¨ë‘) 0ë¶€í„° ë‹¤ì‹œ
     public void ResetExp()
     {
         exp = 0;
         ExpChanged?.Invoke();
     }
 
-    // Áø±Ş ½ÃÇè ÆÇÁ¤: ´ÙÀ½ Á÷±ŞÀÌ ÀÖ°í, È®·ü¿¡ ´çÃ·µÇ¸é ÇÕ°İ (¸¶Áö¸· Á÷±ŞÀÌ¸é Ç×»ó ºÒÇÕ°İ)
+    // ì§„ê¸‰ ì‹œí—˜ íŒì •: ë‹¤ìŒ ì§ê¸‰ì´ ìˆê³ , í™•ë¥ ì— ë‹¹ì²¨ë˜ë©´ í•©ê²© (ë§ˆì§€ë§‰ ì§ê¸‰ì´ë©´ í•­ìƒ ë¶ˆí•©ê²©)
     public bool RollPromotion()
     {
-        if (!cardDB.HasNextRank(GameManager.Instance.rank)) return false;   // ¸¶Áö¸· Á÷±ŞÀÌ¸é Ç×»ó ºÒÇÕ°İ
+        if (!cardDB.HasNextRank(GameManager.Instance.rank)) return false;   // ë§ˆì§€ë§‰ ì§ê¸‰ì´ë©´ í•­ìƒ ë¶ˆí•©ê²©
         float chance = HiddenExamChance;
-        bool pass = chance >= 1f || Random.value < chance;                  // 100%¸é ¹«Á¶°Ç ÇÕ°İ
+        bool pass = chance >= 1f || Random.value < chance;                  // 100%ë©´ ë¬´ì¡°ê±´ í•©ê²©
 
         examCount++;
         if (pass) examPassCount++;
         RunLog.Exam(GameManager.Instance.rank.ToString(), FirstTimeExam, GameManager.Instance.examFails + 1,
-                    PromotionChance, chance, pass);   // ÆÇ ±â·Ï (exams.csv)
+                    PromotionChance, chance, pass);   // íŒ ê¸°ë¡ (exams.csv)
         return pass;
     }
 
@@ -916,7 +916,7 @@ public class CardManager : Singleton<CardManager>
         PromotionChanged?.Invoke();
     }
 
-    // ÆÜ(¿¹½º¸Ç): ¼±ÅÃÁö NPC¿¡¼­ O¸¦ °í¸£¸é ½ÂÁø È®·ü +
+    // í½(ì˜ˆìŠ¤ë§¨): ì„ íƒì§€ NPCì—ì„œ Oë¥¼ ê³ ë¥´ë©´ ìŠ¹ì§„ í™•ë¥  +
     public void PlayYesBonus(Card target)
     {
         float bonus = PerkManager.Stat(PerkStat.YesBonus);
@@ -925,27 +925,27 @@ public class CardManager : Singleton<CardManager>
         AddPromotionBonus(bonus);
     }
 
-    // ½ÃÇè °á°ú ¿¬Ãâ: µµÀå(ÇÕ°İ/ºÒÇÕ°İ). ÇÕ°İÀÌ¸é ¿¤¸®º£ÀÌÅÍ¸¦ Å¸°í »õ ÃşÀ¸·Î (Á÷±ŞÀº ¹®ÀÌ ´İÈù µ¿¾È ¹Ù²ñ)
+    // ì‹œí—˜ ê²°ê³¼ ì—°ì¶œ: ë„ì¥(í•©ê²©/ë¶ˆí•©ê²©). í•©ê²©ì´ë©´ ì—˜ë¦¬ë² ì´í„°ë¥¼ íƒ€ê³  ìƒˆ ì¸µìœ¼ë¡œ (ì§ê¸‰ì€ ë¬¸ì´ ë‹«íŒ ë™ì•ˆ ë°”ë€œ)
     public IEnumerator PlayExamResult(bool pass)
     {
         PlayerData next = default;
-        DungeonData fromDungeon = cardDB.DungeonOf(GameManager.Instance.rank);   // Áø±Ş Àü ´øÀü
+        DungeonData fromDungeon = cardDB.DungeonOf(GameManager.Instance.rank);   // ì§„ê¸‰ ì „ ë˜ì „
         if (pass)
         {
             GameManager.Instance.rank++;
             next = cardDB.PlayerOf(GameManager.Instance.rank);
-            GameManager.Instance.promotionBonus = 0f;   // NPC·Î ½×Àº º¸³Ê½º´Â Á÷±Ş¸¶´Ù »õ·Î
-            GameManager.Instance.examFails = 0;         // Àç½ÃÇè È½¼öµµ Á÷±Ş¸¶´Ù »õ·Î
-            GameManager.Instance.ReachRank(GameManager.Instance.rank);   // ÃÖ°í Á÷±Ş °»½Å
-            PayBonus();                                 // ÀçÅ×Å© ÆÜ: ½ÂÁø ¼º°ú±Ş
-            PromotionChanged?.Invoke();                 // ½ÂÁø È®·ü Ç¥½Ã °»½Å (»õ Á÷±Ş ±âº» È®·ü)
+            GameManager.Instance.promotionBonus = 0f;   // NPCë¡œ ìŒ“ì€ ë³´ë„ˆìŠ¤ëŠ” ì§ê¸‰ë§ˆë‹¤ ìƒˆë¡œ
+            GameManager.Instance.examFails = 0;         // ì¬ì‹œí—˜ íšŸìˆ˜ë„ ì§ê¸‰ë§ˆë‹¤ ìƒˆë¡œ
+            GameManager.Instance.ReachRank(GameManager.Instance.rank);   // ìµœê³  ì§ê¸‰ ê°±ì‹ 
+            PayBonus();                                 // ì¬í…Œí¬ í½: ìŠ¹ì§„ ì„±ê³¼ê¸‰
+            PromotionChanged?.Invoke();                 // ìŠ¹ì§„ í™•ë¥  í‘œì‹œ ê°±ì‹  (ìƒˆ ì§ê¸‰ ê¸°ë³¸ í™•ë¥ )
         }
         else
         {
             GameManager.Instance.examFails++;
-            if (ExamTriesLeft <= 0) firedPending = true;   // ±âÈ¸ ¼ÒÁø ¡æ ÀÎ»ç´ã´ç ´ë»ç µÚ ÇØ°í
+            if (ExamTriesLeft <= 0) firedPending = true;   // ê¸°íšŒ ì†Œì§„ â†’ ì¸ì‚¬ë‹´ë‹¹ ëŒ€ì‚¬ ë’¤ í•´ê³ 
         }
-        DungeonData toDungeon = cardDB.DungeonOf(GameManager.Instance.rank);     // Áø±Ş ÈÄ ´øÀü
+        DungeonData toDungeon = cardDB.DungeonOf(GameManager.Instance.rank);     // ì§„ê¸‰ í›„ ë˜ì „
 
         bool ride = pass && useElevator;
 
@@ -953,17 +953,17 @@ public class CardManager : Singleton<CardManager>
         {
             yield return promotionCutscene.Play(player, pass, ride ? null : () => player.Promote(next));
         }
-        else if (pass && !ride)   // ¿¬ÃâÀÌ ¾øÀ¸¸é ¹Ù·Î º¯°æ
+        else if (pass && !ride)   // ì—°ì¶œì´ ì—†ìœ¼ë©´ ë°”ë¡œ ë³€ê²½
         {
             PlayPop(1, playerIdx, 1.3f);
             player.Promote(next);
             yield return new WaitForSeconds(0.4f);
         }
 
-        // ½ÃÇè ³¡: ÇÕ°İ¡¤ºÒÇÕ°İ ¸ğµÎ ¹Ù¸¦ 0À¸·Î (ÇÕ°İÀÌ¸é rank°¡ ÀÌ¹Ì ¿Ã¶ó ÀÖ¾î »õ Á÷±ŞÀÇ ÇÊ¿ä °æÇèÄ¡·Î Ç¥½ÃµÊ)
+        // ì‹œí—˜ ë: í•©ê²©Â·ë¶ˆí•©ê²© ëª¨ë‘ ë°”ë¥¼ 0ìœ¼ë¡œ (í•©ê²©ì´ë©´ rankê°€ ì´ë¯¸ ì˜¬ë¼ ìˆì–´ ìƒˆ ì§ê¸‰ì˜ í•„ìš” ê²½í—˜ì¹˜ë¡œ í‘œì‹œë¨)
         ResetExp();
 
-        // ¿¤¸®º£ÀÌÅÍ´Â ¹Ù·Î Å¸Áö ¾Ê°í ±â¾ï¸¸ (°¨µ¶°üÀÌ ÃàÇÏ ´ë»ç¸¦ ÇÑ µÚ RidePendingElevator·Î Ãâ¹ß)
+        // ì—˜ë¦¬ë² ì´í„°ëŠ” ë°”ë¡œ íƒ€ì§€ ì•Šê³  ê¸°ì–µë§Œ (ê°ë…ê´€ì´ ì¶•í•˜ ëŒ€ì‚¬ë¥¼ í•œ ë’¤ RidePendingElevatorë¡œ ì¶œë°œ)
         if (ride)
         {
             ridePending = true;
@@ -971,37 +971,37 @@ public class CardManager : Singleton<CardManager>
             pendingFrom = fromDungeon.floor;
             pendingTo = toDungeon.floor;
             pendingBg = toDungeon.BgColor;
-            yield break;   // ÀÌ¸§Ç¥¡¤examRunning Á¤¸®´Â ¿¤¸®º£ÀÌÅÍ°¡ ³¡³­ µÚ¿¡
+            yield break;   // ì´ë¦„í‘œÂ·examRunning ì •ë¦¬ëŠ” ì—˜ë¦¬ë² ì´í„°ê°€ ëë‚œ ë’¤ì—
         }
 
-        if (!pass && !firedPending) PlayDungeonBgm();   // ºÒÇÕ°İÀÌÁö¸¸ Àç½ÃÇèÀÌ ³²¾ÒÀ¸¸é ´øÀü °îÀ¸·Î º¹±Í
-        if (pass && xpBar != null) xpBar.SetRank(next, true);   // ÀÌ¸§Ç¥ ÆË + º¯°æ
+        if (!pass && !firedPending) PlayDungeonBgm();   // ë¶ˆí•©ê²©ì´ì§€ë§Œ ì¬ì‹œí—˜ì´ ë‚¨ì•˜ìœ¼ë©´ ë˜ì „ ê³¡ìœ¼ë¡œ ë³µê·€
+        if (pass && xpBar != null) xpBar.SetRank(next, true);   // ì´ë¦„í‘œ íŒ + ë³€ê²½
         examRunning = false;
     }
 
-    // ±â¾ïÇØ µĞ ¿¤¸®º£ÀÌÅÍ Ãâ¹ß (°¨µ¶°üÀÌ ºÎ¸§). Å» Â÷·Ê°¡ ¾Æ´Ï¸é ¾Æ¹«°Íµµ ¾È ÇÔ
+    // ê¸°ì–µí•´ ë‘” ì—˜ë¦¬ë² ì´í„° ì¶œë°œ (ê°ë…ê´€ì´ ë¶€ë¦„). íƒˆ ì°¨ë¡€ê°€ ì•„ë‹ˆë©´ ì•„ë¬´ê²ƒë„ ì•ˆ í•¨
     public IEnumerator RidePendingElevator()
     {
         if (!ridePending) yield break;
         ridePending = false;
 
-        // »õ ÆÇÀº ResetExp µÚ + examRunningÀÌ ÄÑÁø µ¿¾È »ÌÇô¼­ ½ÃÇè°üÀÌ ´Ù½Ã ¾È ³ª¿È
+        // ìƒˆ íŒì€ ResetExp ë’¤ + examRunningì´ ì¼œì§„ ë™ì•ˆ ë½‘í˜€ì„œ ì‹œí—˜ê´€ì´ ë‹¤ì‹œ ì•ˆ ë‚˜ì˜´
         yield return ElevatorRoutine(pendingNext, pendingFrom, pendingTo, pendingBg);
 
-        if (xpBar != null) xpBar.SetRank(pendingNext, true);   // ¹®ÀÌ ¿­¸° µÚ ÀÌ¸§Ç¥ ÆË + º¯°æ
+        if (xpBar != null) xpBar.SetRank(pendingNext, true);   // ë¬¸ì´ ì—´ë¦° ë’¤ ì´ë¦„í‘œ íŒ + ë³€ê²½
         examRunning = false;
     }
 
-    // ¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡ ¿¤¸®º£ÀÌÅÍ ¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡
+    // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ ì—˜ë¦¬ë² ì´í„° â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-    // fromFloorÃş ¡æ toFloorÃşÀ¸·Î ¿¤¸®º£ÀÌÅÍ ÀÌµ¿ÇÏ¸ç ÆÇ ±³Ã¼ + ¹ÙÅÁ»öÀ» bg·Î (³»·Á°¡±â / ¿Ã¶ó°¡±â µÑ ´Ù)
+    // fromFloorì¸µ â†’ toFloorì¸µìœ¼ë¡œ ì—˜ë¦¬ë² ì´í„° ì´ë™í•˜ë©° íŒ êµì²´ + ë°”íƒ•ìƒ‰ì„ bgë¡œ (ë‚´ë ¤ê°€ê¸° / ì˜¬ë¼ê°€ê¸° ë‘˜ ë‹¤)
     IEnumerator ElevatorRoutine(PlayerData next, int fromFloor, int toFloor, Color bg, bool darkenOnClose = true)
     {
         floorH = BoardRect.height + space.y;
 
-        // Áö±İ Ãş Ä«µåµéÀ» ÆÇ¿¡¼­ ¶¼¾î µĞ´Ù (¿Ã¶ó°¡¸ç »ç¶óÁø µÚ Ç®·Î)
+        // ì§€ê¸ˆ ì¸µ ì¹´ë“œë“¤ì„ íŒì—ì„œ ë–¼ì–´ ë‘”ë‹¤ (ì˜¬ë¼ê°€ë©° ì‚¬ë¼ì§„ ë’¤ í’€ë¡œ)
         leaving.Clear();
-        silGraphics.Clear();   // È¤½Ã Áö³­¹ø¿¡ µå·¯³ªÁö ¸øÇÑ °Ô ³²¾Æ ÀÖÀ¸¸é ºñ¿ò
+        silGraphics.Clear();   // í˜¹ì‹œ ì§€ë‚œë²ˆì— ë“œëŸ¬ë‚˜ì§€ ëª»í•œ ê²Œ ë‚¨ì•„ ìˆìœ¼ë©´ ë¹„ì›€
         silColors.Clear();
         for (int i = 0; i < cards.Length; i++)
         {
@@ -1010,7 +1010,7 @@ public class CardManager : Singleton<CardManager>
             cards[i] = null;
         }
 
-        // Áø±Ş ¿¤¸®º£ÀÌÅÍ: ¹®ÀÌ ´İÈ÷´Â µ¿¾È ³²Àº Ä«µåµéÀÌ ½Ç·ç¿§ »öÀ¸·Î ¾îµÎ¿öÁü
+        // ì§„ê¸‰ ì—˜ë¦¬ë² ì´í„°: ë¬¸ì´ ë‹«íˆëŠ” ë™ì•ˆ ë‚¨ì€ ì¹´ë“œë“¤ì´ ì‹¤ë£¨ì—£ ìƒ‰ìœ¼ë¡œ ì–´ë‘ì›Œì§
         ride = player.GetComponent<ElevatorRide>();
         if (darkenOnClose)
         {
@@ -1018,61 +1018,61 @@ public class CardManager : Singleton<CardManager>
             foreach (Card c in leaving) FadeToSilhouette(c, closeDur);
         }
 
-        // Áö³ª°¥ ºó Ãş ÁØºñ (¹İµå½Ã Rideº¸´Ù ¸ÕÀú: ¿©±â¼­ ½Ç·ç¿§ ÃşÀÌ ¸¸µé¾îÁü)
+        // ì§€ë‚˜ê°ˆ ë¹ˆ ì¸µ ì¤€ë¹„ (ë°˜ë“œì‹œ Rideë³´ë‹¤ ë¨¼ì €: ì—¬ê¸°ì„œ ì‹¤ë£¨ì—£ ì¸µì´ ë§Œë“¤ì–´ì§)
         if (shaft != null) shaft.Prepare(slotPos, playerIdx, cardSize, floorH);
         if (boardMask != null)
         {
             boardMask.enabled = true;
             SetEdgeFade(0f);
-            DOVirtual.Float(0f, fadeEdge, 0.3f, SetEdgeFade).SetLink(gameObject);   // °¡ÀåÀÚ¸®°¡ ¼­¼­È÷ Èå·ÁÁü
+            DOVirtual.Float(0f, fadeEdge, 0.3f, SetEdgeFade).SetLink(gameObject);   // ê°€ì¥ìë¦¬ê°€ ì„œì„œíˆ íë ¤ì§
         }
-        if (bgCamera != null) bgFrom = bgCamera.backgroundColor;   // Áö±İ ¹ÙÅÁ»ö¿¡¼­ Ãâ¹ß
+        if (bgCamera != null) bgFrom = bgCamera.backgroundColor;   // ì§€ê¸ˆ ë°”íƒ•ìƒ‰ì—ì„œ ì¶œë°œ
         bgTo = bg;
         player.transform.SetAsLastSibling();
 
-        // ¿¤¸®º£ÀÌÅÍ Å¸±â (Ãş¸¶´Ù MoveFloor°¡ ºÒ¸², µµÂøÇÏ¸é Á÷±Ş º¯°æ)
+        // ì—˜ë¦¬ë² ì´í„° íƒ€ê¸° (ì¸µë§ˆë‹¤ MoveFloorê°€ ë¶ˆë¦¼, ë„ì°©í•˜ë©´ ì§ê¸‰ ë³€ê²½)
         if (ride != null) yield return ride.Ride(fromFloor, toFloor, () => { player.Promote(next); RevealNewFloor(); PlayDungeonBgm(); }, MoveFloor);
         else { player.Promote(next); PlayDungeonBgm(); }
 
-        // Ãş ¼ö°¡ 0ÀÌ¶ó »õ ÆÇÀÌ ¾È »ÌÇûÀ¸¸é Ã¤¿î´Ù (°°Àº ÃşÀ¸·Î ÀÌµ¿ µî)
+        // ì¸µ ìˆ˜ê°€ 0ì´ë¼ ìƒˆ íŒì´ ì•ˆ ë½‘í˜”ìœ¼ë©´ ì±„ìš´ë‹¤ (ê°™ì€ ì¸µìœ¼ë¡œ ì´ë™ ë“±)
         for (int i = 0; i < cards.Length; i++)
             if (i != playerIdx && cards[i] == null) cards[i] = SpawnRandom(i);
 
-        if (bgCamera != null) { bgCamera.DOKill(); bgCamera.backgroundColor = bgTo; }   // ¸¶Áö¸· »ö È®Á¤
+        if (bgCamera != null) { bgCamera.DOKill(); bgCamera.backgroundColor = bgTo; }   // ë§ˆì§€ë§‰ ìƒ‰ í™•ì •
         if (shaft != null) shaft.Hide();
         if (boardMask != null)
         {
-            yield return DOVirtual.Float(fadeEdge, 0f, 0.25f, SetEdgeFade).SetLink(gameObject).WaitForCompletion();   // Èå¸²ÀÌ Ç®¸° µÚ¿¡ ¸¶½ºÅ©¸¦ ²û
+            yield return DOVirtual.Float(fadeEdge, 0f, 0.25f, SetEdgeFade).SetLink(gameObject).WaitForCompletion();   // íë¦¼ì´ í’€ë¦° ë’¤ì— ë§ˆìŠ¤í¬ë¥¼ ë”
             boardMask.enabled = false;
         }
     }
 
     void SetEdgeFade(float v)
     {
-        if (boardMask != null) boardMask.softness = new Vector2Int(0, Mathf.RoundToInt(v));   // À§¡¤¾Æ·¡¸¸ ºÎµå·´°Ô
+        if (boardMask != null) boardMask.softness = new Vector2Int(0, Mathf.RoundToInt(v));   // ìœ„Â·ì•„ë˜ë§Œ ë¶€ë“œëŸ½ê²Œ
     }
 
-    // ElevatorRide°¡ Ãş¸¶´Ù ºÎ¸§: Áö±İ º¸ÀÌ´Â ÃşÀº Áö³ª°¡°í, ´ÙÀ½ ÃşÀÌ µé¾î¿È
-    //   ³»·Á°¥ ¶§: ÆÇÀÌ À§·Î Èê·¯°¨ (´ÙÀ½ ÃşÀº ¾Æ·¡¿¡¼­) / ¿Ã¶ó°¥ ¶§: ÆÇÀÌ ¾Æ·¡·Î Èê·¯°¨ (´ÙÀ½ ÃşÀº À§¿¡¼­)
+    // ElevatorRideê°€ ì¸µë§ˆë‹¤ ë¶€ë¦„: ì§€ê¸ˆ ë³´ì´ëŠ” ì¸µì€ ì§€ë‚˜ê°€ê³ , ë‹¤ìŒ ì¸µì´ ë“¤ì–´ì˜´
+    //   ë‚´ë ¤ê°ˆ ë•Œ: íŒì´ ìœ„ë¡œ í˜ëŸ¬ê° (ë‹¤ìŒ ì¸µì€ ì•„ë˜ì—ì„œ) / ì˜¬ë¼ê°ˆ ë•Œ: íŒì´ ì•„ë˜ë¡œ í˜ëŸ¬ê° (ë‹¤ìŒ ì¸µì€ ìœ„ì—ì„œ)
     void MoveFloor(int step)
     {
         bool last = step == ride.FloorCount - 1;
         bool goingUp = ride.GoingUp;
         float dur = ride.FloorInterval * floorMoveRatio;
-        Ease ease = last ? Ease.OutQuad : Ease.InOutQuad;   // ¸¶Áö¸·(µµÂø)Àº ºÎµå·´°Ô °¨¼ÓÇÏ¸ç ¸ØÃã
-        Vector2 shift = new Vector2(0f, goingUp ? -floorH : floorH);   // Áö±İ ÃşÀÌ Áö³ª°¡´Â ¹æÇâ
+        Ease ease = last ? Ease.OutQuad : Ease.InOutQuad;   // ë§ˆì§€ë§‰(ë„ì°©)ì€ ë¶€ë“œëŸ½ê²Œ ê°ì†í•˜ë©° ë©ˆì¶¤
+        Vector2 shift = new Vector2(0f, goingUp ? -floorH : floorH);   // ì§€ê¸ˆ ì¸µì´ ì§€ë‚˜ê°€ëŠ” ë°©í–¥
 
-        // 1) ³ª°¡´Â Ãş
+        // 1) ë‚˜ê°€ëŠ” ì¸µ
         if (step == 0)
         {
-            if (shaft != null) shaft.LeaveLobby(dur, ease, goingUp);   // ·Îºñ ½Ç·ç¿§µµ Áö³ª°¨
+            if (shaft != null) shaft.LeaveLobby(dur, ease, goingUp);   // ë¡œë¹„ ì‹¤ë£¨ì—£ë„ ì§€ë‚˜ê°
             foreach (Card c in leaving)
             {
                 Card leave = c;
                 leave.MoveTo(slotPos[leave.Index] + shift, dur).SetEase(ease)
                      .OnComplete(() =>
                      {
-                         RestoreColors(leave);   // ¾îµÓ°Ô Çß´ø »öÀ» ¿ø·¡´ë·Î (´ÙÀ½¿¡ ´Ù½Ã ³ª¿Ã ¶§ Á¤»ó »ö)
+                         RestoreColors(leave);   // ì–´ë‘¡ê²Œ í–ˆë˜ ìƒ‰ì„ ì›ë˜ëŒ€ë¡œ (ë‹¤ìŒì— ë‹¤ì‹œ ë‚˜ì˜¬ ë•Œ ì •ìƒ ìƒ‰)
                          leave.Clicked -= OnCardClicked;
                          PoolManager.Instance.TakeToPool<Card>(leave.name, leave);
                      });
@@ -1080,11 +1080,11 @@ public class CardManager : Singleton<CardManager>
         }
         else if (shaft != null) shaft.Leave(step - 1, dur, ease, goingUp);
 
-        // 2) µé¾î¿À´Â Ãş
+        // 2) ë“¤ì–´ì˜¤ëŠ” ì¸µ
         if (last) SpawnNewFloor(shift, dur, ease);
         else if (shaft != null) shaft.Enter(step, dur, ease, goingUp);
 
-        // 3) ¹ÙÅÁ»ö: Ãş¸¶´Ù µµÂø ´øÀü »ö¿¡ ÇÑ ´Ü°è¾¿ °¡±î¿öÁü (¸¶Áö¸· Ãş¿¡¼­ µü ±× »ö)
+        // 3) ë°”íƒ•ìƒ‰: ì¸µë§ˆë‹¤ ë„ì°© ë˜ì „ ìƒ‰ì— í•œ ë‹¨ê³„ì”© ê°€ê¹Œì›Œì§ (ë§ˆì§€ë§‰ ì¸µì—ì„œ ë”± ê·¸ ìƒ‰)
         if (bgCamera != null)
         {
             float t = (step + 1f) / ride.FloorCount;
@@ -1095,7 +1095,7 @@ public class CardManager : Singleton<CardManager>
         }
     }
 
-    // »õ Ãş: ÆÇÀ» ÀüºÎ »õ·Î »Ì¾Æ ¾Æ·¡¿¡¼­ ¿Ã¶ó¿À°Ô
+    // ìƒˆ ì¸µ: íŒì„ ì „ë¶€ ìƒˆë¡œ ë½‘ì•„ ì•„ë˜ì—ì„œ ì˜¬ë¼ì˜¤ê²Œ
     void SpawnNewFloor(Vector2 up, float dur, Ease ease)
     {
         for (int i = 0; i < cards.Length; i++)
@@ -1106,12 +1106,12 @@ public class CardManager : Singleton<CardManager>
             cards[i] = c;
             ((RectTransform)c.transform).anchoredPosition = slotPos[i] - up;
             c.MoveTo(slotPos[i], dur).SetEase(ease);
-            Silhouette(c);   // ¹®ÀÌ ¿­¸± ¶§±îÁö ½Ç·ç¿§
+            Silhouette(c);   // ë¬¸ì´ ì—´ë¦´ ë•Œê¹Œì§€ ì‹¤ë£¨ì—£
         }
         player.transform.SetAsLastSibling();
     }
 
-    // Áø±Ş ¿¤¸®º£ÀÌÅÍ Ãâ¹ß: Ä«µå°¡ ½Ç·ç¿§ »öÀ¸·Î ¼­¼­È÷ ¾îµÎ¿öÁü (¿ø·¡ »öÀº ±â¾ï)
+    // ì§„ê¸‰ ì—˜ë¦¬ë² ì´í„° ì¶œë°œ: ì¹´ë“œê°€ ì‹¤ë£¨ì—£ ìƒ‰ìœ¼ë¡œ ì„œì„œíˆ ì–´ë‘ì›Œì§ (ì›ë˜ ìƒ‰ì€ ê¸°ì–µ)
     void FadeToSilhouette(Card c, float duration)
     {
         Color dark = GameColors.I.outline;
@@ -1123,7 +1123,7 @@ public class CardManager : Singleton<CardManager>
         }
     }
 
-    // Ç®¿¡ µ¹¾Æ°¡±â Àü ¿ø·¡ »öÀ¸·Î (¾îµÓ°Ô ÇÑ Àû ¾ø´Â Ä«µå´Â ¾Æ¹« ÀÏµµ ¾È ÇÔ)
+    // í’€ì— ëŒì•„ê°€ê¸° ì „ ì›ë˜ ìƒ‰ìœ¼ë¡œ (ì–´ë‘¡ê²Œ í•œ ì  ì—†ëŠ” ì¹´ë“œëŠ” ì•„ë¬´ ì¼ë„ ì•ˆ í•¨)
     void RestoreColors(Card c)
     {
         foreach (Graphic g in c.GetComponentsInChildren<Graphic>(true))
@@ -1135,19 +1135,19 @@ public class CardManager : Singleton<CardManager>
         }
     }
 
-    // Ä«µå ÀüÃ¼¸¦ ¾îµÎ¿î »öÀ¸·Î Ä¥ÇÔ (¸ğ¾ç¸¸ º¸ÀÌ´Â ½Ç·ç¿§). ¿ø·¡ »öÀº ±â¾ïÇØ µÒ
+    // ì¹´ë“œ ì „ì²´ë¥¼ ì–´ë‘ìš´ ìƒ‰ìœ¼ë¡œ ì¹ í•¨ (ëª¨ì–‘ë§Œ ë³´ì´ëŠ” ì‹¤ë£¨ì—£). ì›ë˜ ìƒ‰ì€ ê¸°ì–µí•´ ë‘ 
     void Silhouette(Card c)
     {
         Color dark = GameColors.I.outline;
-        foreach (Graphic g in c.GetComponentsInChildren<Graphic>())   // ÄÑÁ® ÀÖ´Â ±×¸²¡¤±ÛÀÚ¸¸
+        foreach (Graphic g in c.GetComponentsInChildren<Graphic>())   // ì¼œì ¸ ìˆëŠ” ê·¸ë¦¼Â·ê¸€ìë§Œ
         {
             silGraphics.Add(g);
             silColors.Add(g.color);
-            g.color = new Color(dark.r, dark.g, dark.b, g.color.a);   // Åõ¸íµµ´Â ±×´ë·Î (¼û°Ü µĞ ±×¸²ÀÌ º¸ÀÌÁö ¾Ê°Ô)
+            g.color = new Color(dark.r, dark.g, dark.b, g.color.a);   // íˆ¬ëª…ë„ëŠ” ê·¸ëŒ€ë¡œ (ìˆ¨ê²¨ ë‘” ê·¸ë¦¼ì´ ë³´ì´ì§€ ì•Šê²Œ)
         }
     }
 
-    // ¹®ÀÌ ¿­¸± ¶§: ½Ç·ç¿§ Ä«µåµéÀ» ¿ø·¡ »öÀ¸·Î
+    // ë¬¸ì´ ì—´ë¦´ ë•Œ: ì‹¤ë£¨ì—£ ì¹´ë“œë“¤ì„ ì›ë˜ ìƒ‰ìœ¼ë¡œ
     void RevealNewFloor()
     {
         for (int i = 0; i < silGraphics.Count; i++)
@@ -1161,11 +1161,11 @@ public class CardManager : Singleton<CardManager>
         silColors.Clear();
     }
 
-    float expFrac;   // Àåºñ °æÇèÄ¡ º¸³Ê½ºÀÇ ¸ğ¾Æ µĞ ¼Ò¼ö
-    float bonusFrac;   // º¸³Ê½º °æÇèÄ¡ÀÇ ¸ğ¾Æ µĞ ¼Ò¼ö
+    float expFrac;   // ì¥ë¹„ ê²½í—˜ì¹˜ ë³´ë„ˆìŠ¤ì˜ ëª¨ì•„ ë‘” ì†Œìˆ˜
+    float bonusFrac;   // ë³´ë„ˆìŠ¤ ê²½í—˜ì¹˜ì˜ ëª¨ì•„ ë‘” ì†Œìˆ˜
     public void PlayExpGems(Card from, float amount)
     {
-        if (from is Card_Boss) return;   // º¸½º´Â °æÇèÄ¡ ¾øÀ½
+        if (from is Card_Boss) return;   // ë³´ìŠ¤ëŠ” ê²½í—˜ì¹˜ ì—†ìŒ
 
         float bonus = PerkManager.Branch(PerkBranch.Overtime) + (player != null ? player.EquipExpBonus : 0f);
 
@@ -1181,9 +1181,9 @@ public class CardManager : Singleton<CardManager>
         xpBar.PlayGems(from.transform.position, count, cardSize.x * 0.45f, extra);
     }
 
-    // ¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡ ·¹ÀÌ¾Æ¿ô ¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡
+    // â”€â”€â”€â”€â”€â”€â”€â”€â”€ ë ˆì´ì•„ì›ƒ â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-    // ½ÃÀÛÇÒ ¶§ LayoutManager°¡ ÆÇ ¿µ¿ªÀ» È®Á¤ÇÑ Á÷ÈÄ, ÀÔ·Â Àá±İ(Æ©Åä¸®¾ó)°ú »ó°ü¾øÀÌ ¹Ù·Î ´Ù½Ã ¹èÄ¡
+    // ì‹œì‘í•  ë•Œ LayoutManagerê°€ íŒ ì˜ì—­ì„ í™•ì •í•œ ì§í›„, ì…ë ¥ ì ê¸ˆ(íŠœí† ë¦¬ì–¼)ê³¼ ìƒê´€ì—†ì´ ë°”ë¡œ ë‹¤ì‹œ ë°°ì¹˜
     public void ForceLayout()
     {
         if (!built) return;
@@ -1191,14 +1191,14 @@ public class CardManager : Singleton<CardManager>
         Layout();
     }
 
-    // º¸µå ¿µ¿ªÀÇ Å©±â°¡ ¹Ù²î¸é(ÇØ»óµµ, È­¸é È¸Àü) BoardAreaNotifier°¡ ¾Ë·Á ÁØ´Ù
+    // ë³´ë“œ ì˜ì—­ì˜ í¬ê¸°ê°€ ë°”ë€Œë©´(í•´ìƒë„, í™”ë©´ íšŒì „) BoardAreaNotifierê°€ ì•Œë ¤ ì¤€ë‹¤
     void OnBoardAreaChanged()
     {
         if (!built) return;
 
         if (inputLocked)
         {
-            pendingLayout = true;   // ¿¬ÃâÀÌ ³¡³­ µÚ Àû¿ë
+            pendingLayout = true;   // ì—°ì¶œì´ ëë‚œ ë’¤ ì ìš©
             return;
         }
         Layout();
@@ -1213,7 +1213,7 @@ public class CardManager : Singleton<CardManager>
         float maxW = (area.width - space.x * (width - 1)) / width;
         float maxH = (area.height - space.y * (height - 1)) / height;
 
-        // Ä«µå ºñÀ²À» °íÁ¤ÇÑ Ã¤ ¿µ¿ª¿¡ µé¾î°¡´Â ÃÖ´ë Å©±â·Î ¸ÂÃá´Ù
+        // ì¹´ë“œ ë¹„ìœ¨ì„ ê³ ì •í•œ ì±„ ì˜ì—­ì— ë“¤ì–´ê°€ëŠ” ìµœëŒ€ í¬ê¸°ë¡œ ë§ì¶˜ë‹¤
         float cardW = Mathf.Min(maxW, maxH * cardAspect);
         float cardH = cardW / cardAspect;
         cardSize = new Vector2(cardW, cardH);
@@ -1224,12 +1224,12 @@ public class CardManager : Singleton<CardManager>
         for (int i = 0; i < cards.Length; i++)
         {
             int x = i % width;
-            int y = i / width;   // 0ÀÌ ¸Ç À­ÁÙ
+            int y = i / width;   // 0ì´ ë§¨ ìœ—ì¤„
 
             float px = -totalW / 2f + cardW / 2f + x * (cardW + space.x);
             float py = totalH / 2f - cardH / 2f - y * (cardH + space.y);
             slotPos[i] = new Vector2(px, py);
-            if (cards[i] == null) continue;   // ºó Ä­ (Æ©Åä¸®¾ó ½ÃÀÛ Àü µî)
+            if (cards[i] == null) continue;   // ë¹ˆ ì¹¸ (íŠœí† ë¦¬ì–¼ ì‹œì‘ ì „ ë“±)
 
             ((RectTransform)cards[i].transform).sizeDelta = cardSize;
             cards[i].SnapTo(slotPos[i]);
@@ -1240,7 +1240,7 @@ public class CardManager : Singleton<CardManager>
         BoardLaidOut?.Invoke(BoardRect);
     }
 
-    // ¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡ ÀÔ·Â / ÀÌµ¿ ¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡
+    // â”€â”€â”€â”€â”€â”€â”€â”€â”€ ì…ë ¥ / ì´ë™ â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
     bool IsAdjacent(int a, int b)
     {
@@ -1252,29 +1252,29 @@ public class CardManager : Singleton<CardManager>
     void OnCardClicked(Card clicked)
     {
         if (inputLocked) return;
-        if (clicked.Type == CardType.Player) return;   // ÇÃ·¹ÀÌ¾î ÀÚ½ÅÀº ÅÍÄ¡ÇØµµ ¹İÀÀ ¾øÀ½
+        if (clicked.Type == CardType.Player) return;   // í”Œë ˆì´ì–´ ìì‹ ì€ í„°ì¹˜í•´ë„ ë°˜ì‘ ì—†ìŒ
 
         int target = clicked.Index;
         if (!IsAdjacent(playerIdx, target)) return;
-        if (clickFilter != null && !clickFilter(clicked)) return;   // Æ©Åä¸®¾ó: Á¤ÇØÁø Ä«µå¸¸
+        if (clickFilter != null && !clickFilter(clicked)) return;   // íŠœí† ë¦¬ì–¼: ì •í•´ì§„ ì¹´ë“œë§Œ
 
         StartCoroutine(InteractRoutine(clicked));
     }
 
-    // ÅÍÄ¡ÇÑ Ä«µå¿ÍÀÇ »óÈ£ÀÛ¿ëÀ» Ã³¸®ÇÑ µÚ, ÀÌµ¿ÀÌ ÇÊ¿äÇÏ¸é AdvanceRoutineÀ¸·Î ³Ñ¾î°£´Ù
+    // í„°ì¹˜í•œ ì¹´ë“œì™€ì˜ ìƒí˜¸ì‘ìš©ì„ ì²˜ë¦¬í•œ ë’¤, ì´ë™ì´ í•„ìš”í•˜ë©´ AdvanceRoutineìœ¼ë¡œ ë„˜ì–´ê°„ë‹¤
     IEnumerator InteractRoutine(Card target)
     {
         inputLocked = true;
         InteractStarted?.Invoke(target);
         if (countDays)
         {
-            GameManager.Instance.NextTurn();   // ±Ù¹« ÀÏ¼ö (D-day ÅÇÀÌ µû¶ó ¹Ù²ñ)
-            PayInterest();                     // ÀçÅ×Å© ÆÜ: NÀÏ¸¶´Ù ÀÌÀÚ
+            GameManager.Instance.NextTurn();   // ê·¼ë¬´ ì¼ìˆ˜ (D-day íƒ­ì´ ë”°ë¼ ë°”ë€œ)
+            PayInterest();                     // ì¬í…Œí¬ í½: Nì¼ë§ˆë‹¤ ì´ì
         }
 
-        /// ÇÃ·¹ÀÌ¾î´Â Ç×»ó °¡·Á´Â ¹æÇâÀ» º¸°í, ´ë»óÀº FacesPlayer°¡ true°ªÀÌ¸é ÇÃ·¹ÀÌ¾î¸¦ ¸¶ÁÖº»´Ù (ÁÂ¿ì¿¡ ÀÖÀ» ¶§¸¸)
-        int dx = target.Index % width - playerIdx % width;   // ÇÃ·¹ÀÌ¾î ¡æ ´ë»ó
-        if (dx != 0)   // ÁÂ¿ì¿¡ ÀÖ´Â Ä«µå¸é ¾î¶² Ä«µåµç ÇÃ·¹ÀÌ¾î°¡ ±×ÂÊÀ» º»´Ù
+        /// í”Œë ˆì´ì–´ëŠ” í•­ìƒ ê°€ë ¤ëŠ” ë°©í–¥ì„ ë³´ê³ , ëŒ€ìƒì€ FacesPlayerê°€ trueê°’ì´ë©´ í”Œë ˆì´ì–´ë¥¼ ë§ˆì£¼ë³¸ë‹¤ (ì¢Œìš°ì— ìˆì„ ë•Œë§Œ)
+        int dx = target.Index % width - playerIdx % width;   // í”Œë ˆì´ì–´ â†’ ëŒ€ìƒ
+        if (dx != 0)   // ì¢Œìš°ì— ìˆëŠ” ì¹´ë“œë©´ ì–´ë–¤ ì¹´ë“œë“  í”Œë ˆì´ì–´ê°€ ê·¸ìª½ì„ ë³¸ë‹¤
         {
             bool playerRight = dx > 0;
 
@@ -1290,46 +1290,46 @@ public class CardManager : Singleton<CardManager>
                 face.Kill();
         }
 
-        // ¼­¼­È÷ È¿°ú (Àç»ı, µ¶): »óÈ£ÀÛ¿ëÇÒ ¶§¸¶´Ù ¸ÕÀú Àû¿ë
+        // ì„œì„œíˆ íš¨ê³¼ (ì¬ìƒ, ë…): ìƒí˜¸ì‘ìš©í•  ë•Œë§ˆë‹¤ ë¨¼ì € ì ìš©
         yield return player.TickStatus(this);
         if (player.IsDead) { OnPlayerDead(); yield break; }
 
-        // Ä«µå Á¾·ùº° »óÈ£ÀÛ¿ëÀº °¢ Ä«µå°¡ Ã³¸®ÇÑ´Ù
+        // ì¹´ë“œ ì¢…ë¥˜ë³„ ìƒí˜¸ì‘ìš©ì€ ê° ì¹´ë“œê°€ ì²˜ë¦¬í•œë‹¤
         yield return target.OnInteract(player, this);
         if (player.IsDead) { OnPlayerDead(); yield break; }
 
-        // ÆÜ: µ£À» ¹â¾Æ Á¦°ÅÇÏ¸é °æÇèÄ¡ = µ£ °ø°İ·Â ¡¿ value (¹ö¸², ÃÖ¼Ò 1). º¸½ºÀÇ Áú¹® Ä«µå´Â Á¦¿Ü
+        // í½: ë«ì„ ë°Ÿì•„ ì œê±°í•˜ë©´ ê²½í—˜ì¹˜ = ë« ê³µê²©ë ¥ Ã— value (ë²„ë¦¼, ìµœì†Œ 1). ë³´ìŠ¤ì˜ ì§ˆë¬¸ ì¹´ë“œëŠ” ì œì™¸
         float trapExpRatio = PerkManager.Stat(PerkStat.TrapExp);
         if (trapExpRatio > 0f && target is Card_Trap trap && !(trap is Card_Trap_Timer timer && timer.PlayerOnly))
             PlayExpGems(trap, trap.Power * trapExpRatio);
 
-        // ÀÌµ¿ÇÏ´Â Ä«µå¸é ÀÌµ¿ (¸ó½ºÅÍ Ã³Ä¡, ¾ÆÀÌÅÛ, Æ®·¦ µî)
+        // ì´ë™í•˜ëŠ” ì¹´ë“œë©´ ì´ë™ (ëª¬ìŠ¤í„° ì²˜ì¹˜, ì•„ì´í…œ, íŠ¸ë© ë“±)
         if (target.AdvanceAfterInteract)
             yield return AdvanceRoutine(target.Index);
 
-        // ÅÏ ³¡: ÀÌµ¿Çßµç ¾È Çßµç »óÈ£ÀÛ¿ë ÇÑ ¹ø = ÇÑ ÅÏ
-        inputLocked = true;   // AdvanceRoutineÀÌ Ç®¾î µĞ Àá±İÀ» ´Ù½Ã °Ç´Ù
+        // í„´ ë: ì´ë™í–ˆë“  ì•ˆ í–ˆë“  ìƒí˜¸ì‘ìš© í•œ ë²ˆ = í•œ í„´
+        inputLocked = true;   // AdvanceRoutineì´ í’€ì–´ ë‘” ì ê¸ˆì„ ë‹¤ì‹œ ê±´ë‹¤
         yield return EndTurn();
         if (player.IsDead) { OnPlayerDead(); yield break; }
 
-        yield return ExplainNewCards();   // Ã³À½ º¸´Â Ä«µå ¼³¸í (¸»ÇÏ´Â µ¿¾ÈÀº ÀÔ·ÂÀÌ Àá°Ü ÀÖÀ½)
+        yield return ExplainNewCards();   // ì²˜ìŒ ë³´ëŠ” ì¹´ë“œ ì„¤ëª… (ë§í•˜ëŠ” ë™ì•ˆì€ ì…ë ¥ì´ ì ê²¨ ìˆìŒ)
 
         inputLocked = false;
         InteractEnded?.Invoke();
     }
 
-    // ----------------- ÅÏ / Ä«µå ÇÇÇØ -----------------
+    // ----------------- í„´ / ì¹´ë“œ í”¼í•´ -----------------
 
     public IReadOnlyList<Card> Cards => cards;
     readonly List<Card> turnCards = new List<Card>();
 
-    // ÅÏÀÌ ³¡³¯ ¶§ º¸µåÀÇ Ä«µåµé¿¡°Ô µ¿½Ã¿¡ ¾Ë¸°´Ù (Ä«¿îÆ® °¨¼Ò, È¸Àü, Æø¹ßÀÌ ÇÑ²¨¹ø¿¡)
+    // í„´ì´ ëë‚  ë•Œ ë³´ë“œì˜ ì¹´ë“œë“¤ì—ê²Œ ë™ì‹œì— ì•Œë¦°ë‹¤ (ì¹´ìš´íŠ¸ ê°ì†Œ, íšŒì „, í­ë°œì´ í•œêº¼ë²ˆì—)
     IEnumerator EndTurn()
     {
         turnCards.Clear();
-        foreach (Card c in cards) if (c != null) turnCards.Add(c);   // µµÁß¿¡ ¹è¿­ÀÌ ¹Ù²î¾îµµ ¾ÈÀüÇÏ°Ô º¹»ç
+        foreach (Card c in cards) if (c != null) turnCards.Add(c);   // ë„ì¤‘ì— ë°°ì—´ì´ ë°”ë€Œì–´ë„ ì•ˆì „í•˜ê²Œ ë³µì‚¬
 
-        // TurnOrder°¡ ÀÛÀº Ä«µåºÎÅÍ. °°Àº °ª³¢¸®´Â µ¿½Ã¿¡ ½ÇÇà
+        // TurnOrderê°€ ì‘ì€ ì¹´ë“œë¶€í„°. ê°™ì€ ê°’ë¼ë¦¬ëŠ” ë™ì‹œì— ì‹¤í–‰
         turnCards.Sort((a, b) => a.TurnOrder.CompareTo(b.TurnOrder));
         int i = 0;
         while (i < turnCards.Count)
@@ -1339,39 +1339,39 @@ public class CardManager : Singleton<CardManager>
             for (; i < turnCards.Count && turnCards[i].TurnOrder == order; i++)
             {
                 Card c = turnCards[i];
-                if (order > 0 && cards[c.Index] != c) continue;   // ¾Õ ¼ø¼­¿¡¼­ »ç¶óÁø Ä«µå´Â °Ç³Ê¶Ü
+                if (order > 0 && cards[c.Index] != c) continue;   // ì• ìˆœì„œì—ì„œ ì‚¬ë¼ì§„ ì¹´ë“œëŠ” ê±´ë„ˆëœ€
                 running++;
                 StartCoroutine(RunThen(c.OnTurnEnd(this), () => running--));
             }
             yield return new WaitUntil(() => running == 0);
         }
 
-        yield return CheckCoinLines();   // °¡·Î¡¤¼¼·Î ÇÑ ÁÙÀÌ ¸ğµÎ ³ë¶õ ÄÚÀÎÀÌ¸é »¡°£ ÄÚÀÎÀ¸·Î
+        yield return CheckCoinLines();   // ê°€ë¡œÂ·ì„¸ë¡œ í•œ ì¤„ì´ ëª¨ë‘ ë…¸ë€ ì½”ì¸ì´ë©´ ë¹¨ê°„ ì½”ì¸ìœ¼ë¡œ
 
-        if (EndingManager.HasInstance)   // Åğ»ç ¿£µù: ´©Àû ±Ù¹« ÀÏ¼ö / ÀÌ¹ø ÆÇ¿¡ ¹ø ÄÚÀÎ
+        if (EndingManager.HasInstance)   // í‡´ì‚¬ ì—”ë”©: ëˆ„ì  ê·¼ë¬´ ì¼ìˆ˜ / ì´ë²ˆ íŒì— ë²ˆ ì½”ì¸
         {
             GameManager gm = GameManager.Instance;
             EndingManager.Instance.CheckReach("longterm", gm.TotalDays + gm.turns);
             EndingManager.Instance.CheckReach("money", gm.coinsEarned);
-            if (System.DateTime.Now.Hour >= 18) EndingManager.Instance.Unlock("overwork");   // ¾ß±Ù Áß °ú·Î: ¿ÀÈÄ 6½Ã ÀÌÈÄ¿¡ ÇÃ·¹ÀÌÇÏ¸é
+            if (System.DateTime.Now.Hour >= 18) EndingManager.Instance.Unlock("overwork");   // ì•¼ê·¼ ì¤‘ ê³¼ë¡œ: ì˜¤í›„ 6ì‹œ ì´í›„ì— í”Œë ˆì´í•˜ë©´
         }
     }
 
     bool IsYellowCoin(int i) => cards[i] is Card_Coin c && !c.IsRed;
 
-    // °¡·Î ÇÑ ÁÙ ¶Ç´Â ¼¼·Î ÇÑ ÁÙÀÌ ¸ğµÎ ³ë¶õ ÄÚÀÎÀÌ¸é ±× ÁÙÀÇ ÄÚÀÎÀ» »¡°£ ÄÚÀÎÀ¸·Î (¾ç µÎ ¹è)
+    // ê°€ë¡œ í•œ ì¤„ ë˜ëŠ” ì„¸ë¡œ í•œ ì¤„ì´ ëª¨ë‘ ë…¸ë€ ì½”ì¸ì´ë©´ ê·¸ ì¤„ì˜ ì½”ì¸ì„ ë¹¨ê°„ ì½”ì¸ìœ¼ë¡œ (ì–‘ ë‘ ë°°)
     IEnumerator CheckCoinLines()
     {
         upgradeSet.Clear();
 
-        for (int y = 0; y < height; y++)   // °¡·Î ÁÙ
+        for (int y = 0; y < height; y++)   // ê°€ë¡œ ì¤„
         {
             bool all = true;
             for (int x = 0; x < width && all; x++) all = IsYellowCoin(y * width + x);
             if (all) for (int x = 0; x < width; x++) upgradeSet.Add((Card_Coin)cards[y * width + x]);
         }
 
-        for (int x = 0; x < width; x++)    // ¼¼·Î ÁÙ
+        for (int x = 0; x < width; x++)    // ì„¸ë¡œ ì¤„
         {
             bool all = true;
             for (int y = 0; y < height && all; y++) all = IsYellowCoin(y * width + x);
@@ -1382,14 +1382,14 @@ public class CardManager : Singleton<CardManager>
 
         foreach (Card_Coin c in upgradeSet)
         {
-            PlayPop(1, c.Index, 1.1f);   // ÆË ÀÌÆåÆ®¿Í ÇÔ²²
+            PlayPop(1, c.Index, 1.1f);   // íŒ ì´í™íŠ¸ì™€ í•¨ê»˜
             AudioManager.Play(Sfx.Transform);
             c.UpgradeToRed();
         }
         yield return new WaitForSeconds(0.35f);
     }
 
-    // idx Ä­¿¡¼­ (dx, dy)¸¸Å­ ¶³¾îÁø Ä­ÀÇ Ä«µå (º¸µå ¹ÛÀÌ¸é null). dy´Â +1ÀÌ ¾Æ·¡ÂÊ
+    // idx ì¹¸ì—ì„œ (dx, dy)ë§Œí¼ ë–¨ì–´ì§„ ì¹¸ì˜ ì¹´ë“œ (ë³´ë“œ ë°–ì´ë©´ null). dyëŠ” +1ì´ ì•„ë˜ìª½
     public Card GetNeighbor(int idx, int dx, int dy)
     {
         int x = idx % width + dx, y = idx / width + dy;
@@ -1397,46 +1397,46 @@ public class CardManager : Singleton<CardManager>
         return cards[y * width + x];
     }
 
-    // Ä«µå¿¡ ÇÇÇØ¸¦ ÁØ´Ù. Ä«µå°¡ ºÎ¼­Áö¸é true (È£ÃâÇÑ ÂÊÀÌ RemoveCards·Î Á¤¸®)
-    // ÇÃ·¹ÀÌ¾î: ¹æÆĞ°¡ ¸ÕÀú ¸·À½ / ±× ¿Ü: hpIcon ¼ıÀÚ°¡ ±ğÀÓ (hpIconÀÌ ¾øÀ¸¸é ¹«½Ã)
+    // ì¹´ë“œì— í”¼í•´ë¥¼ ì¤€ë‹¤. ì¹´ë“œê°€ ë¶€ì„œì§€ë©´ true (í˜¸ì¶œí•œ ìª½ì´ RemoveCardsë¡œ ì •ë¦¬)
+    // í”Œë ˆì´ì–´: ë°©íŒ¨ê°€ ë¨¼ì € ë§‰ìŒ / ê·¸ ì™¸: hpIcon ìˆ«ìê°€ ê¹ì„ (hpIconì´ ì—†ìœ¼ë©´ ë¬´ì‹œ)
     public bool HitCard(Card target, int dmg, DeathCause cause = DeathCause.Trap, Card source = null)
     {
         if (target is Card_Player p)
         {
-            p.SetLastHit(cause, source);   // source: ÇÇÇØ¸¦ ÁØ Ä«µå (Æ®·¦ µî)
+            p.SetLastHit(cause, source);   // source: í”¼í•´ë¥¼ ì¤€ ì¹´ë“œ (íŠ¸ë© ë“±)
             p.TakeHit(dmg, out _, out int hpLoss);
-            if (hpLoss > 0) PlayHitFx(p, hpLoss);   // ÇÇÇØ ¼ıÀÚ´Â Ã¼·ÂÀÌ ±ğ¿´À» ¶§¸¸
-            p.PlayHit(hpLoss == 0);                  // ´Ù ¸·¾ÒÀ¸¸é ÇÏ´Ã»öÀ¸·Î Èçµé¸²
+            if (hpLoss > 0) PlayHitFx(p, hpLoss);   // í”¼í•´ ìˆ«ìëŠ” ì²´ë ¥ì´ ê¹ì˜€ì„ ë•Œë§Œ
+            p.PlayHit(hpLoss == 0);                  // ë‹¤ ë§‰ì•˜ìœ¼ë©´ í•˜ëŠ˜ìƒ‰ìœ¼ë¡œ í”ë“¤ë¦¼
             return false;
         }
 
-        // ¹«Àû NPC: ÇÇ°İ ¿¬Ãâ¸¸ ³ª¿À°í Ã¼·ÂÀº ±×´ë·Î
+        // ë¬´ì  NPC: í”¼ê²© ì—°ì¶œë§Œ ë‚˜ì˜¤ê³  ì²´ë ¥ì€ ê·¸ëŒ€ë¡œ
         if (target is Card_Npc npc && npc.Invincible)
         {
             PlayPop(2, npc.Index, 0.7f, new Vector2(0f, cardSize.y * 0.08f));
-            ShowPopup("¹«Àû", GameColors.I.gray, npc.Index);
+            ShowPopup("ë¬´ì ", GameColors.I.gray, npc.Index);
             npc.PlayHit();
             return false;
         }
 
-        // ºñÈ°¼º ÅÏÁ¦ Æ®·¦(Ä«¿îÆ® 0): È­¸é ¼ıÀÚ°¡ 0ÀÌ¹Ç·Î 1ÀÌ¶óµµ ÇÇÇØ¸¦ ¹ŞÀ¸¸é ºÎ¼­Áø´Ù
+        // ë¹„í™œì„± í„´ì œ íŠ¸ë©(ì¹´ìš´íŠ¸ 0): í™”ë©´ ìˆ«ìê°€ 0ì´ë¯€ë¡œ 1ì´ë¼ë„ í”¼í•´ë¥¼ ë°›ìœ¼ë©´ ë¶€ì„œì§„ë‹¤
         if (target is Card_Trap_Count idleTrap && !idleTrap.Active && idleTrap.CanBeHit && dmg > 0)
         {
-            target.PlayHit();   // ÇÇ°İ ¿¬Ãâ¸¸ (¼ıÀÚ ÆË¾÷Àº ¾øÀ½)
-            return true;        // È£ÃâÇÑ ÂÊÀÌ RemoveCards·Î Á¤¸®
+            target.PlayHit();   // í”¼ê²© ì—°ì¶œë§Œ (ìˆ«ì íŒì—…ì€ ì—†ìŒ)
+            return true;        // í˜¸ì¶œí•œ ìª½ì´ RemoveCardsë¡œ ì •ë¦¬
         }
-        if (!target.CanBeHit || target.HitValue <= 0) return false;   // ÇÇ°İ ºÒ°¡ / ÀÌ¹Ì ºÎ¼­Áö´Â Áß
+        if (!target.CanBeHit || target.HitValue <= 0) return false;   // í”¼ê²© ë¶ˆê°€ / ì´ë¯¸ ë¶€ì„œì§€ëŠ” ì¤‘
 
-        int before = target.HitValue;                // ¸Â±â Àü ¼ıÀÚ
+        int before = target.HitValue;                // ë§ê¸° ì „ ìˆ«ì
         bool destroyed = target.ReceiveHit(dmg);
-        PlayHitFx(target, before - target.HitValue); // ½ÇÁ¦·Î ±ğÀÎ ¸¸Å­¸¸ Ç¥½Ã
+        PlayHitFx(target, before - target.HitValue); // ì‹¤ì œë¡œ ê¹ì¸ ë§Œí¼ë§Œ í‘œì‹œ
         target.PlayHit();
 
         if (destroyed && target is Card_Monster m) PlayExpGems(m, m.Exp);
         return destroyed;
     }
 
-    // ÁöÁø: ÆÇÀ» Èçµé°í except¸¦ »« ÀÏ¹İ ¸ó½ºÅÍ¿¡°Ô ÇÇÇØ
+    // ì§€ì§„: íŒì„ í”ë“¤ê³  exceptë¥¼ ëº€ ì¼ë°˜ ëª¬ìŠ¤í„°ì—ê²Œ í”¼í•´
     public IEnumerator Quake(int dmg, Card except)
     {
         AudioManager.Play(Sfx.Explosion);
@@ -1452,7 +1452,7 @@ public class CardManager : Singleton<CardManager>
         yield return RemoveCards(dead);
     }
 
-    // ¿©·¯ Ä«µå¸¦ µ¿½Ã¿¡ ´Ù¸¥ Ä«µå·Î ¹Ù²Û´Ù (Á×Àº ¸ó½ºÅÍ, ÅÍÁø Æ®·¦ µî)
+    // ì—¬ëŸ¬ ì¹´ë“œë¥¼ ë™ì‹œì— ë‹¤ë¥¸ ì¹´ë“œë¡œ ë°”ê¾¼ë‹¤ (ì£½ì€ ëª¬ìŠ¤í„°, í„°ì§„ íŠ¸ë© ë“±)
     public IEnumerator RemoveCards(List<Card> list, System.Func<int, Card> spawn = null)
     {
         int running = list.Count;
@@ -1460,8 +1460,8 @@ public class CardManager : Singleton<CardManager>
         yield return new WaitUntil(() => running == 0);
     }
 
-    // Ä«µå¸¦ ±×³É »õ Ä«µå·Î ¹Ù²Û´Ù (Ã³Ä¡°¡ ¾Æ´Ï¶ó¼­ ÄÚÀÎ¡¤°æÇèÄ¡¡¤Ã³Ä¡ ¼ö ¾øÀ½)
-    // origin Ä­¿¡¼­ °¡±î¿î Ä«µåºÎÅÍ stagger °£°İÀ¸·Î Â÷·Ê·Î
+    // ì¹´ë“œë¥¼ ê·¸ëƒ¥ ìƒˆ ì¹´ë“œë¡œ ë°”ê¾¼ë‹¤ (ì²˜ì¹˜ê°€ ì•„ë‹ˆë¼ì„œ ì½”ì¸Â·ê²½í—˜ì¹˜Â·ì²˜ì¹˜ ìˆ˜ ì—†ìŒ)
+    // origin ì¹¸ì—ì„œ ê°€ê¹Œìš´ ì¹´ë“œë¶€í„° stagger ê°„ê²©ìœ¼ë¡œ ì°¨ë¡€ë¡œ
     public IEnumerator SwapCards(List<Card> list, int origin, float stagger = 0f)
     {
         int ox = origin % width, oy = origin / width;
@@ -1483,7 +1483,7 @@ public class CardManager : Singleton<CardManager>
     public Card SpawnFresh(int idx) => SpawnRandom(idx);
 
 
-    // ¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡ ¸ó½ºÅÍ Æ¯¼º µµ¿ì¹Ì ¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡
+    // â”€â”€â”€â”€â”€â”€â”€â”€â”€ ëª¬ìŠ¤í„° íŠ¹ì„± ë„ìš°ë¯¸ â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
     public static readonly Vector2Int[] AdjDirs =
         { new Vector2Int(0, -1), new Vector2Int(0, 1), new Vector2Int(-1, 0), new Vector2Int(1, 0) };
@@ -1492,13 +1492,13 @@ public class CardManager : Singleton<CardManager>
 
     readonly List<Card> swapPool = new List<Card>();
 
-    // Áã: »óÇÏÁÂ¿ì Ä­ Áß ÇÃ·¹ÀÌ¾î¿Í °¡Àå ¸Õ Ä­ÀÇ Ä«µå¿Í ÀÚ¸®¸¦ ¹Ù²Û´Ù (ÇÃ·¹ÀÌ¾î¿Í´Â ¹Ù²ÙÁö ¾ÊÀ½)
-    //   Áö±İ ÀÚ¸®º¸´Ù ÇÃ·¹ÀÌ¾î¿¡°Ô¼­ ¸Ö¾îÁö´Â Ä­ÀÌ ¾øÀ¸¸é Á¦ÀÚ¸®¿¡ ¸Ó¹®´Ù
+    // ì¥: ìƒí•˜ì¢Œìš° ì¹¸ ì¤‘ í”Œë ˆì´ì–´ì™€ ê°€ì¥ ë¨¼ ì¹¸ì˜ ì¹´ë“œì™€ ìë¦¬ë¥¼ ë°”ê¾¼ë‹¤ (í”Œë ˆì´ì–´ì™€ëŠ” ë°”ê¾¸ì§€ ì•ŠìŒ)
+    //   ì§€ê¸ˆ ìë¦¬ë³´ë‹¤ í”Œë ˆì´ì–´ì—ê²Œì„œ ë©€ì–´ì§€ëŠ” ì¹¸ì´ ì—†ìœ¼ë©´ ì œìë¦¬ì— ë¨¸ë¬¸ë‹¤
     public IEnumerator SwapWithRandom(Card a)
     {
         Vector2Int pp = new Vector2Int(player.Index % width, player.Index / width);
         int ax = a.Index % width, ay = a.Index / width;
-        int bestDist = (ax - pp.x) * (ax - pp.x) + (ay - pp.y) * (ay - pp.y);   // ÇöÀç °Å¸® (Á¦°ö)
+        int bestDist = (ax - pp.x) * (ax - pp.x) + (ay - pp.y) * (ay - pp.y);   // í˜„ì¬ ê±°ë¦¬ (ì œê³±)
 
         swapPool.Clear();
         foreach (Vector2Int d in AdjDirs)
@@ -1510,7 +1510,7 @@ public class CardManager : Singleton<CardManager>
             int cx = c.Index % width, cy = c.Index / width;
             int dist = (cx - pp.x) * (cx - pp.x) + (cy - pp.y) * (cy - pp.y);
             if (dist > bestDist) { bestDist = dist; swapPool.Clear(); swapPool.Add(c); }
-            else if (dist == bestDist && swapPool.Count > 0) swapPool.Add(c);   // °¡Àå ¸Õ Ä­ÀÌ ¿©·¯ °³¸é ±×Áß ¹«ÀÛÀ§
+            else if (dist == bestDist && swapPool.Count > 0) swapPool.Add(c);   // ê°€ì¥ ë¨¼ ì¹¸ì´ ì—¬ëŸ¬ ê°œë©´ ê·¸ì¤‘ ë¬´ì‘ìœ„
         }
         if (swapPool.Count == 0) yield break;
 
@@ -1527,7 +1527,7 @@ public class CardManager : Singleton<CardManager>
         yield return seq.WaitForCompletion();
     }
 
-    // Ç®½½¶óÀÓ: ºĞ½ÅÀÌ µé¾î¼³ ¿· Ä«µå (ÇÃ·¹ÀÌ¾î¡¤º¸½º¡¤NPC¡¤¸ó½ºÅÍ¡¤ÀÎ»ç´ã´çÀº Á¦¿Ü)
+    // í’€ìŠ¬ë¼ì„: ë¶„ì‹ ì´ ë“¤ì–´ì„¤ ì˜† ì¹´ë“œ (í”Œë ˆì´ì–´Â·ë³´ìŠ¤Â·NPCÂ·ëª¬ìŠ¤í„°Â·ì¸ì‚¬ë‹´ë‹¹ì€ ì œì™¸)
     public Card PickSplitTarget(Card from)
     {
         Card pick = null;
@@ -1542,7 +1542,7 @@ public class CardManager : Singleton<CardManager>
         return pick;
     }
 
-    // Ã¼·ÂÀ» Á¤ÇØ¼­ ¸ó½ºÅÍ Ä«µå¸¦ ¸¸µç´Ù
+    // ì²´ë ¥ì„ ì •í•´ì„œ ëª¬ìŠ¤í„° ì¹´ë“œë¥¼ ë§Œë“ ë‹¤
     Card SpawnMonsterOf(MonsterData data, int idx, int hp)
     {
         Card_Monster card = Spawn<Card_Monster>("Monster", idx);
@@ -1550,7 +1550,7 @@ public class CardManager : Singleton<CardManager>
         return card;
     }
 
-    // Ç®½½¶óÀÓ ºĞ¿­: slime(¸ÂÀº Ä«µå)°ú victim(¿· Ä«µå)À» µ¿½Ã¿¡ ºĞ¿­ ½½¶óÀÓ(trait = Mini)À¸·Î ¹Ù²Û´Ù
+    // í’€ìŠ¬ë¼ì„ ë¶„ì—´: slime(ë§ì€ ì¹´ë“œ)ê³¼ victim(ì˜† ì¹´ë“œ)ì„ ë™ì‹œì— ë¶„ì—´ ìŠ¬ë¼ì„(trait = Mini)ìœ¼ë¡œ ë°”ê¾¼ë‹¤
     public IEnumerator SplitSlime(Card_Monster slime, Card victim, int hpSelf, int hpOther)
     {
         if (!cardDB.monsters.TryPickRandom(m => m.trait == MonsterTrait.Mini, out MonsterData child)) yield break;
@@ -1561,34 +1561,34 @@ public class CardManager : Singleton<CardManager>
         yield return new WaitUntil(() => running == 0);
     }
 
-    // ¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡ Æ©Åä¸®¾ó ¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡
+    // â”€â”€â”€â”€â”€â”€â”€â”€â”€ íŠœí† ë¦¬ì–¼ â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
     public void SetSpawnOverride(System.Func<int, Card> spawn) => spawnOverride = spawn;
     public void SetClickFilter(System.Func<Card, bool> filter) => clickFilter = filter;
     public void SetInfoFilter(System.Func<Card, bool> filter) => infoFilter = filter;
-    bool countDays = true;   // Æ©Åä¸®¾ó µ¿¾ÈÀº ±Ù¹« ÀÏ¼ö(D-day)¸¦ ¼¼Áö ¾ÊÀ½
+    bool countDays = true;   // íŠœí† ë¦¬ì–¼ ë™ì•ˆì€ ê·¼ë¬´ ì¼ìˆ˜(D-day)ë¥¼ ì„¸ì§€ ì•ŠìŒ
     public void SetCountDays(bool on) => countDays = on;
 
-    // Æ©Åä¸®¾ó 1Ãş: ºó Ä­À» ¿¤¸®º£ÀÌÅÍ »çÀÌ Ãş°ú °°Àº ½Ç·ç¿§À¸·Î Ã¤¿ò
+    // íŠœí† ë¦¬ì–¼ 1ì¸µ: ë¹ˆ ì¹¸ì„ ì—˜ë¦¬ë² ì´í„° ì‚¬ì´ ì¸µê³¼ ê°™ì€ ì‹¤ë£¨ì—£ìœ¼ë¡œ ì±„ì›€
     public void ShowLobby()
     {
         if (shaft != null) shaft.ShowLobby(slotPos, playerIdx, cardSize, BoardRect.height + space.y);
     }
 
-    // Æ©Åä¸®¾ó Ã¤¿ò Ä«µå: ÅÏ¸¶´Ù ¿òÁ÷ÀÌÁö ¾Ê´Â ¾äÀüÇÑ Ä«µå (¸ó½ºÅÍ)
+    // íŠœí† ë¦¬ì–¼ ì±„ì›€ ì¹´ë“œ: í„´ë§ˆë‹¤ ì›€ì§ì´ì§€ ì•ŠëŠ” ì–Œì „í•œ ì¹´ë“œ (ëª¬ìŠ¤í„°)
     public Card SpawnFiller(int idx) => SpawnMonster(idx, noTrait: true);
 
-    // ¿¤¸®º£ÀÌÅÍ·Î fromFloorÃş ¡æ Áö±İ Á÷±Ş ´øÀü Ãş¿¡ µµÂø (µµÂø Ãş Ä«µå´Â SpawnRandom ¡æ spawnOverride)
+    // ì—˜ë¦¬ë² ì´í„°ë¡œ fromFloorì¸µ â†’ ì§€ê¸ˆ ì§ê¸‰ ë˜ì „ ì¸µì— ë„ì°© (ë„ì°© ì¸µ ì¹´ë“œëŠ” SpawnRandom â†’ spawnOverride)
     public IEnumerator ArriveByElevator(int fromFloor)
     {
         inputLocked = true;
         Rank rank = GameManager.Instance.rank;
         DungeonData dungeon = cardDB.DungeonOf(rank);
-        yield return ElevatorRoutine(cardDB.PlayerOf(rank), fromFloor, dungeon.floor, dungeon.BgColor, false);   // Æ©Åä¸®¾ó: ¾îµÓ°Ô ÇÏÁö ¾ÊÀ½
+        yield return ElevatorRoutine(cardDB.PlayerOf(rank), fromFloor, dungeon.floor, dungeon.BgColor, false);   // íŠœí† ë¦¬ì–¼: ì–´ë‘¡ê²Œ í•˜ì§€ ì•ŠìŒ
         inputLocked = false;
     }
 
-    // Æ©Åä¸®¾ó ¹èÄ¡ÀÇ ÇÑ Ä­ (CSV¿¡¼­ ÀÌ¸§À¸·Î Ã£À½)
+    // íŠœí† ë¦¬ì–¼ ë°°ì¹˜ì˜ í•œ ì¹¸ (CSVì—ì„œ ì´ë¦„ìœ¼ë¡œ ì°¾ìŒ)
     public Card SpawnTutorialCard(int idx, TutorialSlot slot)
     {
         switch (slot.kind)
@@ -1623,31 +1623,31 @@ public class CardManager : Singleton<CardManager>
             case TutorialCard.CountTrap:
                 if (!cardDB.countTraps.TryPickRandom(t => t.name == slot.name, out CountTrapData td)) break;
                 Card_Trap_Count trap = Spawn<Card_Trap_Count>("TrapCount", idx);
-                trap.Setup(idx, true, td, Mathf.Max(1, slot.count));   // Æ©Åä¸®¾ó µ¿¾È ²¨ÁöÁö ¾Ê°Ô
+                trap.Setup(idx, true, td, Mathf.Max(1, slot.count));   // íŠœí† ë¦¬ì–¼ ë™ì•ˆ êº¼ì§€ì§€ ì•Šê²Œ
                 return trap;
         }
 
-        Debug.LogWarning($"[CardManager] Æ©Åä¸®¾ó Ä«µå '{slot.name}' ({slot.kind})¸¦ CSV¿¡¼­ Ã£Áö ¸øÇØ Ã¤¿ò Ä«µå·Î ´ë½ÅÇÕ´Ï´Ù.");
+        Debug.LogWarning($"[CardManager] íŠœí† ë¦¬ì–¼ ì¹´ë“œ '{slot.name}' ({slot.kind})ë¥¼ CSVì—ì„œ ì°¾ì§€ ëª»í•´ ì±„ì›€ ì¹´ë“œë¡œ ëŒ€ì‹ í•©ë‹ˆë‹¤.");
         return SpawnFiller(idx);
     }
 
-    // fromIdx Ä«µå¿¡¼­ dir ¹æÇâ(º¸µå ±âÁØ, y´Â ¾Æ·¡°¡ +)À¸·Î È­»ì ¹ß»ç. ¿· Ä­¿¡ µµÂøÇÏ¸é onHit
+    // fromIdx ì¹´ë“œì—ì„œ dir ë°©í–¥(ë³´ë“œ ê¸°ì¤€, yëŠ” ì•„ë˜ê°€ +)ìœ¼ë¡œ í™”ì‚´ ë°œì‚¬. ì˜† ì¹¸ì— ë„ì°©í•˜ë©´ onHit
     public Tween ShootArrow(int fromIdx, Vector2Int dir, System.Action onHit)
     {
         AudioManager.Play(Sfx.Arrow);
-        Vector2 d = new Vector2(dir.x, -dir.y);                        // º¸µå y(¾Æ·¡ +) ¡æ UI y(À§ +)
-        Vector2 muzzle = Vector2.Scale(d, cardSize) * muzzleRatio;     // ¹ß»ç±¸ À§Ä¡ (Ä«µå Áß½É ±âÁØ)
+        Vector2 d = new Vector2(dir.x, -dir.y);                        // ë³´ë“œ y(ì•„ë˜ +) â†’ UI y(ìœ„ +)
+        Vector2 muzzle = Vector2.Scale(d, cardSize) * muzzleRatio;     // ë°œì‚¬êµ¬ ìœ„ì¹˜ (ì¹´ë“œ ì¤‘ì‹¬ ê¸°ì¤€)
         PlayPop(1, fromIdx, 0.3f, cards[fromIdx].PortraitOffset + muzzle);
 
         int x = fromIdx % width + dir.x, y = fromIdx / width + dir.y;
         bool inside = x >= 0 && x < width && y >= 0 && y < height;
 
-        Vector2 center = cards[fromIdx].PortraitOffset;                    // Ä«µå Áß½É ¡æ ±×¸²(¹ß»ç±â) Áß½É
+        Vector2 center = cards[fromIdx].PortraitOffset;                    // ì¹´ë“œ ì¤‘ì‹¬ â†’ ê·¸ë¦¼(ë°œì‚¬ê¸°) ì¤‘ì‹¬
 
         Vector2 from = slotPos[fromIdx] + center + muzzle;
         Vector2 to = inside
-            ? slotPos[y * width + x] + center - Vector2.Scale(d, cardSize) * 0.1f   // ¿· Ä«µåÀÇ °°Àº ³ôÀÌ¿¡ ²ÈÈû
-            : from + Vector2.Scale(d, cardSize) * 0.8f;                             // º¸µå ¹Û: ³¯¾Æ°¡´Ù »ç¶óÁü
+            ? slotPos[y * width + x] + center - Vector2.Scale(d, cardSize) * 0.1f   // ì˜† ì¹´ë“œì˜ ê°™ì€ ë†’ì´ì— ê½‚í˜
+            : from + Vector2.Scale(d, cardSize) * 0.8f;                             // ë³´ë“œ ë°–: ë‚ ì•„ê°€ë‹¤ ì‚¬ë¼ì§
 
         Arrow arrow = PoolManager.Instance.GetFromPool<Arrow>("Arrow");
         arrow.transform.SetParent(boardArea, false);
@@ -1660,7 +1660,7 @@ public class CardManager : Singleton<CardManager>
         done();
     }
 
-    // ÆÇ ±â·Ï (runs.csv): ³¡³­ Á÷±Ş, ±Ù¹« ÀÏ¼ö, ³¡³­ ÀÌÀ¯, ÄÚÀÎ µî
+    // íŒ ê¸°ë¡ (runs.csv): ëë‚œ ì§ê¸‰, ê·¼ë¬´ ì¼ìˆ˜, ëë‚œ ì´ìœ , ì½”ì¸ ë“±
     void LogRun(int severance, string reason)
     {
         GameManager gm = GameManager.Instance;
@@ -1671,42 +1671,42 @@ public class CardManager : Singleton<CardManager>
                    EndingManager.HasInstance ? EndingManager.Instance.OwnedCount : 0);
     }
 
-    // ÆÇ Á¤»ê: ÀÌ¹ø ÆÇ ÄÚÀÎ + ÅğÁ÷±İÀ» ¹Ù·Î ÅëÀå¿¡ (°ÔÀÓ ¿À¹ö ¿¬Ãâ µµÁß °ÔÀÓÀ» ²¨µµ ³²°Ô). ÅğÁ÷±İÀº ¿¬Ãâ¿¡ º¸¿© ÁÖ·Á°í µ¹·ÁÁÜ
+    // íŒ ì •ì‚°: ì´ë²ˆ íŒ ì½”ì¸ + í‡´ì§ê¸ˆì„ ë°”ë¡œ í†µì¥ì— (ê²Œì„ ì˜¤ë²„ ì—°ì¶œ ë„ì¤‘ ê²Œì„ì„ êº¼ë„ ë‚¨ê²Œ). í‡´ì§ê¸ˆì€ ì—°ì¶œì— ë³´ì—¬ ì£¼ë ¤ê³  ëŒë ¤ì¤Œ
     int SettleRun()
     {
         PlayerData data = cardDB.PlayerOf(GameManager.Instance.rank);
-        int severance = Mathf.RoundToInt(data.severance * (1f + PerkManager.Stat(PerkStat.SeveranceBonus)));   // Á÷±Ş ÅğÁ÷±İ ¡¿ ÀçÅ×Å© ÆÜ
+        int severance = Mathf.RoundToInt(data.severance * (1f + PerkManager.Stat(PerkStat.SeveranceBonus)));   // ì§ê¸‰ í‡´ì§ê¸ˆ Ã— ì¬í…Œí¬ í½
         GameManager.Instance.Deposit(GameManager.Instance.coin + severance);
         return severance;
     }
 
-    // µ¥¸ğ Á¾·á: ÆÇ Á¤»ê(ÅëÀå ÀÔ±İ + ±â·Ï)À» ÇÏ°í Á¾·á ÆĞ³ÎÀ» ¶ç¿î µÚ, ¹öÆ°À¸·Î ¾ÀÀ» ³ª°¥ ¶§±îÁö ¸ØÃç µĞ´Ù
+    // ë°ëª¨ ì¢…ë£Œ: íŒ ì •ì‚°(í†µì¥ ì…ê¸ˆ + ê¸°ë¡)ì„ í•˜ê³  ì¢…ë£Œ íŒ¨ë„ì„ ë„ìš´ ë’¤, ë²„íŠ¼ìœ¼ë¡œ ì”¬ì„ ë‚˜ê°ˆ ë•Œê¹Œì§€ ë©ˆì¶° ë‘”ë‹¤
     IEnumerator DemoEndRoutine()
     {
         inputLocked = true;
-        PlayDungeonBgm();   // º¸½º °î ²ô°í ´øÀü °îÀ¸·Î
+        PlayDungeonBgm();   // ë³´ìŠ¤ ê³¡ ë„ê³  ë˜ì „ ê³¡ìœ¼ë¡œ
 
-        if (EndingManager.HasInstance) GameManager.Instance.EndRun();   // ±Ù¹« ÀÏ¼ö ±â·Ï (°ÔÀÓ ¿À¹ö¿Í °°Àº ¼ø¼­)
+        if (EndingManager.HasInstance) GameManager.Instance.EndRun();   // ê·¼ë¬´ ì¼ìˆ˜ ê¸°ë¡ (ê²Œì„ ì˜¤ë²„ì™€ ê°™ì€ ìˆœì„œ)
         int severance = SettleRun();
         LogRun(severance, "DemoClear");
 
         yield return demoEndPanel.Play();
-        yield return new WaitUntil(() => false);   // ÀÌ µÚ·Î ÅÏÀÌ ÀÌ¾îÁöÁö ¾Ê°Ô ¸ØÃã (¾ÀÀ» ¶°³ª¸é °°ÀÌ »ç¶óÁü)
+        yield return new WaitUntil(() => false);   // ì´ ë’¤ë¡œ í„´ì´ ì´ì–´ì§€ì§€ ì•Šê²Œ ë©ˆì¶¤ (ì”¬ì„ ë– ë‚˜ë©´ ê°™ì´ ì‚¬ë¼ì§)
     }
 
-    public void TestDemoEnd() => StartCoroutine(DemoEndRoutine());   // Å×½ºÆ® ¹öÆ°¿ë
+    public void TestDemoEnd() => StartCoroutine(DemoEndRoutine());   // í…ŒìŠ¤íŠ¸ ë²„íŠ¼ìš©
 
-    // ¹æÄ¡ ¿£µù: ÀÔ·ÂÇÒ ¼ö ÀÖ´Â »óÅÂ¿¡¼­ È­¸éÀ» ÇÑ ¹øµµ ¾È ¸¸Áö°í idleLimitÃÊ°¡ Áö³ª¸é ÇØ°í
+    // ë°©ì¹˜ ì—”ë”©: ì…ë ¥í•  ìˆ˜ ìˆëŠ” ìƒíƒœì—ì„œ í™”ë©´ì„ í•œ ë²ˆë„ ì•ˆ ë§Œì§€ê³  idleLimitì´ˆê°€ ì§€ë‚˜ë©´ í•´ê³ 
     void Update()
     {
         if (idleEnded || player == null || player.IsDead) return;
-        if (EndingManager.HasInstance && EndingManager.Instance.IsOwned("idle")) return;   // ÀÌ¹Ì ¸ğÀº ¿£µùÀÌ¸é ¹æÄ¡ÇØµµ ÇØ°íµÇÁö ¾ÊÀ½
+        if (EndingManager.HasInstance && EndingManager.Instance.IsOwned("idle")) return;   // ì´ë¯¸ ëª¨ì€ ì—”ë”©ì´ë©´ ë°©ì¹˜í•´ë„ í•´ê³ ë˜ì§€ ì•ŠìŒ
 
-        // ¿¬Ãâ¡¤Æ©Åä¸®¾ó¡¤¸»Ç³¼±¡¤ÆĞ³ÎÀ» º¸´Â ÁßÀÌ¸é ¼¼Áö ¾Ê°í Ã³À½ºÎÅÍ
+        // ì—°ì¶œÂ·íŠœí† ë¦¬ì–¼Â·ë§í’ì„ Â·íŒ¨ë„ì„ ë³´ëŠ” ì¤‘ì´ë©´ ì„¸ì§€ ì•Šê³  ì²˜ìŒë¶€í„°
         if (inputLocked || clickFilter != null || IdleHold || !HasLayout) { idleTimer = 0f; return; }
 
-        var pointer = UnityEngine.InputSystem.Pointer.current;   // ¸¶¿ì½º¡¤ÅÍÄ¡
-        if (pointer != null && pointer.press.isPressed) { idleTimer = 0f; return; }   // ¸¸Áö¸é ¹æÄ¡°¡ ¾Æ´Ô
+        var pointer = UnityEngine.InputSystem.Pointer.current;   // ë§ˆìš°ìŠ¤Â·í„°ì¹˜
+        if (pointer != null && pointer.press.isPressed) { idleTimer = 0f; return; }   // ë§Œì§€ë©´ ë°©ì¹˜ê°€ ì•„ë‹˜
 
         idleTimer += Time.unscaledDeltaTime;
         if (idleTimer < idleLimit) return;
@@ -1715,7 +1715,7 @@ public class CardManager : Singleton<CardManager>
         StartCoroutine(PlayIdleEnd());
     }
 
-    // ¹æÄ¡·Î ÇØ°í: Á×Áö ¾Ê°í ³¡³ª´Â °ÔÀÓ ¿À¹ö (µµÀå = Åğ»ç)
+    // ë°©ì¹˜ë¡œ í•´ê³ : ì£½ì§€ ì•Šê³  ëë‚˜ëŠ” ê²Œì„ ì˜¤ë²„ (ë„ì¥ = í‡´ì‚¬)
     IEnumerator PlayIdleEnd()
     {
         inputLocked = true;
@@ -1724,22 +1724,22 @@ public class CardManager : Singleton<CardManager>
         var newEndings = new List<EndingData>();
         if (EndingManager.HasInstance)
         {
-            EndingManager.Instance.Unlock("idle");   // Endings.csvÀÇ idle
-            GameManager.Instance.EndRun();           // °æ·Â ±â·Ï (±Ù¹« ÀÏ¼ö, ÃÖ°í Á÷±Ş)
+            EndingManager.Instance.Unlock("idle");   // Endings.csvì˜ idle
+            GameManager.Instance.EndRun();           // ê²½ë ¥ ê¸°ë¡ (ê·¼ë¬´ ì¼ìˆ˜, ìµœê³  ì§ê¸‰)
             newEndings.AddRange(EndingManager.Instance.RunUnlocked);
         }
 
-        player.SetLastHit(DeathCause.None, null);   // ÆĞ³ÎÀÇ À¯Çü Ä­ = ±âÅ¸
+        player.SetLastHit(DeathCause.None, null);   // íŒ¨ë„ì˜ ìœ í˜• ì¹¸ = ê¸°íƒ€
 
         int severance = SettleRun();
-        LogRun(severance, "Idle");   // ÆÇ ±â·Ï (¹æÄ¡)
+        LogRun(severance, "Idle");   // íŒ ê¸°ë¡ (ë°©ì¹˜)
 
         if (gameOverCutscene == null) { Debug.Log("Idle"); yield break; }
         PlayerData data = cardDB.PlayerOf(GameManager.Instance.rank);
-        StartCoroutine(gameOverCutscene.Play(player, data, severance, newEndings, EndingTab.Åğ»ç));
+        StartCoroutine(gameOverCutscene.Play(player, data, severance, newEndings, EndingTab.í‡´ì‚¬));
     }
 
-    public void TestIdleEnd()   // Å×½ºÆ® ¹öÆ°¿ë
+    public void TestIdleEnd()   // í…ŒìŠ¤íŠ¸ ë²„íŠ¼ìš©
     {
         if (idleEnded || player == null) return;
         idleEnded = true;
@@ -1749,21 +1749,21 @@ public class CardManager : Singleton<CardManager>
     void OnPlayerDead()
     {
         inputLocked = true;
-        PlayDungeonBgm();   // º¸½º¿¡°Ô Á³¾îµµ °ÔÀÓ ¿À¹öºÎÅÍ´Â ´øÀü °î (JobBoard·Î °¡µµ º¸½º °îÀÌ ¾È ÀÌ¾îÁü)
+        PlayDungeonBgm();   // ë³´ìŠ¤ì—ê²Œ ì¡Œì–´ë„ ê²Œì„ ì˜¤ë²„ë¶€í„°ëŠ” ë˜ì „ ê³¡ (JobBoardë¡œ ê°€ë„ ë³´ìŠ¤ ê³¡ì´ ì•ˆ ì´ì–´ì§)
 
-        // ¼øÁ÷ ¿£µù ÆÇÁ¤ ¡æ ÀÌ¹ø ÆÇ¿¡ ¸ğÀº ¿£µù ÀüºÎ(ÆÇ µµÁß + ¹æ±İ)¸¦ ¿µ¼öÁõÀ¸·Î
+        // ìˆœì§ ì—”ë”© íŒì • â†’ ì´ë²ˆ íŒì— ëª¨ì€ ì—”ë”© ì „ë¶€(íŒ ë„ì¤‘ + ë°©ê¸ˆ)ë¥¼ ì˜ìˆ˜ì¦ìœ¼ë¡œ
         var newEndings = new List<EndingData>();
         if (EndingManager.HasInstance)
         {
             EndingManager.Instance.ReportDeath(player.LastHit, player.LastHitBy);
-            if (player.LastHit == DeathCause.Question)   // °ñ·½ÀÇ Áú¹® Ä«µå¿¡ Á×¾îµµ '¸éÁ¢ °ñ·½ Å»¶ô' ¿£µù
+            if (player.LastHit == DeathCause.Question)   // ê³¨ë ˜ì˜ ì§ˆë¬¸ ì¹´ë“œì— ì£½ì–´ë„ 'ë©´ì ‘ ê³¨ë ˜ íƒˆë½' ì—”ë”©
                 EndingManager.Instance.ReportDeath(DeathCause.Boss, "Boss_Golem");
-            GameManager.Instance.EndRun();   // °æ·Â ±â·Ï (±Ù¹« ÀÏ¼ö, ÃÖ°í Á÷±Ş)
+            GameManager.Instance.EndRun();   // ê²½ë ¥ ê¸°ë¡ (ê·¼ë¬´ ì¼ìˆ˜, ìµœê³  ì§ê¸‰)
             newEndings.AddRange(EndingManager.Instance.RunUnlocked);
         }
 
-        int severance = SettleRun();   // ÄÚÀÎ + ÅğÁ÷±İ ¹Ù·Î ÀÔ±İ
-        LogRun(severance, player.LastHit.ToString());   // ÆÇ ±â·Ï (³¡³­ ÀÌÀ¯ = ¸¶Áö¸· ÇÇÇØ ¿øÀÎ: Monster, Trap, Poison ¡¦)
+        int severance = SettleRun();   // ì½”ì¸ + í‡´ì§ê¸ˆ ë°”ë¡œ ì…ê¸ˆ
+        LogRun(severance, player.LastHit.ToString());   // íŒ ê¸°ë¡ (ëë‚œ ì´ìœ  = ë§ˆì§€ë§‰ í”¼í•´ ì›ì¸: Monster, Trap, Poison â€¦)
 
         if (gameOverCutscene == null) { Debug.Log("Player Dead"); return; }
 
@@ -1772,7 +1772,7 @@ public class CardManager : Singleton<CardManager>
     }
 
 
-    // ½ÂÁø ½ÃÇè ±âÈ¸¸¦ ´Ù ½á¼­ ÇØ°í: Á×Áö ¾Ê°í ³¡³ª´Â °ÔÀÓ ¿À¹ö (µµÀå = Åğ»ç)
+    // ìŠ¹ì§„ ì‹œí—˜ ê¸°íšŒë¥¼ ë‹¤ ì¨ì„œ í•´ê³ : ì£½ì§€ ì•Šê³  ëë‚˜ëŠ” ê²Œì„ ì˜¤ë²„ (ë„ì¥ = í‡´ì‚¬)
     public IEnumerator PlayFired()
     {
         firedPending = false;
@@ -1781,60 +1781,60 @@ public class CardManager : Singleton<CardManager>
         var newEndings = new List<EndingData>();
         if (EndingManager.HasInstance)
         {
-            EndingManager.Instance.Report(EndingTab.Åğ»ç, DeathCause.Exam);   // Endings.csv¿¡¼­ Åğ»ç ÅÇ + cause ExamÀÎ ¿£µù (Áö±İÀº dismissal)
-            GameManager.Instance.EndRun();   // °æ·Â ±â·Ï (±Ù¹« ÀÏ¼ö, ÃÖ°í Á÷±Ş)
+            EndingManager.Instance.Report(EndingTab.í‡´ì‚¬, DeathCause.Exam);   // Endings.csvì—ì„œ í‡´ì‚¬ íƒ­ + cause Examì¸ ì—”ë”© (ì§€ê¸ˆì€ dismissal)
+            GameManager.Instance.EndRun();   // ê²½ë ¥ ê¸°ë¡ (ê·¼ë¬´ ì¼ìˆ˜, ìµœê³  ì§ê¸‰)
             newEndings.AddRange(EndingManager.Instance.RunUnlocked);
         }
 
-        player.SetLastHit(DeathCause.Exam, null);   // ÆĞ³ÎÀÇ À¯Çü Ä­ = ½ÃÇè Å»¶ô
+        player.SetLastHit(DeathCause.Exam, null);   // íŒ¨ë„ì˜ ìœ í˜• ì¹¸ = ì‹œí—˜ íƒˆë½
 
-        int severance = SettleRun();   // ÄÚÀÎ + ÅğÁ÷±İ ¹Ù·Î ÀÔ±İ
-        LogRun(severance, "Fired");   // ÆÇ ±â·Ï (ÇØ°í)
+        int severance = SettleRun();   // ì½”ì¸ + í‡´ì§ê¸ˆ ë°”ë¡œ ì…ê¸ˆ
+        LogRun(severance, "Fired");   // íŒ ê¸°ë¡ (í•´ê³ )
 
         if (gameOverCutscene == null) { Debug.Log("Fired"); yield break; }
         PlayerData data = cardDB.PlayerOf(GameManager.Instance.rank);
-        StartCoroutine(gameOverCutscene.Play(player, data, severance, newEndings, EndingTab.Åğ»ç));
+        StartCoroutine(gameOverCutscene.Play(player, data, severance, newEndings, EndingTab.í‡´ì‚¬));
     }
 
-    readonly HashSet<Card> replacing = new HashSet<Card>();   // Áö±İ »ç¶óÁö´Â ÁßÀÎ Ä«µå (µÎ ¹ø Ã³¸® ¹æÁö)
+    readonly HashSet<Card> replacing = new HashSet<Card>();   // ì§€ê¸ˆ ì‚¬ë¼ì§€ëŠ” ì¤‘ì¸ ì¹´ë“œ (ë‘ ë²ˆ ì²˜ë¦¬ ë°©ì§€)
 
-    // Ä«µå¸¦ ±× ÀÚ¸®¿¡¼­ ´Ù¸¥ Ä«µå·Î ¹Ù²Û´Ù (»óÀÚ ¿­±â µî). ÇÃ·¹ÀÌ¾î´Â ÀÌµ¿ÇÏÁö ¾ÊÀ½
-    // spawn: ±× ÀÚ¸®¿¡ ³õÀ» Ä«µå¸¦ Á÷Á¢ Á¤ÇÒ ¶§ (ºñ¿ì¸é SpawnAfter ±ÔÄ¢)
+    // ì¹´ë“œë¥¼ ê·¸ ìë¦¬ì—ì„œ ë‹¤ë¥¸ ì¹´ë“œë¡œ ë°”ê¾¼ë‹¤ (ìƒì ì—´ê¸° ë“±). í”Œë ˆì´ì–´ëŠ” ì´ë™í•˜ì§€ ì•ŠìŒ
+    // spawn: ê·¸ ìë¦¬ì— ë†“ì„ ì¹´ë“œë¥¼ ì§ì ‘ ì •í•  ë•Œ (ë¹„ìš°ë©´ SpawnAfter ê·œì¹™)
     public IEnumerator ReplaceCard(Card old, System.Func<int, Card> spawn = null)
     {
         int idx = old.Index;
-        // ÀÌ¹Ì º¸µå¿¡¼­ ºüÁ³°Å³ª(´Ù¸¥ Ä«µå·Î ¹Ù²ñ), Áö±İ »ç¶óÁö´Â ÁßÀÌ¸é ¹«½Ã
+        // ì´ë¯¸ ë³´ë“œì—ì„œ ë¹ ì¡Œê±°ë‚˜(ë‹¤ë¥¸ ì¹´ë“œë¡œ ë°”ë€œ), ì§€ê¸ˆ ì‚¬ë¼ì§€ëŠ” ì¤‘ì´ë©´ ë¬´ì‹œ
         if (cards[idx] != old || !replacing.Add(old)) yield break;
-        if (old is Card_Monster dead && dead.IsDead) GameManager.Instance.kills++;   // º¸½º Æ÷ÇÔ, Æ®·¦À¸·Î Á×¾îµµ Áı°è
-        bool bossAppear = spawn != null && spawn.Equals((System.Func<int, Card>)SpawnBoss);   // º¸½º·Î ¹Ù²î´Â ÁßÀÎ°¡
+        if (old is Card_Monster dead && dead.IsDead) GameManager.Instance.kills++;   // ë³´ìŠ¤ í¬í•¨, íŠ¸ë©ìœ¼ë¡œ ì£½ì–´ë„ ì§‘ê³„
+        bool bossAppear = spawn != null && spawn.Equals((System.Func<int, Card>)SpawnBoss);   // ë³´ìŠ¤ë¡œ ë°”ë€ŒëŠ” ì¤‘ì¸ê°€
 
         Sequence seq = DOTween.Sequence().SetLink(gameObject);
         old.transform.SetAsLastSibling();
-        seq.Append(old.transform.DOScale(1.15f, 0.06f).SetEase(Ease.OutQuad));   // ¼ø°£ ºÎÇ®¾ú´Ù°¡
-        seq.Append(old.Vanish(vanishDuration));                                   // Æã ÇÏ°í »ç¶óÁö°í
+        seq.Append(old.transform.DOScale(1.15f, 0.06f).SetEase(Ease.OutQuad));   // ìˆœê°„ ë¶€í’€ì—ˆë‹¤ê°€
+        seq.Append(old.Vanish(vanishDuration));                                   // í‘ í•˜ê³  ì‚¬ë¼ì§€ê³ 
         seq.InsertCallback(0.06f, () =>
         {
-            PlayPop(1, idx, 1.3f);          // µ¿½Ã¿¡ ´õ Å« ÆË ÀÌÆåÆ®
-            AudioManager.Play(bossAppear ? Sfx.PopBoss : Sfx.Pop);   // º¸½º°¡ ³ª¿Ã ¶§´Â ´Ù¸¥ ÆË ¼Ò¸®
+            PlayPop(1, idx, 1.3f);          // ë™ì‹œì— ë” í° íŒ ì´í™íŠ¸
+            AudioManager.Play(bossAppear ? Sfx.PopBoss : Sfx.Pop);   // ë³´ìŠ¤ê°€ ë‚˜ì˜¬ ë•ŒëŠ” ë‹¤ë¥¸ íŒ ì†Œë¦¬
         });
         seq.InsertCallback(spawnDelay, () =>
         {
-            cards[idx] = spawn != null ? spawn(idx) : SpawnAfter(old, idx);                    // ¸ó½ºÅÍ ¡æ ÄÚÀÎ, »óÀÚ ¡æ È®·ü·Î ÄÚÀÎ, ±× ¿Ü ¡æ ¹«ÀÛÀ§
+            cards[idx] = spawn != null ? spawn(idx) : SpawnAfter(old, idx);                    // ëª¬ìŠ¤í„° â†’ ì½”ì¸, ìƒì â†’ í™•ë¥ ë¡œ ì½”ì¸, ê·¸ ì™¸ â†’ ë¬´ì‘ìœ„
         });
         yield return seq.WaitForCompletion();
 
-        // »ç¶óÁø Ä«µå´Â Ç®¿¡ ¹İ³³
+        // ì‚¬ë¼ì§„ ì¹´ë“œëŠ” í’€ì— ë°˜ë‚©
         old.Clicked -= OnCardClicked;
         PoolManager.Instance.TakeToPool<Card>(old.name, old);
-        replacing.Remove(old);   // Ç®¿¡ µ¹¾Æ°¬À¸´Ï ´ÙÀ½¿¡ ´Ù½Ã ³ª¿Íµµ Ã³¸®µÇ°Ô
-        // º¸½º°¡ ¾²·¯Áö¸é ³²Àº Áú¹® Ä«µåµµ ¸ğµÎ ´Ù¸¥ Ä«µå·Î
+        replacing.Remove(old);   // í’€ì— ëŒì•„ê°”ìœ¼ë‹ˆ ë‹¤ìŒì— ë‹¤ì‹œ ë‚˜ì™€ë„ ì²˜ë¦¬ë˜ê²Œ
+        // ë³´ìŠ¤ê°€ ì“°ëŸ¬ì§€ë©´ ë‚¨ì€ ì§ˆë¬¸ ì¹´ë“œë„ ëª¨ë‘ ë‹¤ë¥¸ ì¹´ë“œë¡œ
         if (old is Card_Boss) yield return ClearQuestions();
-        if (old is Card_Boss_Crusher && demoEndPanel != null) yield return DemoEndRoutine();   // µ¥¸ğ´Â ÆÄ¼â±â±îÁö
+        if (old is Card_Boss_Crusher && demoEndPanel != null) yield return DemoEndRoutine();   // ë°ëª¨ëŠ” íŒŒì‡„ê¸°ê¹Œì§€
     }
 
     readonly List<Card> questions = new List<Card>();
 
-    // ÇÊµå¿¡ ³²Àº Áú¹® Ä«µå(ÇÃ·¹ÀÌ¾î¸¸ °ø°İÇÏ´Â ½ÃÇÑÆøÅº)¸¦ ¸ğµÎ ¹«ÀÛÀ§ Ä«µå·Î ¹Ù²Û´Ù
+    // í•„ë“œì— ë‚¨ì€ ì§ˆë¬¸ ì¹´ë“œ(í”Œë ˆì´ì–´ë§Œ ê³µê²©í•˜ëŠ” ì‹œí•œí­íƒ„)ë¥¼ ëª¨ë‘ ë¬´ì‘ìœ„ ì¹´ë“œë¡œ ë°”ê¾¼ë‹¤
     IEnumerator ClearQuestions()
     {
         questions.Clear();
@@ -1842,20 +1842,20 @@ public class CardManager : Singleton<CardManager>
             if (c is Card_Trap_Timer t && t.PlayerOnly) questions.Add(c);
 
         if (questions.Count == 0) yield break;
-        yield return RemoveCards(questions);   // µ¿½Ã¿¡ Æã ¡æ ±× ÀÚ¸®¿¡ ¹«ÀÛÀ§ Ä«µå
+        yield return RemoveCards(questions);   // ë™ì‹œì— í‘ â†’ ê·¸ ìë¦¬ì— ë¬´ì‘ìœ„ ì¹´ë“œ
     }
 
-    // ÅÍÄ¡ÇÑ Ä«µå¸¦ Á¦°ÅÇÏ°í, ÇÃ·¹ÀÌ¾î¿Í ±× µÚÀÇ Ä«µåµéÀÌ ÇÑ Ä­¾¿ ¹Ğ·Á ³»·Á¿À°í, ºó ³¡ Ä­¿¡ »õ Ä«µå¸¦ »ı¼ºÇÑ´Ù
+    // í„°ì¹˜í•œ ì¹´ë“œë¥¼ ì œê±°í•˜ê³ , í”Œë ˆì´ì–´ì™€ ê·¸ ë’¤ì˜ ì¹´ë“œë“¤ì´ í•œ ì¹¸ì”© ë°€ë ¤ ë‚´ë ¤ì˜¤ê³ , ë¹ˆ ë ì¹¸ì— ìƒˆ ì¹´ë“œë¥¼ ìƒì„±í•œë‹¤
     IEnumerator AdvanceRoutine(int target)
     {
         inputLocked = true;
 
-        // ÀÌµ¿ ¹æÇâ
+        // ì´ë™ ë°©í–¥
         int dx = target % width - playerIdx % width;
         int dy = target / width - playerIdx / width;
 
-        // target¿¡¼­ ½ÃÀÛÇØ ÀÌµ¿ ¹æÇâÀÇ ¹İ´ëÂÊÀ¸·Î º¸µå ³¡±îÁöÀÇ Ä­µé
-        // ¿¹) ÇÃ·¹ÀÌ¾î 5, ´ë»ó 8 (¾Æ·¡·Î): line = [8, 5, 2]
+        // targetì—ì„œ ì‹œì‘í•´ ì´ë™ ë°©í–¥ì˜ ë°˜ëŒ€ìª½ìœ¼ë¡œ ë³´ë“œ ëê¹Œì§€ì˜ ì¹¸ë“¤
+        // ì˜ˆ) í”Œë ˆì´ì–´ 5, ëŒ€ìƒ 8 (ì•„ë˜ë¡œ): line = [8, 5, 2]
         line.Clear();
         int x = target % width, y = target / width;
         while (x >= 0 && x < width && y >= 0 && y < height)
@@ -1865,53 +1865,53 @@ public class CardManager : Singleton<CardManager>
             y -= dy;
         }
 
-        // 1. µ¥ÀÌÅÍ¸¦ ¸ÕÀú °»½Å
+        // 1. ë°ì´í„°ë¥¼ ë¨¼ì € ê°±ì‹ 
         Card removed = cards[line[0]];
 
         Sequence seq = DOTween.Sequence().SetLink(gameObject);
 
-        // 1) ´ë»ó Ä«µå°¡ ¸ÕÀú »ç¶óÁø´Ù (¸Ç À§¿¡ º¸ÀÌ°Ô)
+        // 1) ëŒ€ìƒ ì¹´ë“œê°€ ë¨¼ì € ì‚¬ë¼ì§„ë‹¤ (ë§¨ ìœ„ì— ë³´ì´ê²Œ)
         removed.transform.SetAsLastSibling();
         seq.Append(removed.Vanish(vanishDuration));
 
-        // 2) °ÅÀÇ ´Ù »ç¶óÁú ÁîÀ½ºÎÅÍ ÇÃ·¹ÀÌ¾î¿Í µÚ Ä«µåµéÀÌ ¹Ğ·Á¿Â´Ù
+        // 2) ê±°ì˜ ë‹¤ ì‚¬ë¼ì§ˆ ì¦ˆìŒë¶€í„° í”Œë ˆì´ì–´ì™€ ë’¤ ì¹´ë“œë“¤ì´ ë°€ë ¤ì˜¨ë‹¤
         float moveStart = vanishDuration * 0.7f;
         seq.InsertCallback(moveStart, () =>
         {
-            player.transform.SetAsLastSibling();   // ÀÌµ¿ Áß¿£ ÇÃ·¹ÀÌ¾î°¡ À§¿¡
+            player.transform.SetAsLastSibling();   // ì´ë™ ì¤‘ì—” í”Œë ˆì´ì–´ê°€ ìœ„ì—
             AudioManager.Play(Sfx.CardMove);
         });
 
         for (int k = 0; k < line.Count - 1; k++)
         {
-            Card c = cards[line[k + 1]];   // ÇÑ Ä­ µÚÀÇ Ä«µå°¡
-            cards[line[k]] = c;            // ¾Õ Ä­À¸·Î ÀÌµ¿
+            Card c = cards[line[k + 1]];   // í•œ ì¹¸ ë’¤ì˜ ì¹´ë“œê°€
+            cards[line[k]] = c;            // ì• ì¹¸ìœ¼ë¡œ ì´ë™
             c.SetIndex(line[k]);
             seq.Insert(moveStart, c.MoveTo(slotPos[line[k]], moveDuration));
         }
 
-        int emptyIdx = line[line.Count - 1];   // ¸¶Áö¸·À¸·Î ºñ°Ô µÈ Ä­
+        int emptyIdx = line[line.Count - 1];   // ë§ˆì§€ë§‰ìœ¼ë¡œ ë¹„ê²Œ ëœ ì¹¸
         cards[emptyIdx] = null;
 
         float popTime = moveStart + moveDuration * 0.5f;
         seq.InsertCallback(popTime, () =>
         {
-            PlayPop(1, emptyIdx);            // ÆË ÀÌÆåÆ® ¸ÕÀú Àç»ı
+            PlayPop(1, emptyIdx);            // íŒ ì´í™íŠ¸ ë¨¼ì € ì¬ìƒ
             AudioManager.Play(Sfx.Pop);
         });
         seq.InsertCallback(popTime + spawnDelay, () =>
         {
-            cards[emptyIdx] = SpawnRandom(emptyIdx);   // µô·¹ÀÌ ÈÄ Ä«µå »ı¼º + ¹è¿­ µî·Ï
+            cards[emptyIdx] = SpawnRandom(emptyIdx);   // ë”œë ˆì´ í›„ ì¹´ë“œ ìƒì„± + ë°°ì—´ ë“±ë¡
         });
 
         playerIdx = target;
 
-        // 2. ¿¬ÃâÀÌ ³¡³ª±æ ±â´Ù¸°´Ù
+        // 2. ì—°ì¶œì´ ëë‚˜ê¸¸ ê¸°ë‹¤ë¦°ë‹¤
         yield return seq.WaitForCompletion();
 
-        // 3. Á¦°ÅµÈ Ä«µå¸¦ Ç®¿¡ ¹İ³³
+        // 3. ì œê±°ëœ ì¹´ë“œë¥¼ í’€ì— ë°˜ë‚©
         removed.Clicked -= OnCardClicked;
-        PoolManager.Instance.TakeToPool<Card>(removed.name, removed); // TODO: Ä«µå Á¾·ù ¸¹¾ÆÁö¸é °íÄ¡±â
+        PoolManager.Instance.TakeToPool<Card>(removed.name, removed); // TODO: ì¹´ë“œ ì¢…ë¥˜ ë§ì•„ì§€ë©´ ê³ ì¹˜ê¸°
 
         inputLocked = false;
 
@@ -1922,30 +1922,30 @@ public class CardManager : Singleton<CardManager>
         }
     }
 
-    // ----------------- Å×½ºÆ® -----------------
+    // ----------------- í…ŒìŠ¤íŠ¸ -----------------
 
-    // Å×½ºÆ®: ½ºÇÁ¶óÀÌÆ® ÀÌ¸§(rustySword)ÀÌ³ª Àåºñ ÀÌ¸§(³ì½¼ °Ë)À¸·Î ¹Ù·Î ÀåÂø
+    // í…ŒìŠ¤íŠ¸: ìŠ¤í”„ë¼ì´íŠ¸ ì´ë¦„(rustySword)ì´ë‚˜ ì¥ë¹„ ì´ë¦„(ë…¹ìŠ¨ ê²€)ìœ¼ë¡œ ë°”ë¡œ ì¥ì°©
     public void TestEquip(string key)
     {
         if (inputLocked || player == null) return;
         if (!cardDB.equipments.TryPickRandom(e => e.ID == key || e.name == key, out EquipmentData eq))
         {
-            Debug.LogWarning($"[CardManager Å×½ºÆ®] Àåºñ¸¦ Ã£À» ¼ö ¾ø½À´Ï´Ù: {key}");
+            Debug.LogWarning($"[CardManager í…ŒìŠ¤íŠ¸] ì¥ë¹„ë¥¼ ì°¾ì„ ìˆ˜ ì—†ìŠµë‹ˆë‹¤: {key}");
             return;
         }
 
         if (eq.type == EquipmentType.Weapon) player.EquipWeapon(eq, eq.Durability, eq.Dmg);
         else player.EquipShield(eq, eq.Def);
-        player.TickEquipment();   // ÀåÂøÇÑ ÅÏÀÌ ³¡³­ °ÍÃ³·³ Ã³¸® (½ÇÁ¦ °ÔÀÓ°ú °°°Ô)
+        player.TickEquipment();   // ì¥ì°©í•œ í„´ì´ ëë‚œ ê²ƒì²˜ëŸ¼ ì²˜ë¦¬ (ì‹¤ì œ ê²Œì„ê³¼ ê°™ê²Œ)
     }
 
     public void TestHitAllMonsters(int dmg = 99)
     {
-        if (inputLocked) return;   // ¿¬Ãâ Áß¿¡´Â ¹«½Ã
+        if (inputLocked) return;   // ì—°ì¶œ ì¤‘ì—ëŠ” ë¬´ì‹œ
         StartCoroutine(TestHitAllMonstersRoutine(dmg));
     }
 
-    // ¹öÆ° ¿· ¢º¸¦ ÆîÃÄ ÃşÀ» ÀÔ·ÂÇÏ°í ´©¸£¸é ÆÇ°ú ÇÔ²² fromÃş ¡æ toÃş (Á÷±ŞÀº ±×´ë·Î, ¹ÙÅÁ»öÀº ´ÙÀ½ Á÷±Ş ´øÀü »ö)
+    // ë²„íŠ¼ ì˜† â–¶ë¥¼ í¼ì³ ì¸µì„ ì…ë ¥í•˜ê³  ëˆ„ë¥´ë©´ íŒê³¼ í•¨ê»˜ fromì¸µ â†’ toì¸µ (ì§ê¸‰ì€ ê·¸ëŒ€ë¡œ, ë°”íƒ•ìƒ‰ì€ ë‹¤ìŒ ì§ê¸‰ ë˜ì „ ìƒ‰)
     public void TestDescend(int from = 3, int to = -3)
     {
         if (inputLocked) return;
@@ -1956,7 +1956,7 @@ public class CardManager : Singleton<CardManager>
     {
         inputLocked = true;
         Rank r = GameManager.Instance.rank;
-        Color bg = cardDB.DungeonOf((Rank)((int)r + 1)).BgColor;   // ´ÙÀ½ Á÷±Ş ´øÀü »ö (¾øÀ¸¸é Áö±İ ´øÀü »ö)
+        Color bg = cardDB.DungeonOf((Rank)((int)r + 1)).BgColor;   // ë‹¤ìŒ ì§ê¸‰ ë˜ì „ ìƒ‰ (ì—†ìœ¼ë©´ ì§€ê¸ˆ ë˜ì „ ìƒ‰)
         yield return ElevatorRoutine(cardDB.PlayerOf(r), from, to, bg);
         inputLocked = false;
     }
@@ -1967,11 +1967,11 @@ public class CardManager : Singleton<CardManager>
 
         List<Card> dead = new List<Card>();
         foreach (Card c in cards)
-            if (c is Card_Monster && HitCard(c, dmg)) dead.Add(c);   // ÇÃ·¹ÀÌ¾î¿Í ´Ù¸¥ Ä«µå´Â °Çµå¸®Áö ¾ÊÀ½
+            if (c is Card_Monster && HitCard(c, dmg)) dead.Add(c);   // í”Œë ˆì´ì–´ì™€ ë‹¤ë¥¸ ì¹´ë“œëŠ” ê±´ë“œë¦¬ì§€ ì•ŠìŒ
 
-        yield return new WaitForSeconds(0.35f);   // ÇÇ°İ ¿¬Ãâ
-        yield return RemoveCards(dead);           // Á×Àº ¸ó½ºÅÍ ¡æ ÄÚÀÎ Ä«µå
-        yield return CheckCoinLines();            // ÁÙÀÌ ¸ğµÎ ³ë¶õ ÄÚÀÎÀÌ¸é ÆÄ¶õ ÄÚÀÎÀ¸·Î
+        yield return new WaitForSeconds(0.35f);   // í”¼ê²© ì—°ì¶œ
+        yield return RemoveCards(dead);           // ì£½ì€ ëª¬ìŠ¤í„° â†’ ì½”ì¸ ì¹´ë“œ
+        yield return CheckCoinLines();            // ì¤„ì´ ëª¨ë‘ ë…¸ë€ ì½”ì¸ì´ë©´ íŒŒë€ ì½”ì¸ìœ¼ë¡œ
 
         inputLocked = false;
     }

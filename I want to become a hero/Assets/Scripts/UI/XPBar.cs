@@ -1,69 +1,69 @@
-using DG.Tweening;
+ï»¿using DG.Tweening;
 using Sirenix.OdinInspector;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using Redcode.Pools;
 
-// °æÇèÄ¡ ¹Ù: ÆÇ ¾Æ·¡¿¡ ºÙ¾î ÆÇ Å©±â¿¡ ¸ÂÃç Ä¿Áö°í ÀÛ¾ÆÁø´Ù
-// Ã¤¿ò(Filled) + Ã¤¿ò ¿À¸¥ÂÊ ³¡À» µû¶ó´Ù´Ï¸ç Ãâ··ÀÌ´Â ¹°°á(4ÇÁ·¹ÀÓ) + ¼öÄ¡ ÅØ½ºÆ® + »ç¿øÁõ(Á÷±Ş)
-// »ç¿ë: CardManager°¡ °æÇèÄ¡¡¤Á÷±ŞÀ» ¾Ë·Á ÁÜ (ExpChanged, SetRank)
+// ê²½í—˜ì¹˜ ë°”: íŒ ì•„ë˜ì— ë¶™ì–´ íŒ í¬ê¸°ì— ë§ì¶° ì»¤ì§€ê³  ì‘ì•„ì§„ë‹¤
+// ì±„ì›€(Filled) + ì±„ì›€ ì˜¤ë¥¸ìª½ ëì„ ë”°ë¼ë‹¤ë‹ˆë©° ì¶œë ì´ëŠ” ë¬¼ê²°(4í”„ë ˆì„) + ìˆ˜ì¹˜ í…ìŠ¤íŠ¸ + ì‚¬ì›ì¦(ì§ê¸‰)
+// ì‚¬ìš©: CardManagerê°€ ê²½í—˜ì¹˜Â·ì§ê¸‰ì„ ì•Œë ¤ ì¤Œ (ExpChanged, SetRank)
 public class XPBar : MonoBehaviour
 {
-    [Title("±¸¼º")]
+    [Title("êµ¬ì„±")]
     [SerializeField, Required] Image fill;              // Image Type: Filled / Horizontal / Origin Left
-    [SerializeField, Required] Image wave;              // FillÀÇ ÀÚ½Ä, Ã¤¿ò ³¡¿¡ ºÙ´Â ¹°°á
+    [SerializeField, Required] Image wave;              // Fillì˜ ìì‹, ì±„ì›€ ëì— ë¶™ëŠ” ë¬¼ê²°
     [SerializeField, Required] Sprite[] waveFrames;     // XP_Wave_0 ~ 3
     [SerializeField, Required] TMP_Text expTxt;
 
-    [Title("»ç¿øÁõ")]
-    [SerializeField, Required] RectTransform nameTag;   // »ç¿øÁõ ÀüÃ¼ (ÁªÀÌ »¡·Á µå´Â °÷, ½ÂÁø ¶§ µÚÁıÈû)
-    public RectTransform NameTag => nameTag;   // ¾È³» ¸»Ç³¼±ÀÌ »ç¿øÁõÀ» °¡¸®Å³ ¶§
-    [SerializeField, Required] Image band;              // ¹êµå (Icon_NameTag_Fill, Á÷±Ş »ö)
-    [SerializeField, Required] TMP_Text rankTxt;        // Á÷±Ş ÀÌ¸§
-    [SerializeField] GameObject badge;                  // ½ÂÁø È®·ü º¸³Ê½º ¹îÁö (0ÀÌ¸é ¼û±è)
+    [Title("ì‚¬ì›ì¦")]
+    [SerializeField, Required] RectTransform nameTag;   // ì‚¬ì›ì¦ ì „ì²´ (ì ¬ì´ ë¹¨ë ¤ ë“œëŠ” ê³³, ìŠ¹ì§„ ë•Œ ë’¤ì§‘í˜)
+    public RectTransform NameTag => nameTag;   // ì•ˆë‚´ ë§í’ì„ ì´ ì‚¬ì›ì¦ì„ ê°€ë¦¬í‚¬ ë•Œ
+    [SerializeField, Required] Image band;              // ë°´ë“œ (Icon_NameTag_Fill, ì§ê¸‰ ìƒ‰)
+    [SerializeField, Required] TMP_Text rankTxt;        // ì§ê¸‰ ì´ë¦„
+    [SerializeField] GameObject badge;                  // ìŠ¹ì§„ í™•ë¥  ë³´ë„ˆìŠ¤ ë±ƒì§€ (0ì´ë©´ ìˆ¨ê¹€)
     [SerializeField] TMP_Text badgeTxt;
-    [SerializeField] string promotePop = "Effect_Pop2";  // ½ÂÁø ¶§ ÅÍÁö´Â ÀÌÆåÆ® Ç® ÀÌ¸§
-    [SerializeField] float popSize = 1.4f;              // ÀÌÆåÆ® Å©±â (»ç¿øÁõ Æø ´ëºñ)
+    [SerializeField] string promotePop = "Effect_Pop2";  // ìŠ¹ì§„ ë•Œ í„°ì§€ëŠ” ì´í™íŠ¸ í’€ ì´ë¦„
+    [SerializeField] float popSize = 1.4f;              // ì´í™íŠ¸ í¬ê¸° (ì‚¬ì›ì¦ í­ ëŒ€ë¹„)
 
-    [Title("»ç¿øÁõ ¾Ë¸² (¿£µùÀ» ¸ğ¾Ò´Âµ¥ ¾ÆÁ÷ ÅğÁ÷Áõ¸í¼­¸¦ ¾È ¿­¾î ºÃÀ» ¶§)")]
-    [SerializeField] float tagHintInterval = 2.5f;   // ÀÌ °£°İ¸¶´Ù ÇÑ ¹ø ÅëÅë
-    [SerializeField] float tagHintScale = 0.18f;     // Ä¿Áö´Â ºñÀ²
+    [Title("ì‚¬ì›ì¦ ì•Œë¦¼ (ì—”ë”©ì„ ëª¨ì•˜ëŠ”ë° ì•„ì§ í‡´ì§ì¦ëª…ì„œë¥¼ ì•ˆ ì—´ì–´ ë´¤ì„ ë•Œ)")]
+    [SerializeField] float tagHintInterval = 2.5f;   // ì´ ê°„ê²©ë§ˆë‹¤ í•œ ë²ˆ í†µí†µ
+    [SerializeField] float tagHintScale = 0.18f;     // ì»¤ì§€ëŠ” ë¹„ìœ¨
     bool tagHint;
 
-    [Title("½ÂÁø È®·ü ÅÇ")]
-    [SerializeField, Required] TMP_Text promotionTxt;           // PromotionTab ¾ÈÀÇ ±ÛÀÚ
-    [SerializeField] float promotionPopupSize = 400f;   // ½ÂÁø È®·ü ÆË¾÷ ±ÛÀÚ Å©±â ±âÁØ (Å¬¼ö·Ï Å­)
-    [SerializeField] string promotionFormat = "½ÂÁø È®·ü: {0}%";
+    [Title("ìŠ¹ì§„ í™•ë¥  íƒ­")]
+    [SerializeField, Required] TMP_Text promotionTxt;           // PromotionTab ì•ˆì˜ ê¸€ì
+    [SerializeField] float promotionPopupSize = 400f;   // ìŠ¹ì§„ í™•ë¥  íŒì—… ê¸€ì í¬ê¸° ê¸°ì¤€ (í´ìˆ˜ë¡ í¼)
+    [SerializeField] string promotionFormat = "ìŠ¹ì§„ í™•ë¥ : {0}%";
 
-    [Title("°æÇèÄ¡ Áª")]
-    [SerializeField, Required] RectTransform fxLayer;   // ÁªÀÌ ³¯¾Æ´Ù´Ò ºÎ¸ğ (ÃÖ»óÀ§ Canvas)
-    [SerializeField] float gemInterval = 0.07f;          // ÁªÀÌ ÇÏ³ª¾¿ µµÂøÇÏ´Â °£°İ
-    [SerializeField] float gemFlyDuration = 0.4f;        // »ç¿øÁõ±îÁö ³¯¾Æ°¡´Â ½Ã°£
-    [SerializeField] Sprite bonusGemSprite;   // ÆÜ¡¤Àåºñ·Î ´õ ¾ò´Â °æÇèÄ¡ Áª
+    [Title("ê²½í—˜ì¹˜ ì ¬")]
+    [SerializeField, Required] RectTransform fxLayer;   // ì ¬ì´ ë‚ ì•„ë‹¤ë‹ ë¶€ëª¨ (ìµœìƒìœ„ Canvas)
+    [SerializeField] float gemInterval = 0.07f;          // ì ¬ì´ í•˜ë‚˜ì”© ë„ì°©í•˜ëŠ” ê°„ê²©
+    [SerializeField] float gemFlyDuration = 0.4f;        // ì‚¬ì›ì¦ê¹Œì§€ ë‚ ì•„ê°€ëŠ” ì‹œê°„
+    [SerializeField] Sprite bonusGemSprite;   // í½Â·ì¥ë¹„ë¡œ ë” ì–»ëŠ” ê²½í—˜ì¹˜ ì ¬
 
-    [Title("¿¬Ãâ")]
-    [SerializeField] float idleFps = 6f;                // Æò¼Ò Ãâ··ÀÓ ¼Óµµ (ÃÊ´ç ÇÁ·¹ÀÓ)
-    [SerializeField] float riseFps = 16f;               // Â÷¿À¸¦ ¶§ Ãâ··ÀÓ ¼Óµµ
-    [SerializeField] float riseDuration = 0.5f;         // Â÷¿À¸£´Â ½Ã°£
+    [Title("ì—°ì¶œ")]
+    [SerializeField] float idleFps = 6f;                // í‰ì†Œ ì¶œë ì„ ì†ë„ (ì´ˆë‹¹ í”„ë ˆì„)
+    [SerializeField] float riseFps = 16f;               // ì°¨ì˜¤ë¥¼ ë•Œ ì¶œë ì„ ì†ë„
+    [SerializeField] float riseDuration = 0.5f;         // ì°¨ì˜¤ë¥´ëŠ” ì‹œê°„
 
     RectTransform waveRect;
-    float shown;          // Áö±İ È­¸é¿¡ º¸ÀÌ´Â ºñÀ² (0~1)
+    float shown;          // ì§€ê¸ˆ í™”ë©´ì— ë³´ì´ëŠ” ë¹„ìœ¨ (0~1)
     Sequence tagSeq;
     float frameTimer;
     int frame;
     bool rising;
     Sequence seq;
     CardManager cm;
-    int shownPercent = -1;   // Áö±İ ÅÇ¿¡ º¸ÀÌ´Â ½ÂÁø È®·ü (Ã³À½¿£ Æ¢Áö ¾Ê°Ô -1)
-    Vector3 promoBaseScale;   // ±ÛÀÚÀÇ ¿ø·¡ Å©±â (PromotionTabÀ» µÚÁı¾î µĞ Scale Y -1 Æ÷ÇÔ)
+    int shownPercent = -1;   // ì§€ê¸ˆ íƒ­ì— ë³´ì´ëŠ” ìŠ¹ì§„ í™•ë¥  (ì²˜ìŒì—” íŠ€ì§€ ì•Šê²Œ -1)
+    Vector3 promoBaseScale;   // ê¸€ìì˜ ì›ë˜ í¬ê¸° (PromotionTabì„ ë’¤ì§‘ì–´ ë‘” Scale Y -1 í¬í•¨)
 
     void Awake()
     {
         waveRect = wave.rectTransform;
         fill.raycastTarget = wave.raycastTarget = false;
         Apply(0f);
-        SetBadge(0f);   // ¹îÁö´Â Ã³À½¿£ ¼û±è (°ªÀº ¿£µù ÆĞ³ÎÀÌ ³Ö¾î ÁÜ)
+        SetBadge(0f);   // ë±ƒì§€ëŠ” ì²˜ìŒì—” ìˆ¨ê¹€ (ê°’ì€ ì—”ë”© íŒ¨ë„ì´ ë„£ì–´ ì¤Œ)
     }
 
     void Start()
@@ -80,7 +80,7 @@ public class XPBar : MonoBehaviour
 
     void OnDestroy()
     {
-        // static ÀÌº¥Æ®¶ó ¸ÕÀú Ç®¾î¾ß ÇÔ (¾ÀÀ» ´Ù½Ã ºÒ·¯µµ »ç¶óÁø XPBar°¡ ³²¾Æ¼­ ¿À·ù ³ªÁö ¾Ê°Ô)
+        // static ì´ë²¤íŠ¸ë¼ ë¨¼ì € í’€ì–´ì•¼ í•¨ (ì”¬ì„ ë‹¤ì‹œ ë¶ˆëŸ¬ë„ ì‚¬ë¼ì§„ XPBarê°€ ë‚¨ì•„ì„œ ì˜¤ë¥˜ ë‚˜ì§€ ì•Šê²Œ)
         EndingPanel.Opened -= RefreshTagHint;
         if (EndingManager.HasInstance) EndingManager.Instance.Changed -= RefreshTagHint;
 
@@ -91,16 +91,16 @@ public class XPBar : MonoBehaviour
 
     void OnExpChanged() => SetExp(cm.Exp, cm.ExpToPromote);
 
-    // ÅğÁ÷Áõ¸í¼­ÇÔ¿¡ NEW Ä«µå°¡ ÀÖÀ¸¸é »ç¿øÁõÀÌ ÁÖ±âÀûÀ¸·Î Ä¿Á³´Ù ÀÛ¾ÆÁü
+    // í‡´ì§ì¦ëª…ì„œí•¨ì— NEW ì¹´ë“œê°€ ìˆìœ¼ë©´ ì‚¬ì›ì¦ì´ ì£¼ê¸°ì ìœ¼ë¡œ ì»¤ì¡Œë‹¤ ì‘ì•„ì§
     void RefreshTagHint()
     {
-        if (nameTag == null) return;   // »ç¶óÁø XPBar°¡ ºÒ·Áµµ Á¶¿ëÈ÷ ³Ñ¾î°¨
+        if (nameTag == null) return;   // ì‚¬ë¼ì§„ XPBarê°€ ë¶ˆë ¤ë„ ì¡°ìš©íˆ ë„˜ì–´ê°
         tagHint = EndingManager.HasInstance && EndingManager.Instance.HasNew;
         if (!tagHint && !DOTween.IsTweening(nameTag)) nameTag.localScale = Vector3.one;
     }
 
-    // °æÇèÄ¡ Áª ¿¬Ãâ: worldFrom¿¡¼­ count°³°¡ Èğ¾îÁ® ³ª¿Í, ÇÏ³ª¾¿ »ç¿øÁõÀ¸·Î »¡·Á µé¾î°£´Ù
-    // ÁªÀÌ »ç¿øÁõ¿¡ ´êÀ» ¶§¸¶´Ù °æÇèÄ¡ +1 ¡æ ¼ıÀÚ¿Í ¹Ù°¡ ÇÏ³ª¾¿ ¿À¸¥´Ù
+    // ê²½í—˜ì¹˜ ì ¬ ì—°ì¶œ: worldFromì—ì„œ countê°œê°€ í©ì–´ì ¸ ë‚˜ì™€, í•˜ë‚˜ì”© ì‚¬ì›ì¦ìœ¼ë¡œ ë¹¨ë ¤ ë“¤ì–´ê°„ë‹¤
+    // ì ¬ì´ ì‚¬ì›ì¦ì— ë‹¿ì„ ë•Œë§ˆë‹¤ ê²½í—˜ì¹˜ +1 â†’ ìˆ«ìì™€ ë°”ê°€ í•˜ë‚˜ì”© ì˜¤ë¥¸ë‹¤
     public void PlayGems(Vector3 worldFrom, int count, float spread, int bonusCount = 0)
     {
         int total = count + bonusCount;
@@ -110,7 +110,7 @@ public class XPBar : MonoBehaviour
         {
             Gem gem = PoolManager.Instance.GetFromPool<Gem>("ExpGem");
             gem.transform.SetParent(fxLayer, false);
-            if (i >= count) gem.SetSprite(bonusGemSprite);   // µÚÂÊÀº º¸³Ê½º Áª
+            if (i >= count) gem.SetSprite(bonusGemSprite);   // ë’¤ìª½ì€ ë³´ë„ˆìŠ¤ ì ¬
             Vector2 scatter = from + UnityEngine.Random.insideUnitCircle * spread;
             gem.Play(from, scatter, nameTag, 0.1f + i * gemInterval, gemFlyDuration, OnGemArrive);
         }
@@ -118,9 +118,9 @@ public class XPBar : MonoBehaviour
 
     void OnGemArrive()
     {
-        AudioManager.PlayGem();   // ¸ÔÀ»¼ö·Ï ÇÑ À½¾¿ ¿Ã¶ó°¨ (³ôÀº µµ¿¡¼­ ¸ØÃã)
+        AudioManager.PlayGem();   // ë¨¹ì„ìˆ˜ë¡ í•œ ìŒì”© ì˜¬ë¼ê° (ë†’ì€ ë„ì—ì„œ ë©ˆì¶¤)
         cm.AddExp(1);
-        if (tagSeq != null && tagSeq.IsActive()) return;   // µÚÁıÈ÷´Â ÁßÀÌ¸é ÅëÅë »ı·«
+        if (tagSeq != null && tagSeq.IsActive()) return;   // ë’¤ì§‘íˆëŠ” ì¤‘ì´ë©´ í†µí†µ ìƒëµ
         nameTag.DOKill(true);
         nameTag.localScale = Vector3.one;
         nameTag.DOPunchScale(Vector3.one * 0.15f, 0.18f, 4, 0.5f).SetLink(gameObject);
@@ -128,15 +128,15 @@ public class XPBar : MonoBehaviour
 
     void Update()
     {
-        // »ç¿øÁõ ¾Ë¸²: ´Ù¸¥ ¿¬Ãâ(Áª ÅëÅë, ½ÂÁø)ÀÌ ¾øÀ» ¶§¸¸ ÁÖ±âÀûÀ¸·Î ÇÑ ¹ø Ä¿Á³´Ù ÀÛ¾ÆÁü
+        // ì‚¬ì›ì¦ ì•Œë¦¼: ë‹¤ë¥¸ ì—°ì¶œ(ì ¬ í†µí†µ, ìŠ¹ì§„)ì´ ì—†ì„ ë•Œë§Œ ì£¼ê¸°ì ìœ¼ë¡œ í•œ ë²ˆ ì»¤ì¡Œë‹¤ ì‘ì•„ì§
         if (tagHint && !DOTween.IsTweening(nameTag))
         {
             float t = Time.unscaledTime % tagHintInterval;
-            float pulse = t < 0.5f ? Mathf.Sin(t / 0.5f * Mathf.PI) : 0f;   // 0.5ÃÊ µ¿¾È ÇÑ ¹ø ÅëÅë, ³ª¸ÓÁö´Â ½°
+            float pulse = t < 0.5f ? Mathf.Sin(t / 0.5f * Mathf.PI) : 0f;   // 0.5ì´ˆ ë™ì•ˆ í•œ ë²ˆ í†µí†µ, ë‚˜ë¨¸ì§€ëŠ” ì‰¼
             nameTag.localScale = Vector3.one * (1f + tagHintScale * pulse);
         }
 
-        // ¹°°á ÇÁ·¹ÀÓ ³Ñ±â±â (Â÷¿À¸£´Â Áß¿¡´Â ºü¸£°Ô)
+        // ë¬¼ê²° í”„ë ˆì„ ë„˜ê¸°ê¸° (ì°¨ì˜¤ë¥´ëŠ” ì¤‘ì—ëŠ” ë¹ ë¥´ê²Œ)
         frameTimer += Time.deltaTime * (rising ? riseFps : idleFps);
         if (frameTimer >= 1f)
         {
@@ -146,7 +146,7 @@ public class XPBar : MonoBehaviour
         }
     }
 
-    // °æÇèÄ¡ Ç¥½Ã. ½ÃÇèÀÌ ³¡³ª 0ÀÌ µÇ¸é °¡µæ Âù ¹Ù°¡ Âß ³»·Á°¨
+    // ê²½í—˜ì¹˜ í‘œì‹œ. ì‹œí—˜ì´ ëë‚˜ 0ì´ ë˜ë©´ ê°€ë“ ì°¬ ë°”ê°€ ì­‰ ë‚´ë ¤ê°
     public void SetExp(int cur, int max, bool animate = true)
     {
         float target = max > 0 ? Mathf.Clamp01((float)cur / max) : 0f;
@@ -166,13 +166,13 @@ public class XPBar : MonoBehaviour
             .OnKill(() => rising = false);
     }
 
-    // Á÷±Ş Ç¥½Ã: ¹êµå »ö + ÀÌ¸§. animate¸é pop2°¡ ÅÍÁö¸é¼­ ¹Ù²ñ (½ÂÁø)
+    // ì§ê¸‰ í‘œì‹œ: ë°´ë“œ ìƒ‰ + ì´ë¦„. animateë©´ pop2ê°€ í„°ì§€ë©´ì„œ ë°”ë€œ (ìŠ¹ì§„)
     public void SetRank(PlayerData data, bool animate)
     {
         Color c = data.BandColor;
         tagSeq?.Kill();
-        nameTag.DOKill(true);              // ÅëÅë Æ¢´ø ¿¬Ãâµµ ³¡³»°í
-        nameTag.localScale = Vector3.one;  // ¿ø·¡ Å©±â¿¡¼­ ½ÃÀÛ
+        nameTag.DOKill(true);              // í†µí†µ íŠ€ë˜ ì—°ì¶œë„ ëë‚´ê³ 
+        nameTag.localScale = Vector3.one;  // ì›ë˜ í¬ê¸°ì—ì„œ ì‹œì‘
 
         if (!animate)
         {
@@ -182,31 +182,31 @@ public class XPBar : MonoBehaviour
         }
 
         tagSeq = DOTween.Sequence().SetLink(gameObject)
-            .Append(nameTag.DOScale(0.85f, 0.1f).SetEase(Ease.InQuad))   // »ìÂ¦ ¿òÃ÷·È´Ù°¡
+            .Append(nameTag.DOScale(0.85f, 0.1f).SetEase(Ease.InQuad))   // ì‚´ì§ ì›€ì¸ ë ¸ë‹¤ê°€
             .AppendCallback(() =>
             {
-                PlayPromotePop();                                         // »Ğ!
-                rankTxt.text = data.JobName;                              // ÅÍÁö´Â ¼ø°£ »õ Á÷±ŞÀ¸·Î
+                PlayPromotePop();                                         // ë¿…!
+                rankTxt.text = data.JobName;                              // í„°ì§€ëŠ” ìˆœê°„ ìƒˆ ì§ê¸‰ìœ¼ë¡œ
                 band.color = c;
             })
-            .Append(nameTag.DOScale(1.2f, 0.1f).SetEase(Ease.OutQuad))   // Åå Ä¿Á³´Ù°¡
-            .Append(nameTag.DOScale(1f, 0.25f).SetEase(Ease.OutBack));   // Á¦ÀÚ¸®·Î
+            .Append(nameTag.DOScale(1.2f, 0.1f).SetEase(Ease.OutQuad))   // í†¡ ì»¤ì¡Œë‹¤ê°€
+            .Append(nameTag.DOScale(1f, 0.25f).SetEase(Ease.OutBack));   // ì œìë¦¬ë¡œ
     }
 
-    // »ç¿øÁõ °¡¿îµ¥¿¡¼­ ÀÌÆåÆ® (Áª°ú °°Àº fxLayer À§¿¡)
+    // ì‚¬ì›ì¦ ê°€ìš´ë°ì—ì„œ ì´í™íŠ¸ (ì ¬ê³¼ ê°™ì€ fxLayer ìœ„ì—)
     void PlayPromotePop()
     {
-        AudioManager.Play(Sfx.Transform);   // »ç¿øÁõÀÌ »Ğ ÇÏ°í ¹Ù²ğ ¶§ (pop-1, 2)
+        AudioManager.Play(Sfx.Transform);   // ì‚¬ì›ì¦ì´ ë¿… í•˜ê³  ë°”ë€” ë•Œ (pop-1, 2)
         Effect fx = PoolManager.Instance.GetFromPool<Effect>(promotePop);
         fx.transform.SetParent(fxLayer, false);
 
-        // NameTagÀÇ PivotÀÌ ¿À¸¥ÂÊ ³¡(1, 0.5)ÀÌ¶ó position ´ë½Å »ç°¢ÇüÀÇ °¡¿îµ¥¸¦ ¾¸
+        // NameTagì˜ Pivotì´ ì˜¤ë¥¸ìª½ ë(1, 0.5)ì´ë¼ position ëŒ€ì‹  ì‚¬ê°í˜•ì˜ ê°€ìš´ë°ë¥¼ ì”€
         Vector3 center = nameTag.TransformPoint(nameTag.rect.center);
         Vector2 pos = (Vector2)fxLayer.InverseTransformPoint(center) - fxLayer.rect.center;
         fx.Play(pos, nameTag.rect.width * (nameTag.lossyScale.x / fxLayer.lossyScale.x) * popSize);
     }
 
-    // ½ÂÁø È®·ü º¸³Ê½º ¹îÁö (0.09 ¡æ "+9%")
+    // ìŠ¹ì§„ í™•ë¥  ë³´ë„ˆìŠ¤ ë±ƒì§€ (0.09 â†’ "+9%")
     void SetBadge(float bonus)
     {
         if (badge == null) return;
@@ -214,21 +214,21 @@ public class XPBar : MonoBehaviour
         if (badgeTxt != null) badgeTxt.text = $"+{bonus * 100f:0}%";
     }
 
-    // ½ÂÁø È®·ü ÅÇ À§¿¡ ±ÛÀÚ ÆË¾÷ (¿¹½º¸Ç ÆÜ µî)
+    // ìŠ¹ì§„ í™•ë¥  íƒ­ ìœ„ì— ê¸€ì íŒì—… (ì˜ˆìŠ¤ë§¨ í½ ë“±)
     public void ShowPromotionPopup(string text, Color color)
     {
         PopUp_Text p = PoolManager.Instance.GetFromPool<PopUp_Text>("PopUp_Text");
-        p.transform.SetParent(fxLayer, false);   // ÃÖ»óÀ§ Canvas ¡æ ÆÇº¸´Ù À§¿¡ ±×·ÁÁü
+        p.transform.SetParent(fxLayer, false);   // ìµœìƒìœ„ Canvas â†’ íŒë³´ë‹¤ ìœ„ì— ê·¸ë ¤ì§
 
-        // ÅÇ ±ÛÀÚÀÇ È­¸é À§Ä¡¸¦ fxLayer ±âÁØ ÁÂÇ¥·Î (ÆË¾÷ ¾ŞÄ¿°¡ °¡¿îµ¥¶ó¼­ rect.center¸¦ »«´Ù)
+        // íƒ­ ê¸€ìì˜ í™”ë©´ ìœ„ì¹˜ë¥¼ fxLayer ê¸°ì¤€ ì¢Œí‘œë¡œ (íŒì—… ì•µì»¤ê°€ ê°€ìš´ë°ë¼ì„œ rect.centerë¥¼ ëº€ë‹¤)
         Vector2 pos = (Vector2)fxLayer.InverseTransformPoint(promotionTxt.rectTransform.position) - fxLayer.rect.center;
         p.Play(text, color, pos, promotionPopupSize);
     }
 
-    // ½ÂÁø È®·ü ÅÇ: ¼ıÀÚ°¡ ¹Ù²î¸é ÅëÅë (Ã³À½ Ç¥½ÃÇÒ ¶§´Â Æ¢Áö ¾ÊÀ½)
+    // ìŠ¹ì§„ í™•ë¥  íƒ­: ìˆ«ìê°€ ë°”ë€Œë©´ í†µí†µ (ì²˜ìŒ í‘œì‹œí•  ë•ŒëŠ” íŠ€ì§€ ì•ŠìŒ)
     void RefreshPromotion()
     {
-        SetBadge(cm.EndingBonus);   // ¹îÁöµµ µ¥ÀÌÅÍ ±âÁØÀ¸·Î
+        SetBadge(cm.EndingBonus);   // ë±ƒì§€ë„ ë°ì´í„° ê¸°ì¤€ìœ¼ë¡œ
 
         int percent = Mathf.RoundToInt(cm.PromotionChance * 100f);
         promotionTxt.text = string.Format(promotionFormat, percent);
@@ -237,17 +237,17 @@ public class XPBar : MonoBehaviour
         {
             RectTransform rt = promotionTxt.rectTransform;
             rt.DOKill(true);
-            if (promoBaseScale == Vector3.zero) promoBaseScale = rt.localScale;   // Ã³À½ ÇÑ ¹ø¸¸ ÀúÀå
+            if (promoBaseScale == Vector3.zero) promoBaseScale = rt.localScale;   // ì²˜ìŒ í•œ ë²ˆë§Œ ì €ì¥
             rt.localScale = promoBaseScale;
             rt.DOPunchScale(promoBaseScale * 0.25f, 0.3f, 6, 0.5f).SetLink(gameObject);
 
-            if (percent > shownPercent)   // ¿Ã¶úÀ» ¶§¸¸: NPC, ¿£µù ¼öÁı, ÆÜ µî ¿øÀÎ°ú »ó°ü¾øÀÌ
+            if (percent > shownPercent)   // ì˜¬ëì„ ë•Œë§Œ: NPC, ì—”ë”© ìˆ˜ì§‘, í½ ë“± ì›ì¸ê³¼ ìƒê´€ì—†ì´
                 ShowPromotionPopup($"+{percent - shownPercent}%", GameColors.I.green);
         }
         shownPercent = percent;
     }
 
-    // Ã¤¿ò ºñÀ² Àû¿ë: Ã¤¿ò ±æÀÌ + ¹°°á À§Ä¡ (0ÀÌ¸é ¹°°á ¼û±è)
+    // ì±„ì›€ ë¹„ìœ¨ ì ìš©: ì±„ì›€ ê¸¸ì´ + ë¬¼ê²° ìœ„ì¹˜ (0ì´ë©´ ë¬¼ê²° ìˆ¨ê¹€)
     void Apply(float r)
     {
         shown = r;

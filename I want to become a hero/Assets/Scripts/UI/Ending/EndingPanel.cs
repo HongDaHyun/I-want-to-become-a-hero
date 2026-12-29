@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using DG.Tweening;
 using Sirenix.OdinInspector;
@@ -6,58 +6,58 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// ÅğÁ÷Áõ¸í¼­: ¸ğÀº ¿£µùÀ» ÅÇº°·Î º¸¿© ÁÖ´Â ÆĞ³Î (»ç¿øÁõÀ» ´©¸£¸é ¿­¸²)
-//   ÅÇ: ÀüÃ¼ / ¼øÁ÷ / Åğ»ç / Æ¯¼ö (°í¸¥ ÅÇÀº À§·Î ¿Ã¶ó¿È)
-//   ¿ä¾à: °í¸¥ ÅÇÀÇ ¸ğÀº ¼ö / ÀüÃ¼ ¼ö, ÁøÇà ¸·´ë, ¸ğÀº ¿£µùÀÇ º¸³Ê½º ÇÕ
-//   Ä«µå: Endings.csv ¼ø¼­´ë·Î °İÀÚ¿¡ (Ã³À½ ¿­ ¶§ ÇÑ ¹ø ¸¸µé°í, ÅÇÀ» ¹Ù²Ù¸é º¸ÀÌ±â¸¸ ¹Ù²Ş)
-// ÀÌ ½ºÅ©¸³Æ®´Â Ç×»ó ÄÑÁ® ÀÖ´Â ¿ÀºêÁ§Æ®¿¡ ºÙÀÌ°í, ½ÇÁ¦ ÆĞ³Î(root)¸¸ ÄÑ°í ²ö´Ù
+// í‡´ì§ì¦ëª…ì„œ: ëª¨ì€ ì—”ë”©ì„ íƒ­ë³„ë¡œ ë³´ì—¬ ì£¼ëŠ” íŒ¨ë„ (ì‚¬ì›ì¦ì„ ëˆ„ë¥´ë©´ ì—´ë¦¼)
+//   íƒ­: ì „ì²´ / ìˆœì§ / í‡´ì‚¬ / íŠ¹ìˆ˜ (ê³ ë¥¸ íƒ­ì€ ìœ„ë¡œ ì˜¬ë¼ì˜´)
+//   ìš”ì•½: ê³ ë¥¸ íƒ­ì˜ ëª¨ì€ ìˆ˜ / ì „ì²´ ìˆ˜, ì§„í–‰ ë§‰ëŒ€, ëª¨ì€ ì—”ë”©ì˜ ë³´ë„ˆìŠ¤ í•©
+//   ì¹´ë“œ: Endings.csv ìˆœì„œëŒ€ë¡œ ê²©ìì— (ì²˜ìŒ ì—´ ë•Œ í•œ ë²ˆ ë§Œë“¤ê³ , íƒ­ì„ ë°”ê¾¸ë©´ ë³´ì´ê¸°ë§Œ ë°”ê¿ˆ)
+// ì´ ìŠ¤í¬ë¦½íŠ¸ëŠ” í•­ìƒ ì¼œì ¸ ìˆëŠ” ì˜¤ë¸Œì íŠ¸ì— ë¶™ì´ê³ , ì‹¤ì œ íŒ¨ë„(root)ë§Œ ì¼œê³  ëˆë‹¤
 public class EndingPanel : MonoBehaviour
 {
-    public const string SeenKey = "ending.panelSeen";   // ÅğÁ÷Áõ¸í¼­¸¦ ÇÑ ¹øÀÌ¶óµµ ¿­¾î ºÃ´ÂÁö (ES3)
-    public static event Action Opened;                  // ¿­¸± ¶§ (»ç¿øÁõ ¾Ë¸² ²ô±â¿ë)
-    public static event Action Shown;                   // ÆĞ³ÎÀÌ ÄÑÁø Á÷ÈÄ (Ä«µå Ä­ Å©±â °è»ê¿ë)
+    public const string SeenKey = "ending.panelSeen";   // í‡´ì§ì¦ëª…ì„œë¥¼ í•œ ë²ˆì´ë¼ë„ ì—´ì–´ ë´¤ëŠ”ì§€ (ES3)
+    public static event Action Opened;                  // ì—´ë¦´ ë•Œ (ì‚¬ì›ì¦ ì•Œë¦¼ ë„ê¸°ìš©)
+    public static event Action Shown;                   // íŒ¨ë„ì´ ì¼œì§„ ì§í›„ (ì¹´ë“œ ì¹¸ í¬ê¸° ê³„ì‚°ìš©)
 
     [Serializable]
     public class Tab
     {
-        public Button button;       // ÅÇ ÀÚ¸® (Horizontal Layout GroupÀÌ ¹èÄ¡)
-        public RectTransform visual;   // º¸ÀÌ´Â ºÎºĞ (°í¸£¸é ÀÌ°Í¸¸ À§·Î ¿Ã¶ó°¨)
-        public Image fill;          // ÅÇ ¹ÙÅÁ (UI_Folder_Tab_Fill, ÅÇ »ö)
-        public bool all;            // ÀüÃ¼ ÅÇÀÌ¸é Ã¼Å©
-        public EndingTab tab;       // ÀüÃ¼°¡ ¾Æ´Ï¸é ¾î´À ÅÇÀÎÁö
+        public Button button;       // íƒ­ ìë¦¬ (Horizontal Layout Groupì´ ë°°ì¹˜)
+        public RectTransform visual;   // ë³´ì´ëŠ” ë¶€ë¶„ (ê³ ë¥´ë©´ ì´ê²ƒë§Œ ìœ„ë¡œ ì˜¬ë¼ê°)
+        public Image fill;          // íƒ­ ë°”íƒ• (UI_Folder_Tab_Fill, íƒ­ ìƒ‰)
+        public bool all;            // ì „ì²´ íƒ­ì´ë©´ ì²´í¬
+        public EndingTab tab;       // ì „ì²´ê°€ ì•„ë‹ˆë©´ ì–´ëŠ íƒ­ì¸ì§€
     }
 
-    [Title("±¸¼º")]
-    [SerializeField, Required] Button openButton;    // »ç¿øÁõ
-    [SerializeField, Required] GameObject root;      // ¾îµÎ¿î ÆÇ + ÆĞ³Î (Ã³À½¿£ ²¨ µÒ)
-    [SerializeField, Required] Image dim;            // ¹Ù±ù ¾îµÎ¿î ÆÇ (µÚÀÇ °ÔÀÓ ÆÇ ÅÍÄ¡¸¦ ¸·À½)
-    [SerializeField, Required] RectTransform panel;  // ¿Ã¶ó¿À´Â Æú´õ
+    [Title("êµ¬ì„±")]
+    [SerializeField, Required] Button openButton;    // ì‚¬ì›ì¦
+    [SerializeField, Required] GameObject root;      // ì–´ë‘ìš´ íŒ + íŒ¨ë„ (ì²˜ìŒì—” êº¼ ë‘ )
+    [SerializeField, Required] Image dim;            // ë°”ê¹¥ ì–´ë‘ìš´ íŒ (ë’¤ì˜ ê²Œì„ íŒ í„°ì¹˜ë¥¼ ë§‰ìŒ)
+    [SerializeField, Required] RectTransform panel;  // ì˜¬ë¼ì˜¤ëŠ” í´ë”
     [SerializeField, Required] Button closeButton;
 
-    [Title("ÅÇ (0¹ø = ÀüÃ¼)")]
+    [Title("íƒ­ (0ë²ˆ = ì „ì²´)")]
     [SerializeField] Tab[] tabs = new Tab[4];
-    [SerializeField] Vector2 tabScale = new Vector2(1.05f, 1.2f);   // °í¸¥ ÅÇ Å©±â (°¡·Î, ¼¼·Î). ¾Æ·¡ °¡¿îµ¥ ±âÁØ
+    [SerializeField] Vector2 tabScale = new Vector2(1.05f, 1.2f);   // ê³ ë¥¸ íƒ­ í¬ê¸° (ê°€ë¡œ, ì„¸ë¡œ). ì•„ë˜ ê°€ìš´ë° ê¸°ì¤€
 
-    [Title("¿ä¾à")]
+    [Title("ìš”ì•½")]
     [SerializeField, Required] TMP_Text countTxt;    // 7 / 24
     [SerializeField, Required] TMP_Text bonusTxt;    // +9%
-    [SerializeField, Required] RectTransform barFill;   // ÁøÇà ¸·´ë Ã¤¿ò (¾ŞÄ¿·Î ±æÀÌ Á¶Àı)
+    [SerializeField, Required] RectTransform barFill;   // ì§„í–‰ ë§‰ëŒ€ ì±„ì›€ (ì•µì»¤ë¡œ ê¸¸ì´ ì¡°ì ˆ)
 
-    [Title("Ä«µå")]
+    [Title("ì¹´ë“œ")]
     [SerializeField, Required] EndingCardUI cardPrefab;
-    [SerializeField, Required] RectTransform cardParent;   // Grid Layout GroupÀÌ ÀÖ´Â Content
+    [SerializeField, Required] RectTransform cardParent;   // Grid Layout Groupì´ ìˆëŠ” Content
     [SerializeField, Required] ScrollRect scroll;
 
-    [Title("»ó¼¼")]
+    [Title("ìƒì„¸")]
     [SerializeField, Required] EndingDetailPanel detail;
 
-    [Title("¿¬Ãâ")]
+    [Title("ì—°ì¶œ")]
     [SerializeField, Range(0f, 1f)] float dimAlpha = 0.6f;
     [SerializeField] float slideDuration = 0.3f;
 
     readonly List<EndingCardUI> cards = new List<EndingCardUI>();
     readonly List<EndingData> datas = new List<EndingData>();
-    int current;          // °í¸¥ ÅÇ ¹øÈ£
+    int current;          // ê³ ë¥¸ íƒ­ ë²ˆí˜¸
     float shownY, hiddenY;
     bool built;
     Sequence anim;
@@ -69,23 +69,23 @@ public class EndingPanel : MonoBehaviour
 
         for (int i = 0; i < tabs.Length; i++)
         {
-            int index = i;   // ¶÷´Ù°¡ °°Àº i¸¦ ºÙÀâÁö ¾Ê°Ô º¹»ç
+            int index = i;   // ëŒë‹¤ê°€ ê°™ì€ ië¥¼ ë¶™ì¡ì§€ ì•Šê²Œ ë³µì‚¬
             tabs[i].button.onClick.AddListener(() => Select(index));
-            tabs[i].visual.pivot = new Vector2(0.5f, 0f);   // ¾Æ·¡ °¡¿îµ¥ ±âÁØÀ¸·Î Ä¿Áö°Ô
+            tabs[i].visual.pivot = new Vector2(0.5f, 0f);   // ì•„ë˜ ê°€ìš´ë° ê¸°ì¤€ìœ¼ë¡œ ì»¤ì§€ê²Œ
             tabs[i].fill.color = TabColor(tabs[i]);
         }
 
-        shownY = panel.anchoredPosition.y;                    // ¾À¿¡ ³õ¾Æ µĞ À§Ä¡ = ¿Ã¶ó¿Â À§Ä¡
-        hiddenY = shownY - panel.rect.height - 200f;          // È­¸é ¾Æ·¡ ¹Û
+        shownY = panel.anchoredPosition.y;                    // ì”¬ì— ë†“ì•„ ë‘” ìœ„ì¹˜ = ì˜¬ë¼ì˜¨ ìœ„ì¹˜
+        hiddenY = shownY - panel.rect.height - 200f;          // í™”ë©´ ì•„ë˜ ë°–
         root.SetActive(false);
     }
 
     void Start()
     {
-        if (EndingManager.HasInstance && !built) Build();   // °ÔÀÓ ½ÃÀÛÇÒ ¶§ ¹Ì¸® Ä«µå¸¦ ¸¸µé¾î µÒ (Ã³À½ ¿­ ¶§ ¸ØÄ© ¹æÁö)
+        if (EndingManager.HasInstance && !built) Build();   // ê²Œì„ ì‹œì‘í•  ë•Œ ë¯¸ë¦¬ ì¹´ë“œë¥¼ ë§Œë“¤ì–´ ë‘  (ì²˜ìŒ ì—´ ë•Œ ë©ˆì¹« ë°©ì§€)
     }
 
-    // ¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡ ¿­±â / ´İ±â ¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡
+    // â”€â”€â”€â”€â”€â”€â”€â”€â”€ ì—´ê¸° / ë‹«ê¸° â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
     public void Open()
     {
@@ -97,8 +97,8 @@ public class EndingPanel : MonoBehaviour
 
         root.SetActive(true);
         Shown?.Invoke();
-        Select(0);   // ¿­ ¶§¸¶´Ù ÀüÃ¼ ÅÇºÎÅÍ
-        scroll.verticalNormalizedPosition = 1f;   // ¸Ç À§ºÎÅÍ
+        Select(0);   // ì—´ ë•Œë§ˆë‹¤ ì „ì²´ íƒ­ë¶€í„°
+        scroll.verticalNormalizedPosition = 1f;   // ë§¨ ìœ„ë¶€í„°
 
         anim?.Kill();
         SetDim(0f);
@@ -110,7 +110,7 @@ public class EndingPanel : MonoBehaviour
 
     public void Close()
     {
-        detail.Close();   // »ó¼¼ ÆĞ³ÎÀÌ ¿­·Á ÀÖÀ¸¸é °°ÀÌ ´İ±â
+        detail.Close();   // ìƒì„¸ íŒ¨ë„ì´ ì—´ë ¤ ìˆìœ¼ë©´ ê°™ì´ ë‹«ê¸°
         if (CardManager.HasInstance) CardManager.Instance.IdleHold = false;
 
         if (!root.activeSelf) return;
@@ -121,13 +121,13 @@ public class EndingPanel : MonoBehaviour
             .OnComplete(() => root.SetActive(false));
     }
 
-    // ¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡ ÅÇ ¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡
+    // â”€â”€â”€â”€â”€â”€â”€â”€â”€ íƒ­ â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
     void Select(int index)
     {
         current = index;
 
-        // °í¸¥ ÅÇ¸¸ ¾Æ·¡ °¡¿îµ¥¸¦ ±âÁØÀ¸·Î Ä¿Áü (¸öÅë¿¡ ºÙÀº Ã¤)
+        // ê³ ë¥¸ íƒ­ë§Œ ì•„ë˜ ê°€ìš´ë°ë¥¼ ê¸°ì¤€ìœ¼ë¡œ ì»¤ì§ (ëª¸í†µì— ë¶™ì€ ì±„)
         for (int i = 0; i < tabs.Length; i++)
         {
             RectTransform rt = tabs[i].visual;
@@ -172,7 +172,7 @@ public class EndingPanel : MonoBehaviour
         barFill.gameObject.SetActive(ratio > 0f);
     }
 
-    // ¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡ ³»ºÎ ¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡¦¡
+    // â”€â”€â”€â”€â”€â”€â”€â”€â”€ ë‚´ë¶€ â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
     void Build()
     {
@@ -187,7 +187,7 @@ public class EndingPanel : MonoBehaviour
         }
     }
 
-    // ¸ğÀº Ä«µå ¡æ »ó¼¼ ÆĞ³Î / ¸ø ¸ğÀº Ä«µå ¡æ Èçµé¸²
+    // ëª¨ì€ ì¹´ë“œ â†’ ìƒì„¸ íŒ¨ë„ / ëª» ëª¨ì€ ì¹´ë“œ â†’ í”ë“¤ë¦¼
     void OnCardClicked(EndingCardUI card)
     {
         if (card.Owned)
@@ -196,7 +196,7 @@ public class EndingPanel : MonoBehaviour
             EndingManager.Instance.MarkSeen(card.Data.id);
             card.SetNew(false);
         }
-        else detail.Open(card.Data, true);   // ¸ø ¸ğÀº Ä«µå: ???¿Í ÈùÆ®
+        else detail.Open(card.Data, true);   // ëª» ëª¨ì€ ì¹´ë“œ: ???ì™€ íŒíŠ¸
     }
 
     static Color TabColor(Tab t) => t.all ? GameColors.I.gold : TabColor(t.tab);
@@ -206,9 +206,9 @@ public class EndingPanel : MonoBehaviour
         GameColors c = GameColors.I;
         switch (t)
         {
-            case EndingTab.¼øÁ÷: return c.red;
-            case EndingTab.Åğ»ç: return c.navy;
-            default: return c.purple;   // Æ¯¼ö
+            case EndingTab.ìˆœì§: return c.red;
+            case EndingTab.í‡´ì‚¬: return c.navy;
+            default: return c.purple;   // íŠ¹ìˆ˜
         }
     }
 

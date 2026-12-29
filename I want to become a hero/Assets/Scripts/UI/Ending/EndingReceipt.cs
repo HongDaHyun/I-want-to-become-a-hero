@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections;
 using System.Collections.Generic;
 using DG.Tweening;
@@ -7,11 +7,11 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// ÀÎ»ç±â·ÏÄ«µå ¾Æ·¡·Î ³ª¿À´Â ¿µ¼öÁõ: ÀÌ¹ø Åğ»ç·Î »õ·Î ¸ğÀº ¿£µù
-//   ÁÙ: NEW + ÀÌ¸§ + º¸³Ê½º ¹îÁö (ÃÖ´ë rows °³¼ö¸¸Å­)
-//   ´õ ¸¹À¸¸é: "... ¿Ü N°³" + ³ª¸ÓÁö º¸³Ê½º ÇÕ
-//   2°³ ÀÌ»óÀÌ¸é: Á¡¼± + ÇÕ°è (½ÂÁø È®·ü +N%)
-//   ¿¬Ãâ: Ä«µå µÚ¿¡¼­ ¿µ¼öÁõÀÌ Âß ³»·Á¿È (ÆĞ³Îº¸´Ù ¸ÕÀú ±×·Á¼­ ÆĞ³Î µÚ¿¡ ¼û¾î ÀÖ´Ù°¡ ³ª¿È)
+// ì¸ì‚¬ê¸°ë¡ì¹´ë“œ ì•„ë˜ë¡œ ë‚˜ì˜¤ëŠ” ì˜ìˆ˜ì¦: ì´ë²ˆ í‡´ì‚¬ë¡œ ìƒˆë¡œ ëª¨ì€ ì—”ë”©
+//   ì¤„: NEW + ì´ë¦„ + ë³´ë„ˆìŠ¤ ë±ƒì§€ (ìµœëŒ€ rows ê°œìˆ˜ë§Œí¼)
+//   ë” ë§ìœ¼ë©´: "... ì™¸ Nê°œ" + ë‚˜ë¨¸ì§€ ë³´ë„ˆìŠ¤ í•©
+//   2ê°œ ì´ìƒì´ë©´: ì ì„  + í•©ê³„ (ìŠ¹ì§„ í™•ë¥  +N%)
+//   ì—°ì¶œ: ì¹´ë“œ ë’¤ì—ì„œ ì˜ìˆ˜ì¦ì´ ì­‰ ë‚´ë ¤ì˜´ (íŒ¨ë„ë³´ë‹¤ ë¨¼ì € ê·¸ë ¤ì„œ íŒ¨ë„ ë’¤ì— ìˆ¨ì–´ ìˆë‹¤ê°€ ë‚˜ì˜´)
 public class EndingReceipt : MonoBehaviour
 {
     [Serializable]
@@ -19,26 +19,26 @@ public class EndingReceipt : MonoBehaviour
     {
         public GameObject root;
         public TMP_Text nameTxt;
-        public TMP_Text bonusTxt;   // ¹îÁö ¾È ±ÛÀÚ
+        public TMP_Text bonusTxt;   // ë±ƒì§€ ì•ˆ ê¸€ì
     }
 
-    [Title("±¸¼º")]
-    [SerializeField, Required] RectTransform receipt;   // ¿µ¼öÁõ º»Ã¼ (³ôÀÌ´Â Content Size Fitter°¡ ÀÚµ¿À¸·Î)
+    [Title("êµ¬ì„±")]
+    [SerializeField, Required] RectTransform receipt;   // ì˜ìˆ˜ì¦ ë³¸ì²´ (ë†’ì´ëŠ” Content Size Fitterê°€ ìë™ìœ¼ë¡œ)
     [SerializeField] Row[] rows = new Row[3];
-    [SerializeField, Required] GameObject moreRow;      // ... ¿Ü N°³
+    [SerializeField, Required] GameObject moreRow;      // ... ì™¸ Nê°œ
     [SerializeField, Required] TMP_Text moreTxt;
     [SerializeField, Required] TMP_Text moreBonusTxt;
-    [SerializeField, Required] GameObject totalGroup;   // Á¡¼± + ÇÕ°è ÁÙ
+    [SerializeField, Required] GameObject totalGroup;   // ì ì„  + í•©ê³„ ì¤„
     [SerializeField, Required] TMP_Text totalTxt;
 
-    [Title("±ÛÀÚ")]
+    [Title("ê¸€ì")]
     [SerializeField] string bonusFormat = "+{0}%";
-    [SerializeField] string moreFormat = "... ¿Ü {0}°³";
-    [SerializeField] string totalFormat = "½ÂÁø È®·ü +{0}%";
+    [SerializeField] string moreFormat = "... ì™¸ {0}ê°œ";
+    [SerializeField] string totalFormat = "ìŠ¹ì§„ í™•ë¥  +{0}%";
 
-    [Title("¿¬Ãâ")]
-    [SerializeField] float slideDuration = 0.6f;   // ¿µ¼öÁõÀÌ ³»·Á¿À´Â ½Ã°£
-    [SerializeField] float totalPunch = 0.2f;      // ´Ù ³ª¿Â µÚ ÇÕ°è°¡ Åå
+    [Title("ì—°ì¶œ")]
+    [SerializeField] float slideDuration = 0.6f;   // ì˜ìˆ˜ì¦ì´ ë‚´ë ¤ì˜¤ëŠ” ì‹œê°„
+    [SerializeField] float totalPunch = 0.2f;      // ë‹¤ ë‚˜ì˜¨ ë’¤ í•©ê³„ê°€ í†¡
 
     float shownY;
     bool initialized;
@@ -50,16 +50,16 @@ public class EndingReceipt : MonoBehaviour
         if (list == null || list.Count == 0) { Hide(); yield break; }
 
         gameObject.SetActive(true);
-        if (!initialized)   // ¾À¿¡ ³õ¾Æ µĞ À§Ä¡ = ´Ù ³ª¿Â À§Ä¡
+        if (!initialized)   // ì”¬ì— ë†“ì•„ ë‘” ìœ„ì¹˜ = ë‹¤ ë‚˜ì˜¨ ìœ„ì¹˜
         {
             shownY = receipt.anchoredPosition.y;
             initialized = true;
         }
 
         Fill(list);
-        LayoutRebuilder.ForceRebuildLayoutImmediate(receipt);   // ÁÙ ¼ö¿¡ ¸ÂÃç ³ôÀÌ¸¦ ¸ÕÀú °è»ê
+        LayoutRebuilder.ForceRebuildLayoutImmediate(receipt);   // ì¤„ ìˆ˜ì— ë§ì¶° ë†’ì´ë¥¼ ë¨¼ì € ê³„ì‚°
 
-        // ¿µ¼öÁõ ³ôÀÌ¸¸Å­ À§(ÆĞ³Î µÚ)¿¡¼­ ½ÃÀÛ ¡æ ¾Æ·¡·Î Âß
+        // ì˜ìˆ˜ì¦ ë†’ì´ë§Œí¼ ìœ„(íŒ¨ë„ ë’¤)ì—ì„œ ì‹œì‘ â†’ ì•„ë˜ë¡œ ì­‰
         receipt.DOKill();
         receipt.anchoredPosition = new Vector2(receipt.anchoredPosition.x, shownY + receipt.rect.height);
         yield return receipt.DOAnchorPosY(shownY, slideDuration).SetEase(Ease.OutCubic).SetLink(gameObject).WaitForCompletion();
@@ -78,7 +78,7 @@ public class EndingReceipt : MonoBehaviour
         float total = 0f;
         foreach (EndingData e in list) total += e.Bonus;
 
-        // NEW ÁÙ
+        // NEW ì¤„
         int shown = Mathf.Min(list.Count, rows.Length);
         for (int i = 0; i < rows.Length; i++)
         {
@@ -89,7 +89,7 @@ public class EndingReceipt : MonoBehaviour
             rows[i].bonusTxt.text = Percent(list[i].Bonus, bonusFormat);
         }
 
-        // ... ¿Ü N°³
+        // ... ì™¸ Nê°œ
         int rest = list.Count - shown;
         moreRow.SetActive(rest > 0);
         if (rest > 0)
@@ -100,7 +100,7 @@ public class EndingReceipt : MonoBehaviour
             moreBonusTxt.text = Percent(restBonus, bonusFormat);
         }
 
-        // ÇÕ°è (2°³ ÀÌ»óÀÏ ¶§¸¸)
+        // í•©ê³„ (2ê°œ ì´ìƒì¼ ë•Œë§Œ)
         totalGroup.SetActive(list.Count >= 2);
         totalTxt.text = Percent(total, totalFormat);
     }
