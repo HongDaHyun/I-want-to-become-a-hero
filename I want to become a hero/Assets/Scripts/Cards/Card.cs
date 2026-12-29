@@ -253,6 +253,8 @@ public abstract class Card : MonoBehaviour, IPoolObject, IPointerClickHandler, I
 
     // 상호작용이 끝난 뒤 플레이어가 이 칸으로 이동하는지 (상점, NPC처럼 이동하지 않는 카드는 false로 재정의)
     public virtual bool AdvanceAfterInteract => true;
+    // 턴 끝 행동 순서: 작은 값부터, 같은 값끼리는 동시에
+    public virtual int TurnOrder => 0;
     // 턴이 끝날 때마다 호출 (트랩 카운트 등). 필요한 카드만 재정의
     public virtual IEnumerator OnTurnEnd(CardManager board) { yield break; }
 

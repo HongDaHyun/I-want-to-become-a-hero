@@ -1329,23 +1329,24 @@ public class CardManager : Singleton<CardManager>
         turnCards.Clear();
         foreach (Card c in cards) if (c != null) turnCards.Add(c);   // 도중에 배열이 바뀌어도 안전하게 복사
 
-        // 1) 일반 카드 동시에 (트랩 카운트, 회전, 폭발)
-        int running = 0;
-        foreach (Card c in turnCards)
+        // TurnOrder가 작은 카드부터. 같은 값끼리는 동시에 실행
+        turnCards.Sort((a, b) => a.TurnOrder.CompareTo(b.TurnOrder));
+        int i = 0;
+        while (i < turnCards.Count)
         {
-            if (c is Card_Boss || c is Card_Examiner) continue;   // 말하는 카드는 일반 카드가 끝난 뒤에
-            running++;
-            StartCoroutine(RunThen(c.OnTurnEnd(this), () => running--));
+            int order = turnCards[i].TurnOrder;
+            int running = 0;
+            for (; i < turnCards.Count && turnCards[i].TurnOrder == order; i++)
+            {
+                Card c = turnCards[i];
+                if (order > 0 && cards[c.Index] != c) continue;   // 앞 순서에서 사라진 카드는 건너뜀
+                running++;
+                StartCoroutine(RunThen(c.OnTurnEnd(this), () => running--));
+            }
+            yield return new WaitUntil(() => running == 0);
         }
-        yield return new WaitUntil(() => running == 0);
-
-        // 2) 보스는 그다음에 (스킬이 다른 카드 처리와 겹치지 않게). 이미 쓰러졌으면 건너뜀
-        foreach (Card c in turnCards)
-            if ((c is Card_Boss || c is Card_Examiner) && cards[c.Index] == c)
-                yield return c.OnTurnEnd(this);
 
         yield return CheckCoinLines();   // 가로·세로 한 줄이 모두 노란 코인이면 빨간 코인으로
-        if (player != null) player.TickEquipment();   // 장비 턴 종료 효과 (대문짝 방패 등)
 
         if (EndingManager.HasInstance)   // 퇴사 엔딩: 누적 근무 일수 / 이번 판에 번 코인
         {

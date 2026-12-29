@@ -7,6 +7,8 @@ using UnityEngine;
 // Result : 보스를 쓰러뜨리면 다시 나타남 → 말을 걸면 시험 결과 → 도장 → 축하/불합격 대사 → (합격) 엘리베이터로 새 층 / (불합격) 사라짐
 public class Card_Examiner : Card_Npc
 {
+    public override int TurnOrder => 2;   // Card_Examiner
+
     public enum Phase { Intro, Result }
 
     [Title("대사")]

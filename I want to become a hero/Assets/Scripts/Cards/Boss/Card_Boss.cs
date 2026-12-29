@@ -12,6 +12,7 @@ using UnityEngine;
 public abstract class Card_Boss : Card_Monster
 {
     public override CardType Type => CardType.Boss;
+    public override int TurnOrder => 1;   // Card_Boss
 
     protected BossData data;                        // Bosses.csv 한 줄
     protected int SkillValue => data.skillValue;    // 보스별 스킬 숫자 (골렘: 질문 카드 수, 파쇄기: 안개 턴 수)

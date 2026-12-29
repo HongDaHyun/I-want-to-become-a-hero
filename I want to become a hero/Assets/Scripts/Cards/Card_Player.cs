@@ -14,6 +14,8 @@ public enum DeathCause { Monster, Boss, Trap, Poison, Question, Npc, None, Exam 
 public class Card_Player : Card
 {
     public override CardType Type => CardType.Player;
+    public override int TurnOrder => 3;   // 일반 카드, 보스, 인사담당 다음
+
     public DeathCause LastHit { get; private set; }   // 마지막으로 피해를 준 원인
     public string LastHitBy { get; private set; }     // 마지막으로 피해를 준 카드 이름 (없으면 빈칸)
 
@@ -248,6 +250,12 @@ public class Card_Player : Card
         ShieldDef = 0;
         ShieldBonus = 0;
         ShieldChanged?.Invoke(EquipmentEvent.Destroy);
+    }
+
+    public override IEnumerator OnTurnEnd(CardManager board)
+    {
+        TickEquipment();
+        yield break;
     }
 
     // 턴이 끝날 때마다 CardManager가 호출: 장착한 장비의 턴 종료 효과
