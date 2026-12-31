@@ -118,6 +118,11 @@ public class CardDatabase : ScriptableObject
         {
             DungeonData d = dungeons.rows[i];
             d.bossBgm = d.bgm != null ? CsvTable.FindClip(d.bgm.name + "-Boss") : null;
+            d.bgTop = CsvTable.FindSprite($"floor_{d.floor}_top");
+            d.bgMidL = CsvTable.FindSprite($"floor_{d.floor}_midl");
+            d.bgMidR = CsvTable.FindSprite($"floor_{d.floor}_midr");
+            d.bgBottom = CsvTable.FindSprite($"floor_{d.floor}_bottom");
+
             dungeons.rows[i] = d;
         }
     }

@@ -216,6 +216,7 @@ public class CardManager : Singleton<CardManager>
             ApplyPerkPotions();   // 퍽: 시작 포션
         }
         if (bgCamera != null) bgCamera.backgroundColor = cardDB.DungeonOf(GameManager.Instance.rank).BgColor;   // 지금 직급의 던전 색
+        if (!runTutorial) LayoutManager.Instance.ShowBackground(Dungeon, 0f);   // 튜토리얼은 엘리베이터 도착 후에 나타남
 
         PlayDungeonBgm();   // 판이 열리면 던전 곡
         if (runTutorial) StartCoroutine(tutorial.Run(this));
@@ -623,6 +624,16 @@ public class CardManager : Singleton<CardManager>
         return boss;
     }
 
+    public Card SpawnStew(int idx)
+    {
+        if (!cardDB.potions.TryPickRandom(p => p.maxTurns == 0, out PotionData data))
+            Debug.LogError("[CardManager] Potions.csv에 즉시 효과 포션이 없습니다.");
+
+        Card_Stew stew = Spawn<Card_Stew>("Stew", idx);
+        stew.Setup(idx, player.MaxHp, data);
+        return stew;
+    }
+
     public Card SpawnQuestion(int idx)
     {
         if (!cardDB.timerTraps.TryPickRandom(t => t.playerOnly, out TimerTrapData data))
@@ -1028,6 +1039,7 @@ public class CardManager : Singleton<CardManager>
         }
         if (bgCamera != null) bgFrom = bgCamera.backgroundColor;   // 지금 바탕색에서 출발
         bgTo = bg;
+        LayoutManager.Instance.HideBackground(0.3f);
         player.transform.SetAsLastSibling();
 
         // 엘리베이터 타기 (층마다 MoveFloor가 불림, 도착하면 직급 변경)
@@ -1040,6 +1052,7 @@ public class CardManager : Singleton<CardManager>
 
         if (bgCamera != null) { bgCamera.DOKill(); bgCamera.backgroundColor = bgTo; }   // 마지막 색 확정
         if (shaft != null) shaft.Hide();
+        LayoutManager.Instance.ShowBackground(Dungeon, 0.4f);   // 도착한 층의 배경
         if (boardMask != null)
         {
             yield return DOVirtual.Float(fadeEdge, 0f, 0.25f, SetEdgeFade).SetLink(gameObject).WaitForCompletion();   // 흐림이 풀린 뒤에 마스크를 끔
@@ -1553,7 +1566,7 @@ public class CardManager : Singleton<CardManager>
     // 풀슬라임 분열: slime(맞은 카드)과 victim(옆 카드)을 동시에 분열 슬라임(trait = Mini)으로 바꾼다
     public IEnumerator SplitSlime(Card_Monster slime, Card victim, int hpSelf, int hpOther)
     {
-        if (!cardDB.monsters.TryPickRandom(m => m.trait == MonsterTrait.Mini, out MonsterData child)) yield break;
+        if (!cardDB.monsters.TryPickRandom(m => m.trait == MonsterTrait.Mini && m.minRank == slime.Data.minRank, out MonsterData child)) yield break;
 
         int running = 2;
         StartCoroutine(RunThen(ReplaceCard(slime, idx => SpawnMonsterOf(child, idx, hpSelf)), () => running--));

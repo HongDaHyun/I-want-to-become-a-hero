@@ -22,7 +22,6 @@ public class Card_Monster : Card
     bool bones, revived;                      // 뼈더미 상태 / 이미 한 번 부활했음
 
     bool WillRise => trait == MonsterTrait.Undead && !revived;   // 지금 쓰러지면 뼈더미가 되는가
-    const string BoneName = "뼈더미";
 
     public override bool AdvanceAfterInteract => false;   // 처치해도 플레이어는 이동하지 않음 (자리에 코인 카드가 생김)
 
@@ -208,10 +207,10 @@ public class Card_Monster : Card
     {
         bones = true;
         reviveLeft = reviveTurns + 1;
-        SetName(BoneName);
+        SetName("쓰러진 " + CardName);
         ShowCount(true, reviveLeft);   // 부활까지 남은 턴
         if (mData.altSprite != null) ChangePortrait(mData.altSprite);
-        board.PlayTextFx(this, "뼈더미!", GameColors.I.gray);
+        board.PlayTextFx(this, "쓰러짐!", GameColors.I.gray);
         yield return transform.DOPunchScale(Vector3.one * 0.15f, 0.25f, 6, 0.5f).SetLink(gameObject).WaitForCompletion();
     }
 
@@ -222,6 +221,7 @@ public class Card_Monster : Card
 
         bones = false;
         revived = true;   // 한 번만 부활
+        ShowCount(false);   // 부활하면 타이머 아이콘 숨김
         ChangePortrait(mData.sprite);
         SetName(CardName);
         SetHp(Mathf.CeilToInt(MaxHp / 2f));

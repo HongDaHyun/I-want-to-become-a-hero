@@ -8,7 +8,7 @@ using System.Collections.Generic;   // 추가
 
 // 직급 (순서 = Player.txt의 줄 순서. 직급을 추가하면 둘 다 같은 자리에 추가)
 public enum Rank
-{ 인턴, 사원 }
+{ 인턴, 사원, 대리 }
 
 [Serializable]
 public struct PlayerData
@@ -38,6 +38,10 @@ public struct DungeonData
     public int floor;        // 층 번호 (양수 = 지상 1F, 2F… / 음수 = 지하 B1, B2… / 0은 없음)
     public string boss;      // 이 던전의 진급 시험 보스 (PoolManager의 풀 이름, 예: Boss_Golem)
     public AudioClip bgm;    // 이 던전의 BGM (Sounds 폴더의 파일 이름, 비우면 곡을 바꾸지 않음)
+    [CsvIgnore] public Sprite bgTop;     // floor_층_top (이름으로 자동 연결, CSV 열 없음)
+    [CsvIgnore] public Sprite bgMidL;    // floor_층_midl
+    [CsvIgnore] public Sprite bgMidR;    // floor_층_midr
+    [CsvIgnore] public Sprite bgBottom;  // floor_층_bottom
     [CsvIgnore] public AudioClip bossBgm;   // 이 던전의 보스전 BGM (bgm 이름 + "-Boss" 파일을 자동 연결, CSV 열 없음)
 
     public Color BgColor => ColorUtility.TryParseHtmlString("#" + color, out Color c) ? c : Color.black;

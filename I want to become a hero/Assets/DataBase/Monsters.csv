@@ -7,3 +7,9 @@ dust,먼지 뭉치,6,사원,사원,dust,,,
 skull,해골,7,사원,사원,skull,,Undead,skull_undead
 mouse,쥐,5,사원,사원,mouse,,Runner,
 miniSlime,분열 슬라임,2,인턴,인턴,grassSlime_mini,,Mini,
+bread,식빵,8,대리,대리,bread,,,
+mandrake,맨드레이크,8,대리,대리,mandrake,,Runner,
+pigman,먹보 돼지,10,대리,대리,pigman,,Thief,
+firesoul,화덕 불씨,9,대리,대리,firesoul,,Undead,firesoul_undead
+meatball,미트볼 탑,10,대리,대리,meatball,,Split,
+miniMeatball,작은 미트볼,3,대리,대리,meatball_mini,,Mini,

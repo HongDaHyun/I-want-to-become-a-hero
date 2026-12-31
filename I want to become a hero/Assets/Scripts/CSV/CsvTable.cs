@@ -189,6 +189,13 @@ public static class CsvTable
         }
     }
 
+    // 이름으로 스프라이트 찾기 (없으면 null)
+    public static Sprite FindSprite(string spriteName)
+    {
+        TryFindSprite(spriteName, out object value);
+        return value as Sprite;
+    }
+
     // 이름으로 오디오 클립 찾기 (없으면 null)
     public static AudioClip FindClip(string clipName)
     {

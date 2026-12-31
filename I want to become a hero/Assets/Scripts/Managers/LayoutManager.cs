@@ -1,5 +1,6 @@
 ﻿using Sirenix.OdinInspector;
 using UnityEngine;
+using DG.Tweening;
 using UnityEngine.UI;
 
 // 화면 크기·비율에 맞춘 배치를 한곳에서 관리한다
@@ -8,7 +9,7 @@ using UnityEngine.UI;
 // - 경험치 바 (판 아래에 붙고 판 폭에 맞춰 크기 조절)
 // 카드 한 장 한 장의 배치는 CardManager가 판 영역 크기에 맞춰 한다
 // 사용: 최상위 Canvas에 붙인다
-public class LayoutManager : MonoBehaviour
+public class LayoutManager : Singleton<LayoutManager>
 {
     [Title("대상")]
     [SerializeField, Required] CardManager cardManager;
@@ -47,6 +48,11 @@ public class LayoutManager : MonoBehaviour
     [SerializeField] RectTransform buffBar;              // Pivot (0.5, 1)
     [SerializeField] float buffGap = 16f;                // 경험치 바와 상태 UI 사이 간격 (바 크기와 함께 비례)
 
+    [Title("층 배경")]
+    [SerializeField] CanvasGroup bgGroup;
+    [SerializeField] Image bgTop, bgMidL, bgMidR, bgBottom;
+    [SerializeField] Vector2 bgTopLift = new Vector2(80f, 0f);    // 벽을 올리는 높이 (x = 짧은 화면, y = 긴 화면)
+
     RectTransform canvasRect;
     Vector2 lastSize;
     float topInset;   // 판 위쪽에 비워 둘 높이 (바 크기에 맞춰 자동 계산)
@@ -56,9 +62,11 @@ public class LayoutManager : MonoBehaviour
     Bounds xpBounds;          // 경험치 바가 눈에 보이는 전체 영역 (바 기준 좌표, 처음 한 번만 잼)
     bool xpBoundsReady;
 
-    void Awake()
+    protected override void Awake()
     {
+        base.Awake();
         canvasRect = (RectTransform)transform;
+        bgGroup.alpha = 0f;
     }
 
     void OnEnable()
@@ -122,6 +130,53 @@ public class LayoutManager : MonoBehaviour
         }
         else if (cardManager.HasLayout) PlaceXPBar(cardManager.BoardRect);
         FitEndingGrid();
+        FitBackground();
+    }
+
+    public void ShowBackground(DungeonData d, float fade)
+    {
+        bgTop.sprite = d.bgTop;
+        bgMidL.sprite = d.bgMidL;
+        bgMidR.sprite = d.bgMidR;
+        bgBottom.sprite = d.bgBottom;
+        FitBackground();
+
+        bgGroup.DOKill();
+        if (fade > 0f) bgGroup.DOFade(1f, fade).SetLink(gameObject);
+        else bgGroup.alpha = 1f;
+    }
+
+    public void HideBackground(float fade)
+    {
+        bgGroup.DOKill();
+        bgGroup.DOFade(0f, fade).SetLink(gameObject);
+    }
+
+    void FitBackground()
+    {
+        Vector2 size = canvasRect.rect.size;
+        float wide = size.x / 1080f;
+        float prop = Mathf.Min(wide, size.y / 2400f);   // 1920 화면이면 0.8배
+        Fit(bgTop, wide);
+        Fit(bgMidL, prop);
+        Fit(bgMidR, prop);
+        Fit(bgBottom, prop);
+
+        // 짧은 화면일수록 벽을 위로 올림
+        float t = Mathf.InverseLerp(shortAspect, tallAspect, size.y / size.x);
+        bgTop.rectTransform.anchoredPosition = new Vector2(0f, Mathf.Lerp(bgTopLift.x, bgTopLift.y, t) * wide);
+    }
+
+    static void Fit(Image img, float scale)
+    {
+        img.enabled = img.sprite != null;
+        if (img.sprite != null) img.rectTransform.sizeDelta = img.sprite.rect.size * scale;
+    }
+
+    // 플레이 중 인스펙터에서 배율을 바꾸면 바로 반영
+    void OnValidate()
+    {
+        if (Application.isPlaying && canvasRect != null) FitBackground();
     }
 
     // 퇴직증명서함: Viewport 폭에 맞춰 칸 크기를 정한다 (열 수와 간격은 Grid Layout Group 값을 그대로 씀)

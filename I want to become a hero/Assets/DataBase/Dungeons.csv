@@ -1,3 +1,4 @@
 rank,name,color,floor,boss,bgm
 인턴,지상 사무실,D9D9D9,3,Boss_Golem,BGM-Office-3F
 사원,지하 창고,3E3546,-3,Boss_Crusher,BGM-Warehouse-B2F
+대리,마녀의 구내식당,45293F,-4,Boss_Witch,BGM-Warehouse-B2F

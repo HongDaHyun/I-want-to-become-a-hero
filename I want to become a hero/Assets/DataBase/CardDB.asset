@@ -35,6 +35,15 @@ MonoBehaviour:
       severance: 200
       sprite: {fileID: 21300000, guid: 78e5d1df91deaca46b62874865971477, type: 3}
       hurtSprite: {fileID: 21300000, guid: fd6e4f9ed27efca4bb0b25d854dc6a50, type: 3}
+    - job: 2
+      hp: 10
+      promoteExp: 300
+      promoteChance: 10
+      examTries: 3
+      band: F9C22B
+      severance: 500
+      sprite: {fileID: 21300000, guid: 0e7062ffd3c6f834c8fd7f25dae79bae, type: 3}
+      hurtSprite: {fileID: 21300000, guid: 8adcef1ad4210a54e996765f1584546b, type: 3}
   monsters:
     csv: {fileID: 4900000, guid: 4831f77b42fef6341b659a00d9ad0bd7, type: 3}
     rows:
@@ -110,6 +119,60 @@ MonoBehaviour:
       hurtSprite: {fileID: 0}
       trait: 5
       altSprite: {fileID: 0}
+    - id: bread
+      name: "\uC2DD\uBE75"
+      hp: 8
+      minRank: 2
+      maxRank: 2
+      sprite: {fileID: 21300000, guid: 716f88de3f180244dbaaf38bff908f77, type: 3}
+      hurtSprite: {fileID: 0}
+      trait: 0
+      altSprite: {fileID: 0}
+    - id: mandrake
+      name: "\uB9E8\uB4DC\uB808\uC774\uD06C"
+      hp: 8
+      minRank: 2
+      maxRank: 2
+      sprite: {fileID: 21300000, guid: 7e40eeef26489514a92470df6c3ffec1, type: 3}
+      hurtSprite: {fileID: 0}
+      trait: 3
+      altSprite: {fileID: 0}
+    - id: pigman
+      name: "\uBA39\uBCF4 \uB3FC\uC9C0"
+      hp: 10
+      minRank: 2
+      maxRank: 2
+      sprite: {fileID: 21300000, guid: 08a9ef1c49a36004ca6275e5e1b8e71a, type: 3}
+      hurtSprite: {fileID: 0}
+      trait: 1
+      altSprite: {fileID: 0}
+    - id: firesoul
+      name: "\uD654\uB355 \uBD88\uC528"
+      hp: 9
+      minRank: 2
+      maxRank: 2
+      sprite: {fileID: 21300000, guid: 893d538b2d1316945b030eff9437a5e5, type: 3}
+      hurtSprite: {fileID: 0}
+      trait: 2
+      altSprite: {fileID: 21300000, guid: 54a9c381ce683a64bbd874347d1a430d, type: 3}
+    - id: meatball
+      name: "\uBBF8\uD2B8\uBCFC \uD0D1"
+      hp: 10
+      minRank: 2
+      maxRank: 2
+      sprite: {fileID: 21300000, guid: 86ea4e55a506aaf4b9f22af5d096d2b6, type: 3}
+      hurtSprite: {fileID: 0}
+      trait: 4
+      altSprite: {fileID: 0}
+    - id: miniMeatball
+      name: "\uC791\uC740 \uBBF8\uD2B8\uBCFC"
+      hp: 3
+      minRank: 2
+      maxRank: 2
+      sprite: {fileID: 21300000, guid: c119836dcfe35ff4ca31f8c3ea9e7e11, type: 3}
+      hurtSprite: {fileID: 0}
+      trait: 5
+      altSprite: {fileID: 0}
   bosses:
     csv: {fileID: 4900000, guid: 65516a73de6fe16439569225b43406dc, type: 3}
     rows:
@@ -136,6 +199,18 @@ MonoBehaviour:
       examinerLines: "\uC774\uBC88 \uC2DC\uD5D8\uC740/\uC9C0\uD558 \uCC3D\uACE0\uC5D0\uC11C \uC9C4\uD589\uD569\uB2C8\uB2E4.|\uD30C\uC1C4\uAE30\uB97C.../\uAC00\uB3D9\uD558\uACA0\uC2B5\uB2C8\uB2E4."
       bgm: {fileID: 0}
       sprite: {fileID: 21300000, guid: f7554fa5fb0e9954aa4671c68aad8cae, type: 3}
+      hurtSprite: {fileID: 0}
+    - id: Boss_Witch
+      name: "\uB9C8\uB140\uC758 \uAC00\uB9C8\uC1A5"
+      hp: 70
+      skillCooldown: 3
+      skillOnAppear: 1
+      skillValue: 1
+      appearLines: "\uBCF4\uAE00\uBCF4\uAE00.../\uBC30\uACE0\uD508 \uC9C1\uC6D0\uC774|\uB610 \uC654\uAD6C\uB098!"
+      skillLines: "\uB0A8\uAE30\uBA74 \uD63C\uB09C\uB2E4!|\uD2B9\uBCC4 \uBA54\uB274\uB780\uB2E4~|\uD55C \uC785\uB9CC \uBA39\uC5B4 \uBCF4\uB834."
+      examinerLines: "\uC774\uBC88 \uC2DC\uD5D8\uC740/\uAD6C\uB0B4\uC2DD\uB2F9\uC774\uC5D0\uC694.|\uC8FC\uB294 \uB300\uB85C \uB4DC\uC2DC\uBA74/\uC548 \uB3FC\uC694."
+      bgm: {fileID: 0}
+      sprite: {fileID: 21300000, guid: 8c832e47e599b04449d07514841725d7, type: 3}
       hurtSprite: {fileID: 0}
   countTraps:
     csv: {fileID: 4900000, guid: 1cdd24ec428ae4940a21ae48e0680061, type: 3}
@@ -461,6 +536,10 @@ MonoBehaviour:
       floor: 3
       boss: Boss_Golem
       bgm: {fileID: 8300000, guid: 27417ae5d5f2d004abf769ddd14439b9, type: 3}
+      bgTop: {fileID: 21300000, guid: a15c7da40bb9fc8468efa9c3543b0dff, type: 3}
+      bgMidL: {fileID: 0}
+      bgMidR: {fileID: 21300000, guid: 7b88f940b4667384a93519ee09fe4203, type: 3}
+      bgBottom: {fileID: 21300000, guid: 9a3d2dbcbf4b5b14aac6bbe3e1f4cc31, type: 3}
       bossBgm: {fileID: 8300000, guid: 66d3ed4bf886f534a91314482b1ac5da, type: 3}
     - rank: 1
       name: "\uC9C0\uD558 \uCC3D\uACE0"
@@ -468,6 +547,21 @@ MonoBehaviour:
       floor: -3
       boss: Boss_Crusher
       bgm: {fileID: 8300000, guid: 4e2a414bb0ad16849b7d759f81f2c35e, type: 3}
+      bgTop: {fileID: 21300000, guid: 73e614add6e5672408c4f086d9eeaebe, type: 3}
+      bgMidL: {fileID: 21300000, guid: 9515aff6a2dd257429659a9260558621, type: 3}
+      bgMidR: {fileID: 21300000, guid: b5733a3b7ac1de54991fbf8b34d64a59, type: 3}
+      bgBottom: {fileID: 21300000, guid: 1b6745a008628e84f9e645d524f220c3, type: 3}
+      bossBgm: {fileID: 8300000, guid: e49ca959858a41a41865142f622989c8, type: 3}
+    - rank: 2
+      name: "\uB9C8\uB140\uC758 \uAD6C\uB0B4\uC2DD\uB2F9"
+      color: 45293F
+      floor: -4
+      boss: Boss_Witch
+      bgm: {fileID: 8300000, guid: 4e2a414bb0ad16849b7d759f81f2c35e, type: 3}
+      bgTop: {fileID: 21300000, guid: dc1a2bec0127635419a3db91a0be7dd4, type: 3}
+      bgMidL: {fileID: 21300000, guid: 4a3d9b838d8dd774aa566ddf4de67389, type: 3}
+      bgMidR: {fileID: 21300000, guid: 1c171873c6520ba4480e0d4d1d734140, type: 3}
+      bgBottom: {fileID: 21300000, guid: 880e2750518044245bb19f3b411cda04, type: 3}
       bossBgm: {fileID: 8300000, guid: e49ca959858a41a41865142f622989c8, type: 3}
   equipments:
     csv: {fileID: 4900000, guid: ce1fea5bb764acb4d888f35bb8dc7566, type: 3}
