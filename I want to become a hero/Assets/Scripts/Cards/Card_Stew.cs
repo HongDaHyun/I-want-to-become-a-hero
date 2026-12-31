@@ -1,8 +1,8 @@
-using DG.Tweening;
+ï»¿using DG.Tweening;
 using System.Collections;
 using UnityEngine;
 
-// ¼ö»óÇÑ ½ºÆ©: È¸º¹ÀÎÁö µ¶ÀÎÁö ¸Ô¾î ºÁ¾ß ¾È´Ù (¸¶³à º¸½º Àü¿ë)
+// ìˆ˜ìƒí•œ ìŠ¤íŠœ: íšŒë³µì¸ì§€ ë…ì¸ì§€ ë¨¹ì–´ ë´ì•¼ ì•ˆë‹¤ (ë§ˆë…€ ë³´ìŠ¤ ì „ìš©)
 public class Card_Stew : Card
 {
     [SerializeField] Sprite stewSprite;
@@ -16,9 +16,9 @@ public class Card_Stew : Card
         data = potion;
         int total = Mathf.Max(1, Mathf.RoundToInt(playerMaxHp * Random.Range(data.minRatio, data.maxRatio)));
 
-        Init(index, "¼ö»óÇÑ ½ºÆ©", stewSprite, hp: total);
+        Init(index, "ìˆ˜ìƒí•œ ìŠ¤íŠœ", stewSprite, hp: total);
 
-        mainValueIcon.gameObject.SetActive(false);   // ¼öÄ¡¸¦ ¼û±è
+        mainValueIcon.gameObject.SetActive(false);   // ìˆ˜ì¹˜ë¥¼ ìˆ¨ê¹€
         subValueIcon.gameObject.SetActive(false);
     }
 
@@ -34,7 +34,7 @@ public class Card_Stew : Card
         }
         else
         {
-            int dmg = Mathf.Min(Hp, Mathf.Max(0, player.Hp - 1));   // Ã¼·Â 1Àº ³²±è
+            int dmg = Mathf.Min(Hp, Mathf.Max(0, player.Hp - 1));   // ì²´ë ¥ 1ì€ ë‚¨ê¹€
             player.SetLastHit(DeathCause.Poison, this);
             player.TakeDmg(dmg);
             board.PlayPoisonFx(player, dmg);

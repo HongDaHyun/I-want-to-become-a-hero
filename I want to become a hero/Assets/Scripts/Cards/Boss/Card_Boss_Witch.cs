@@ -1,23 +1,23 @@
-using System.Collections;
+ï»¿using System.Collections;
 using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
-// ¸¶³à ¿µ¾ç»ç: ½ºÅ³ ¶§¸¶´Ù µÎ ÆĞÅÏ Áß ÇÏ³ª
-//   1) »óÇÏÁÂ¿ì Ä«µå¸¦ ¼ö»óÇÑ ½ºÆ©·Î  2) ¹«ÀÛÀ§ Ä­À» ¿¹°íÇÑ µÚ ´ÙÀ½ ÅÏ¿¡ ºÒÅÂ¿ò
+// ë§ˆë…€ ì˜ì–‘ì‚¬: ìŠ¤í‚¬ ë•Œë§ˆë‹¤ ë‘ íŒ¨í„´ ì¤‘ í•˜ë‚˜
+//   1) ìƒí•˜ì¢Œìš° ì¹´ë“œë¥¼ ìˆ˜ìƒí•œ ìŠ¤íŠœë¡œ  2) ë¬´ì‘ìœ„ ì¹¸ì„ ì˜ˆê³ í•œ ë’¤ ë‹¤ìŒ í„´ì— ë¶ˆíƒœì›€
 public class Card_Boss_Witch : Card_Boss
 {
-    [SerializeField] Sprite warnSprite;              // ºñ¿ì¸é ¾îµÎ¿î »ç°¢Çü
-    [SerializeField] Sprite fireSprite;              // ºñ¿ì¸é ÁÖÈ² »ç°¢Çü
+    [SerializeField] Sprite warnSprite;              // ë¹„ìš°ë©´ ì–´ë‘ìš´ ì‚¬ê°í˜•
+    [SerializeField] Sprite fireSprite;              // ë¹„ìš°ë©´ ì£¼í™© ì‚¬ê°í˜•
     [SerializeField, Min(1)] int fireCount = 3;
     [SerializeField, Min(1)] int fireDamage = 6;
-    [SerializeField, Min(1)] int flamePerSlot = 8;   // ÇÑ Ä­¿¡ ³ª¿À´Â ºÒ²É ¼ö
+    [SerializeField, Min(1)] int flamePerSlot = 8;   // í•œ ì¹¸ì— ë‚˜ì˜¤ëŠ” ë¶ˆê½ƒ ìˆ˜
 
     readonly List<Card> picks = new List<Card>();
     readonly List<int> fireSlots = new List<int>();
     readonly List<Image> marks = new List<Image>();
-    int fireLeft;       // ºÒÅ¸±â±îÁö ³²Àº ÅÏ ³¡
+    int fireLeft;       // ë¶ˆíƒ€ê¸°ê¹Œì§€ ë‚¨ì€ í„´ ë
     bool appearing;
 
     public override IEnumerator OnAppear(CardManager board)
@@ -69,7 +69,7 @@ public class Card_Boss_Witch : Card_Boss
         }
 
         while (picks.Count > fireCount - 1) picks.RemoveAt(Random.Range(0, picks.Count));
-        if (target != null) picks.Add(target);   // ÇÑ Ä­Àº Ç×»ó ÇÃ·¹ÀÌ¾î ÀÚ¸®
+        if (target != null) picks.Add(target);   // í•œ ì¹¸ì€ í•­ìƒ í”Œë ˆì´ì–´ ìë¦¬
 
         fireSlots.Clear();
         for (int i = 0; i < picks.Count; i++)
@@ -78,7 +78,7 @@ public class Card_Boss_Witch : Card_Boss
             ShowMark(board, i, (RectTransform)picks[i].transform);
         }
 
-        fireLeft = appearing ? 2 : 1;   // µîÀåÇÑ ÅÏ ³¡¿¡´Â Å¸Áö ¾Ê°Ô
+        fireLeft = appearing ? 2 : 1;   // ë“±ì¥í•œ í„´ ëì—ëŠ” íƒ€ì§€ ì•Šê²Œ
         yield return new WaitForSeconds(0.4f);
     }
 
@@ -88,7 +88,7 @@ public class Card_Boss_Witch : Card_Boss
         for (int i = 0; i < fireSlots.Count; i++)
         {
             marks[i].DOKill();
-            marks[i].color = Color.clear;   // °æ°í Ç¥½Ã´Â ¼û±â°í ºÒ²É¸¸
+            marks[i].color = Color.clear;   // ê²½ê³  í‘œì‹œëŠ” ìˆ¨ê¸°ê³  ë¶ˆê½ƒë§Œ
             PlayFlames(marks[i].rectTransform);
         }
         yield return new WaitForSeconds(0.35f);
@@ -103,7 +103,7 @@ public class Card_Boss_Witch : Card_Boss
         yield return board.RemoveCards(dead);
     }
 
-    // ÀÛÀº ºÒ²É ¿©·¯ °³°¡ ½ÃÂ÷¸¦ µÎ°í ¼Ú¾Ò´Ù°¡ À§·Î ¿Ã¶ó°¡¸ç »ç¶óÁü
+    // ì‘ì€ ë¶ˆê½ƒ ì—¬ëŸ¬ ê°œê°€ ì‹œì°¨ë¥¼ ë‘ê³  ì†Ÿì•˜ë‹¤ê°€ ìœ„ë¡œ ì˜¬ë¼ê°€ë©° ì‚¬ë¼ì§
     void PlayFlames(RectTransform area)
     {
         Vector2 size = area.rect.size;
@@ -133,7 +133,7 @@ public class Card_Boss_Witch : Card_Boss
         }
     }
 
-    // Ä«µå¿Í °°Àº ÀÚ¸®¡¤Å©±âÀÇ Ç¥½Ã¸¦ Ä«µå À§¿¡ ¶ç¿ò
+    // ì¹´ë“œì™€ ê°™ì€ ìë¦¬Â·í¬ê¸°ì˜ í‘œì‹œë¥¼ ì¹´ë“œ ìœ„ì— ë„ì›€
     void ShowMark(CardManager board, int i, RectTransform card)
     {
         while (marks.Count <= i)
